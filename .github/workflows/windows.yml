@@ -1,13 +1,20 @@
-# Makes the setup program for Windows and tries it. Download it from the run's page, under Artifacts.
+# Makes the setup program for Windows and tries it. On main the newest one is offered for download at
+# the "latest" release; on other runs download it from the run's page, under Artifacts.
 name: Windows setup
 
 on:
   push:
     branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+# A newer push makes the older build pointless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   setup-program:
@@ -37,3 +44,8 @@ jobs:
         with:
           name: self-test
           path: dist/windows/self-test.*
+      - run: packaging/offer-latest.sh dist/windows/wonderwerk-windows-x86_64-setup.exe
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}

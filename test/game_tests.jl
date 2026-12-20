@@ -253,7 +253,26 @@ function shouldShowTheVersionTheLaunchScriptFound()
     return nothing
 end
 
+function shouldTellWhenTheNewestBuildIsAnotherCommit()
+    #given
+    ours = "3f2a9c1 2026-12-21 10:04"
+    same = "3f2a9c1e5b7d02a4c6e8f0a1b3c5d7e9f1a3b5c7\n"
+    other = "8d0e4b2a6c1f3e5d7b9a0c2e4f6a8b0d2c4e6f8a"
+
+    #when
+    newer(version, newest) = Wonderwerk.is_newer_available(version, newest)
+
+    #then
+    @test newer(ours, other)
+    @test newer("3f2a9c1 2026-12-21 10:04 + changes", other)
+    @test !newer(ours, same)
+    @test !newer(ours, "")
+    @test !newer("", other)
+    return nothing
+end
+
 game_tests = [
+    shouldTellWhenTheNewestBuildIsAnotherCommit,
     shouldShowTheVersionTheLaunchScriptFound,
     shouldOnlyHighlightCloseButtonAfterTheLastQuest,
     shouldGoBackToTheQuestsWithTheCloseButton,

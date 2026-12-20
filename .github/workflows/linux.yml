@@ -1,0 +1,49 @@
+# Makes the .run file for Linux and tries it in a clean container. On main the newest one is offered for
+# download at the "latest" release; on other runs download it from the run's page, under Artifacts.
+name: Linux game
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# A newer push makes the older build pointless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  run-file:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: "1.13"
+      - uses: julia-actions/cache@v3
+        with:
+          delete-old-caches: "false"
+      - run: julia --project=packaging -e 'using Pkg; Pkg.instantiate()'
+      - run: bin/package.sh
+        env:
+          JULIA: julia
+      - run: bin/test-package.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wonderwerk-linux
+          path: dist/wonderwerk-linux-x86_64.run
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: self-test
+          path: dist/self-test/*.png
+      - run: packaging/offer-latest.sh dist/wonderwerk-linux-x86_64.run
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,7 +1,7 @@
 # Builds dist/windows/wonderwerk, and the installer if Inno Setup is there. Run it on Windows:
 #     julia --project=packaging packaging/package-windows.jl
 
-using Base: TOML
+using TOML: TOML
 using JuliaC: JuliaC
 using Chipmunk_jll, GLFW_jll, Raylib_jll
 
@@ -11,6 +11,8 @@ const APP = joinpath(DIST, "wonderwerk")
 const PROGRAM = joinpath(APP, "bin", "wonderwerk.exe")
 
 function compile()
+    # The program keeps the version it was made from; see main.jl.
+    ENV["WONDERWERK_VERSION"] = readchomp(`bash $(joinpath(@__DIR__, "version.sh")) $ROOT`)
     # "generic" because the other computer may have an older processor.
     options = [
         "--output-exe", "wonderwerk", "--project", @__DIR__, "--bundle", APP,

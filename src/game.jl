@@ -154,3 +154,11 @@ function version_text(env::AbstractDict=ENV)
     found = get(env, "WONDERWERK_VERSION", "")
     return isempty(found) ? "" : "Version $found"
 end
+
+"""
+    is_newer_available(version, newest)
+
+Whether `newest`, the full commit id of the newest build, is another commit than `version`, this build's
+version text. False when either is unknown.
+"""
+is_newer_available(version::AbstractString, newest::AbstractString) = false

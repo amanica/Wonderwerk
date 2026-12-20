@@ -40,7 +40,12 @@ you use the mouse or scroll, and goes on after a second without input. In large 
 
 ### On a computer without Julia
 
-`bin/package.sh` makes `dist/wonderwerk-linux-x86_64.run` for 64-bit Linux from about 2022 or
+Download the newest build, made after each push to `main`:
+
+- Linux: [wonderwerk-linux-x86_64.run](https://github.com/amanica/Wonderwerk/releases/download/latest/wonderwerk-linux-x86_64.run)
+- Windows: [wonderwerk-windows-x86_64-setup.exe](https://github.com/amanica/Wonderwerk/releases/download/latest/wonderwerk-windows-x86_64-setup.exe)
+
+Or make it yourself: `bin/package.sh` makes `dist/wonderwerk-linux-x86_64.run` for 64-bit Linux from about 2022 or
 newer, such as MX Linux 23. Copy that one file to the other computer, make it executable and run
 it. It unpacks itself into `~/.cache/wonderwerk` the first time.
 
@@ -55,9 +60,7 @@ file, so keep it where it is. From a checkout, `bin/install.sh` does the same fo
 
 ### On Windows
 
-Not tried on a real Windows computer yet. GitHub makes a setup program for 64-bit Windows 10 or newer
-after each push: open the latest run of "Windows setup" under
-[Actions](https://github.com/amanica/Wonderwerk/actions) and download `wonderwerk-windows`. It
+Not tried on a real Windows computer yet. The setup program above is for 64-bit Windows 10 or newer. It
 installs for one user and needs no administrator. Windows may warn about an unknown publisher, because
 the program is not signed.
 

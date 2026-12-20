@@ -13,8 +13,10 @@ run_julia() {
 }
 
 compile() {
-    # "generic" because the other computer may have an older processor.
-    (cd "$dist" && JULIA_PROJECT='' "${julia[@]}" --startup-file=no --project=../packaging \
+    # "generic" because the other computer may have an older processor. The program keeps the version.
+    local version
+    version=$(packaging/version.sh)
+    (cd "$dist" && JULIA_PROJECT='' WONDERWERK_VERSION="$version" "${julia[@]}" --startup-file=no --project=../packaging \
         -e 'using JuliaC; JuliaC.main(ARGS)' -- \
         --output-exe wonderwerk-program --project ../packaging \
         --trim=safe --experimental --cpu-target generic ../packaging/main.jl)
@@ -61,10 +63,8 @@ write_launcher() {
 #!/bin/sh
 here=$(dirname "$(readlink -f "$0")")
 export LD_LIBRARY_PATH="$here/lib:$here/lib/julia"
-export WONDERWERK_VERSION="$(cat "$here/lib/version")"
 exec "$here/lib/on-any-card.sh" "$here/lib/wonderwerk" "$@"
 LAUNCHER
-    packaging/version.sh > "$app/lib/version"
     chmod +x "$app/wonderwerk"
     cp packaging/on-any-card.sh "$app/lib/"
     cp packaging/add-to-menu.sh packaging/wonderwerk.svg "$app/"
