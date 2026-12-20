@@ -1,17 +1,11 @@
-# The first quest hides most controls, so these tests give it all of them.
-function first_quest()
-    q = first(first(campaigns()).quests)
-    controls = collect(instances(Wonderwerk.Control))
-    return Quest(
-        q.title, q.goal, q.world, q.fixed, q.movable, q.inventory, controls, q.hints, q.solutions
-    )
-end
+# Has every control and both kinds of planks, whatever the tutorial looks like.
+practice_quest() = read_quest(read(joinpath(@__DIR__, "..", "quests", "practice.toml"), String))
 
 bridge_quest() = only(q for q in first(campaigns()).quests if q.title == "Bridge the gap")
 
 function shouldHoldStillWhilePaused()
     #given
-    workbench = Workbench(first_quest())
+    workbench = Workbench(practice_quest())
     start!(workbench)
     advance!(workbench, 1.0)
     before = first(visible_parts(workbench).balls).x
@@ -34,7 +28,7 @@ end
 
 function shouldShowShortcutWhenMouseIsOverPlayButton()
     #given
-    workbench = Workbench(first_quest())
+    workbench = Workbench(practice_quest())
 
     #then
     @test tooltip(workbench, middle_of(PLAY_BUTTON)) == "Play (SPACE)"
@@ -51,7 +45,7 @@ end
 
 function shouldPlayAndPauseByClickingTheButton()
     #given
-    workbench = Workbench(first_quest())
+    workbench = Workbench(practice_quest())
 
     #when
     click!(workbench, middle_of(PLAY_BUTTON))
@@ -75,7 +69,7 @@ end
 
 function shouldExplainTheControlsOneStepAtATime()
     #given
-    workbench = Workbench(first_quest())
+    workbench = Workbench(practice_quest())
 
     #then
     @test occursin("Drag", hint(workbench))
@@ -123,7 +117,7 @@ spot_of(workbench, action) =
 
 function shouldOfferActionsWhenMouseIsOverMovablePart()
     #given
-    workbench = Workbench(first_quest())
+    workbench = Workbench(practice_quest())
 
     #when
     hover!(workbench, Point(230, 220))
@@ -142,7 +136,7 @@ end
 
 function shouldKeepActionsWhileMouseMovesToThem()
     #given
-    workbench = Workbench(first_quest())
+    workbench = Workbench(practice_quest())
     hover!(workbench, Point(230, 220))
     target = spot_of(workbench, TURN_CLOCKWISE)
 
@@ -158,7 +152,7 @@ end
 
 function shouldDoTheActionThatIsClicked()
     #given
-    workbench = Workbench(first_quest())
+    workbench = Workbench(practice_quest())
     hover!(workbench, Point(230, 220))
 
     #when
@@ -178,7 +172,7 @@ end
 
 function shouldSayWhichPartsAreFixed()
     #given
-    workbench = Workbench(first_quest())
+    workbench = Workbench(practice_quest())
 
     #then
     @test tooltip(workbench, Point(110, 100)) == "Fixed in place"
@@ -193,7 +187,7 @@ end
 
 function shouldOfferTurningForSeesaw()
     #given
-    workbench = Workbench(first_quest())
+    workbench = Workbench(practice_quest())
     _, at = first_seesaw_and_its_middle(workbench)
 
     #when
@@ -207,7 +201,7 @@ end
 
 function shouldTurnSeesawBothWays()
     #given
-    workbench = Workbench(first_quest())
+    workbench = Workbench(practice_quest())
     seesaw, at = first_seesaw_and_its_middle(workbench)
 
     #when
@@ -227,7 +221,7 @@ end
 # The engine would push a seesaw back that starts past its limit.
 function shouldNotTurnSeesawFurtherThanItCanTip()
     #given
-    workbench = Workbench(first_quest())
+    workbench = Workbench(practice_quest())
     seesaw, at = first_seesaw_and_its_middle(workbench)
 
     #when
@@ -258,7 +252,7 @@ end
 
 function shouldExplainTheDifferenceBetweenRewindAndStartOver()
     #given
-    workbench = Workbench(first_quest())
+    workbench = Workbench(practice_quest())
 
     #when
     rewind = tooltip(workbench, middle_of(RESET_BUTTON))
@@ -272,7 +266,7 @@ end
 
 function shouldKeepActionButtonsReachableWhenZoomedIn()
     #given
-    workbench = Workbench(first_quest())
+    workbench = Workbench(practice_quest())
     ramp = first(visible_parts(workbench).ramps)
     at = to_screen(workbench.view, Point(ramp.x, ramp.y))
     zoom!(workbench.view, 2, at)
@@ -372,7 +366,7 @@ end
 
 function shouldRewindWhenPartIsDraggedAfterEverythingHasStopped()
     #given
-    workbench = stopped_workbench(first_quest())
+    workbench = stopped_workbench(practice_quest())
 
     #when
     click!(workbench, to_screen(workbench.view, Point(230, 380)))
@@ -394,13 +388,13 @@ function shouldRewindWhenPartIsTakenAfterEverythingHasStopped()
 
     #then
     @test !is_running(workbench)
-    @test length(inventory(workbench)) == 1
+    @test isempty(inventory(workbench))
     return nothing
 end
 
 function shouldRewindWhenPartIsTurnedAfterEverythingHasStopped()
     #given
-    workbench = stopped_workbench(first_quest())
+    workbench = stopped_workbench(practice_quest())
 
     #when
     hover!(workbench, to_screen(workbench.view, Point(230, 380)))
@@ -440,7 +434,7 @@ end
 
 function shouldNotRewindWhenClickingBesideTheParts()
     #given
-    workbench = stopped_workbench(first_quest())
+    workbench = stopped_workbench(practice_quest())
 
     #when
     click!(workbench, to_screen(workbench.view, Point(800, 500)))

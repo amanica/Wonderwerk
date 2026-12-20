@@ -176,9 +176,7 @@ function shouldPickQuestAndGoToTheNextOne()
     @test game.workbench.quest.title == first(campaigns()).quests[1].title
 
     #when
-    grab!(game.workbench, Point(480, 120))
-    drag!(game.workbench, Point(380, 140))
-    release!(game.workbench)
+    Wonderwerk.carry_out!(game.workbench, first(game.workbench.quest.solutions))
     start!(game.workbench)
     advance!(game, 12.0)
 

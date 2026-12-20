@@ -12,11 +12,12 @@ what they say. Controls stay hidden until a quest needs them, so that the screen
 
 | Quest | Teaches |
 |---|---|
-| Into the basket | dragging, turning, play and reset |
+| Into the basket | dragging, turning, play and reset, with a single ramp |
 | Bridge the gap | taking a part from the inventory |
 | Just long enough | making planks longer and shorter |
+| Up it goes | the seesaw: a heavy ball lands on it and throws a light one onto a shelf |
 | The long way down | zooming and scrolling, to find two faults that hardly show from afar |
-| later | seesaw, rope, pulley, belt; one at a time |
+| later | rope, pulley, belt; one at a time |
 
 ## Quest files
 

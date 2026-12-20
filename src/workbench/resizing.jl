@@ -28,7 +28,7 @@ end_handles(::View, ::Ball) = Point[]
 function handle_at(workbench::Workbench, at::Point)
     contains(board(workbench.view), at) || return nothing
     tool_at(workbench, at) == NO_TOOL || return nothing
-    return findfirst(handle -> distance(handle, at) <= HANDLE_RADIUS + 2, end_handles(workbench))
+    return target_at(workbench, end_handles(workbench), at, HANDLE_RADIUS + 2)
 end
 
 # `at` is in the world.

@@ -57,6 +57,8 @@ function handle_input!(game::Game)
     window = Raylib.window_size()
     window == game.window || resize!(game, window.x, window.y)
     at = Raylib.mouse()
+    playing = game.workbench
+    playing === nothing || sense_finger!(playing, at, Raylib.is_down(Raylib.LEFT))
     Raylib.is_pressed(Raylib.LEFT) && click!(game, at)
     workbench = game.workbench
     if workbench === nothing

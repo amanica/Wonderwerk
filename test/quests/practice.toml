@@ -1,0 +1,59 @@
+title = "Practice"
+goal = "Get a ball into the basket."
+
+[[hint]]
+until = "moved"
+text = "Drag a part with a blue outline to another place. The others are fixed."
+
+[[hint]]
+until = "turned"
+text = "Point at the ramp, then click a round arrow to turn it."
+
+[[hint]]
+until = "started"
+text = "Press SPACE to see what happens."
+
+[[hint]]
+until = "reset"
+text = "Press R to rewind, or just drag a part."
+
+[[fixed]]
+kind = "floor"
+height = 6
+
+[[fixed]]
+kind = "ball"
+at = [110, 500]
+radius = 18
+
+[[fixed]]
+kind = "ball"
+at = [60, 540]
+radius = 12
+
+[[fixed]]
+kind = "basket"
+at = [630, 12]
+width = 110
+height = 70
+
+[[movable]]
+name = "ramp"
+kind = "ramp"
+at = [230, 380]
+angle = -15
+length = 300
+
+[[movable]]
+name = "seesaw"
+kind = "seesaw"
+at = [480, 120]
+length = 240
+
+[[solution]]
+title = "Bounce off the seesaw"
+steps = [{ move = "seesaw", to = [380, 140] }]
+
+[[solution]]
+title = "Flatter ramp"
+steps = [{ turn = "ramp", anticlockwise = 1 }]

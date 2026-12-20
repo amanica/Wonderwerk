@@ -60,7 +60,15 @@ write_launcher() {
     cat > "$app/wonderwerk" << 'LAUNCHER'
 #!/bin/sh
 here=$(dirname "$(readlink -f "$0")")
-LD_LIBRARY_PATH="$here/lib:$here/lib/julia" exec "$here/lib/wonderwerk" "$@"
+export LD_LIBRARY_PATH="$here/lib:$here/lib/julia"
+code=0
+"$here/lib/wonderwerk" "$@" || code=$?
+[ "$code" -eq 3 ] || exit "$code"
+# Older graphics cards have no OpenGL 3.3, but Mesa can draw on the processor instead.
+echo "No window. Trying again without the graphics card; the game may be slower."
+unset MESA_GL_VERSION_OVERRIDE
+export LIBGL_ALWAYS_SOFTWARE=1 __GLX_VENDOR_LIBRARY_NAME=mesa
+exec "$here/lib/wonderwerk" "$@"
 LAUNCHER
     chmod +x "$app/wonderwerk"
 }

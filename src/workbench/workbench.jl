@@ -8,6 +8,15 @@ end
 # What the view can be moved with.
 @enum ViewTool NO_TOOL MAP MAP_EDGE UP_BAR ACROSS_BAR EMPTY_SPACE
 
+"The mouse as it was in the last frame, and whether it is a finger."
+mutable struct Mouse
+    at::Point
+    is_down::Bool
+    has_leapt::Bool
+    is_finger::Bool
+end
+Mouse() = Mouse(Point(0, 0), false, false, false)
+
 "Where the player arranges parts, runs the machine and puts everything back."
 mutable struct Workbench
     quest::Quest
@@ -40,6 +49,7 @@ mutable struct Workbench
     # How far the view still has to go after the wheel was turned.
     to_scroll::Point
     progress::Vector{Progress}
+    mouse::Mouse
 end
 
 Workbench(quest::Quest) = Workbench(
@@ -65,6 +75,7 @@ Workbench(quest::Quest) = Workbench(
     Point(0, 0),
     Point(0, 0),
     Progress[],
+    Mouse(),
 )
 
 # Without a quest, every part that can move may be moved.

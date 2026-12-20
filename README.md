@@ -13,6 +13,8 @@ Parts with a blue outline can be dragged; the others are fixed. Point at one for
 buttons, or click or tap it to keep them there until you click beside it. Drag the handles at the ends of a plank to make it longer or shorter. Changing a part
 rewinds by itself.
 
+With a finger, buttons and handles react to a wider area around them.
+
 When zoomed in, the view follows the ball while playing, until you scroll yourself.
 
 | Key | Does |
@@ -34,6 +36,10 @@ it. It unpacks itself into `~/.cache/wonderwerk` the first time.
 
 If it does not work there, add `--self-test`: it then plays by itself and reports what fails.
 
+The game draws with OpenGL 3.3. If the graphics card is too old for that, it first prints some GLFW
+warnings and then starts again by itself, drawing on the processor. That needs Mesa, which nearly every
+Linux desktop has.
+
 ### On Windows
 
 Not tried on a real Windows computer yet. GitHub makes a setup program for 64-bit Windows 10 or newer
@@ -52,7 +58,7 @@ command to use. The package, `test`, `docs` and `packaging` form one Julia works
 | `bin/test.sh` | the fast tests |
 | `bin/play.sh --self-test` | plays in a real window by itself |
 | `bin/package.sh` | makes the single-file game |
-| `bin/test-package.sh` | tries that file in a container without Julia; needs podman |
+| `bin/test-package.sh` | tries that file in a container without Julia, also as if the graphics card is old; needs podman |
 | `julia --project=packaging packaging/package-windows.jl` | on Windows: makes the setup program; needs Inno Setup 6 |
 | `julia --project=packaging packaging/test-windows.jl` | on Windows: installs it in a temporary folder and lets it play |
 | `julia +1.13 --project=docs docs/make.jl` | builds the docs |

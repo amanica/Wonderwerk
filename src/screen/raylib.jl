@@ -92,10 +92,15 @@ const WARNINGS_ONLY = 4
 const SMOOTH = 1
 const UNTINTED = Color(255, 255, 255, 255)
 
+const WINDOW_OPENED = Ref(false)
+had_window() = WINDOW_OPENED[]
+
 function open_window(width, height, least_width, least_height, title::String)
     @ccall libraylib.SetTraceLogLevel(WARNINGS_ONLY::Cint)::Cvoid
     @ccall libraylib.SetConfigFlags((RESIZABLE | SMOOTH_EDGES | WAIT_FOR_SCREEN)::Cuint)::Cvoid
     @ccall libraylib.InitWindow(width::Cint, height::Cint, title::Cstring)::Cvoid
+    is_window_ready() || return nothing
+    WINDOW_OPENED[] = true
     @ccall libraylib.SetWindowMinSize(least_width::Cint, least_height::Cint)::Cvoid
     # Escape goes back to the quests instead of closing the window.
     @ccall libraylib.SetExitKey(NO_KEY::Cint)::Cvoid
@@ -178,6 +183,7 @@ function mouse()
     return Point(at.x, at.y)
 end
 is_pressed(button) = @ccall libraylib.IsMouseButtonPressed(button::Cint)::Bool
+is_down(button) = @ccall libraylib.IsMouseButtonDown(button::Cint)::Bool
 is_released(button) = @ccall libraylib.IsMouseButtonReleased(button::Cint)::Bool
 is_key_down(key) = @ccall libraylib.IsKeyDown(key::Cint)::Bool
 function wheel()

@@ -8,7 +8,23 @@ struct ActionSpot
     at::Point
 end
 const SPOT_RADIUS = 16.0
+# How far from a round button or a handle a finger may land.
+const FINGER_REACH = 28.0
 
+# A finger on a part means that part, not a button next to it.
+finger_reaches(workbench::Workbench, at::Point, target::Point) =
+    is_finger(workbench) &&
+    distance(at, target) <= FINGER_REACH &&
+    part_at(workbench, to_world(workbench.view, at)) === nothing
+
+# The index of the place nearest to `at`, if that is within `radius` or within reach of a finger.
+function target_at(workbench::Workbench, places::Vector{Point}, at::Point, radius::Float64)
+    isempty(places) && return nothing
+    nearest = argmin([distance(place, at) for place in places])
+    is_hit =
+        distance(places[nearest], at) <= radius || finger_reaches(workbench, at, places[nearest])
+    return is_hit ? nearest : nothing
+end
 
 "    action_spots(workbench)\n\nThe round buttons of the part under the mouse."
 function action_spots(workbench::Workbench)
@@ -30,10 +46,9 @@ end
 
 function spot_at(workbench::Workbench, at::Point)
     tool_at(workbench, at) == NO_TOOL || return nothing
-    for spot in action_spots(workbench)
-        distance(spot.at, at) <= SPOT_RADIUS && return spot
-    end
-    return nothing
+    spots = action_spots(workbench)
+    index = target_at(workbench, Point[spot.at for spot in spots], at, SPOT_RADIUS)
+    return index === nothing ? nothing : spots[index]
 end
 
 # The buttons stay while the mouse is near them or the part, so that it can get to them.
@@ -76,6 +91,33 @@ function act!(workbench::Workbench, action::PartAction)
     turn!(workbench, named, action == TURN_CLOCKWISE ? 1 : -1)
     return nothing
 end
+
+# raylib reports a finger as a mouse. A mouse glides to where it is pressed, a finger is suddenly
+# there: further away than this within one frame.
+const LEAP = 40.0
+
+"    sense_finger!(workbench, at, is_down)\n\nTell in every frame where the mouse is, to find out whether it is a finger."
+function sense_finger!(workbench::Workbench, at::Point, is_down::Bool)
+    mouse = workbench.mouse
+    if !mouse.is_down
+        moved = distance(at, mouse.at)
+        if moved > LEAP
+            mouse.has_leapt = true
+        elseif moved > 0 && !is_down
+            mouse.has_leapt = false
+            mouse.is_finger = false
+        end
+        if is_down
+            mouse.is_finger |= mouse.has_leapt
+            mouse.has_leapt = false
+        end
+    end
+    mouse.at = at
+    mouse.is_down = is_down
+    return nothing
+end
+
+is_finger(workbench::Workbench) = workbench.mouse.is_finger
 
 "    click!(workbench, at)\n\nPress the mouse button at `at`: use a button, take a part, or grab one or the empty space."
 function click!(workbench::Workbench, at::Point)

@@ -21,14 +21,14 @@ ramp_spot(workbench) = to_screen(workbench.view, Point(230, 380))
 empty_spot(workbench) = to_screen(workbench.view, Point(800, 500))
 
 function tapped_workbench()
-    workbench = Workbench(first_quest())
+    workbench = Workbench(practice_quest())
     tap!(workbench, ramp_spot(workbench))
     return workbench
 end
 
 function shouldKeepActionsOfTappedPartWhenMouseLeaves()
     #given
-    workbench = Workbench(first_quest())
+    workbench = Workbench(practice_quest())
 
     #when
     tap!(workbench, ramp_spot(workbench))
@@ -122,7 +122,7 @@ end
 
 function shouldNotRewindWhenPartIsOnlyTapped()
     #given
-    workbench = Workbench(first_quest())
+    workbench = Workbench(practice_quest())
     start!(workbench)
     advance!(workbench, 0.5)
 
@@ -137,7 +137,7 @@ end
 # A finger never stays exactly in place.
 function shouldTakeShakyTapForTap()
     #given
-    workbench = Workbench(first_quest())
+    workbench = Workbench(practice_quest())
     start!(workbench)
     from = ramp_spot(workbench)
 
@@ -205,7 +205,157 @@ function shouldStopFollowingButNotRewindWhenEmptySpaceIsDragged()
     return nothing
 end
 
+# The game looks at the mouse in every frame. A mouse glides to where it is pressed; a finger is
+# suddenly there.
+function glide_mouse!(workbench, from, to)
+    for k in 0:20
+        Wonderwerk.sense_finger!(workbench, from + k / 20 * (to - from), false)
+    end
+    return nothing
+end
+
+function press_with_finger!(workbench, at)
+    Wonderwerk.sense_finger!(workbench, at, true)
+    click!(workbench, at)
+    return nothing
+end
+
+function lift_finger!(workbench, at)
+    Wonderwerk.drop!(workbench, at)
+    Wonderwerk.sense_finger!(workbench, at, false)
+    hover!(workbench, at)
+    return nothing
+end
+
+function touch!(workbench, at)
+    press_with_finger!(workbench, at)
+    lift_finger!(workbench, at)
+    return nothing
+end
+
+function shouldTellFingerFromMouse()
+    #given
+    workbench = Workbench(practice_quest())
+    at = ramp_spot(workbench)
+    glide_mouse!(workbench, Point(20, 20), at)
+
+    #when
+    Wonderwerk.sense_finger!(workbench, at, true)
+
+    #then
+    @test !Wonderwerk.is_finger(workbench)
+
+    #when
+    Wonderwerk.sense_finger!(workbench, at, false)
+    touch!(workbench, empty_spot(workbench))
+
+    #then
+    @test Wonderwerk.is_finger(workbench)
+
+    #when
+    touch!(workbench, empty_spot(workbench))
+
+    #then
+    @test Wonderwerk.is_finger(workbench)
+
+    #when
+    glide_mouse!(workbench, empty_spot(workbench), at)
+
+    #then
+    @test !Wonderwerk.is_finger(workbench)
+    return nothing
+end
+
+function shouldPressRoundButtonWhenFingerLandsBesideIt()
+    #given
+    workbench = Workbench(practice_quest())
+    touch!(workbench, ramp_spot(workbench))
+    ramp = first(visible_parts(workbench).ramps)
+    before = ramp.angle
+
+    #when
+    touch!(workbench, spot_of(workbench, TURN_CLOCKWISE) + Point(0, -24))
+
+    #then
+    @test ramp.angle ≈ before - deg2rad(7.5)
+    return nothing
+end
+
+function shouldNotPressRoundButtonWhenMouseIsBesideIt()
+    #given
+    workbench = tapped_workbench()
+    ramp = first(visible_parts(workbench).ramps)
+    before = ramp.angle
+
+    #when
+    tap!(workbench, spot_of(workbench, TURN_CLOCKWISE) + Point(0, -24))
+
+    #then
+    @test ramp.angle == before
+    return nothing
+end
+
+function shouldPressTheRoundButtonNearestToTheFinger()
+    #given
+    workbench = Workbench(practice_quest())
+    touch!(workbench, ramp_spot(workbench))
+    ramp = first(visible_parts(workbench).ramps)
+    before = ramp.angle
+    turning, putting_back = spot_of(workbench, TURN_CLOCKWISE), spot_of(workbench, PUT_BACK)
+
+    #when
+    touch!(workbench, turning + 0.48 * (putting_back - turning))
+
+    #then
+    @test ramp.angle ≈ before - deg2rad(7.5)
+    @test isempty(inventory(workbench))
+    return nothing
+end
+
+function shouldStretchPlankWhenFingerLandsBesideItsHandle()
+    #given
+    workbench = Workbench(practice_quest())
+    touch!(workbench, ramp_spot(workbench))
+    ramp = first(visible_parts(workbench).ramps)
+    at = last(Wonderwerk.end_handles(workbench)) + Point(15, -13)
+
+    #when
+    press_with_finger!(workbench, at)
+    move_mouse!(workbench, at + Point(60, 16))
+    lift_finger!(workbench, at + Point(60, 16))
+
+    #then
+    @test ramp.length == 360
+    return nothing
+end
+
+# Otherwise a short plank could only be stretched, never moved.
+function shouldMovePlankWhenFingerLandsOnItNextToTheHandle()
+    #given
+    workbench = Workbench(practice_quest())
+    touch!(workbench, ramp_spot(workbench))
+    ramp = first(visible_parts(workbench).ramps)
+    _, right = Wonderwerk.ends(ramp)
+    at = to_screen(workbench.view, right - 5 * Wonderwerk.direction(ramp.angle))
+
+    #when
+    press_with_finger!(workbench, at)
+    move_mouse!(workbench, at + Point(60, 0))
+    lift_finger!(workbench, at + Point(60, 0))
+
+    #then
+    @test ramp.length == 300
+    @test ramp.x ≈ 290
+    return nothing
+end
+
 touch_tests = [
+    shouldTellFingerFromMouse,
+    shouldPressRoundButtonWhenFingerLandsBesideIt,
+    shouldNotPressRoundButtonWhenMouseIsBesideIt,
+    shouldPressTheRoundButtonNearestToTheFinger,
+    shouldStretchPlankWhenFingerLandsBesideItsHandle,
+    shouldMovePlankWhenFingerLandsOnItNextToTheHandle,
     shouldKeepActionsOfTappedPartWhenMouseLeaves,
     shouldDeselectWhenEmptySpaceIsTapped,
     shouldSelectTheOtherPartWhenThatIsTapped,

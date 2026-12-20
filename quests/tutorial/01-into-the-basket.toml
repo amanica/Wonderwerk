@@ -34,27 +34,21 @@ radius = 12
 
 [[fixed]]
 kind = "basket"
-at = [630, 12]
+at = [580, 12]
 width = 110
 height = 70
 
 [[movable]]
 name = "ramp"
 kind = "ramp"
-at = [230, 380]
-angle = -15
+at = [200, 380]
+angle = -7.5
 length = 300
 
-[[movable]]
-name = "seesaw"
-kind = "seesaw"
-at = [480, 120]
-length = 240
+[[solution]]
+title = "Higher ramp"
+steps = [{ move = "ramp", to = [230, 450] }]
 
 [[solution]]
-title = "Bounce off the seesaw"
-steps = [{ move = "seesaw", to = [380, 140] }]
-
-[[solution]]
-title = "Flatter ramp"
-steps = [{ turn = "ramp", anticlockwise = 1 }]
+title = "Steeper ramp"
+steps = [{ turn = "ramp", clockwise = 1 }]

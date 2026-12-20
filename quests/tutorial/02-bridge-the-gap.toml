@@ -12,7 +12,7 @@ text = "Press SPACE to play."
 
 [[hint]]
 until = "reset"
-text = "Not right yet? Move the part or try the other."
+text = "Not right yet? Move or turn the part."
 
 [[fixed]]
 kind = "floor"
@@ -46,15 +46,10 @@ name = "ramp"
 kind = "ramp"
 length = 200
 
-[[inventory]]
-name = "seesaw"
-kind = "seesaw"
-length = 240
-
 [[solution]]
 title = "A flat bridge"
 steps = [{ take = "ramp", to = [320, 380] }]
 
 [[solution]]
-title = "A tipping bridge"
-steps = [{ take = "seesaw", to = [360, 280] }]
+title = "A steeper bridge"
+steps = [{ take = "ramp", to = [400, 250] }, { turn = "ramp", clockwise = 1 }]
