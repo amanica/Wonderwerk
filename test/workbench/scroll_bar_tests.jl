@@ -81,7 +81,7 @@ function shouldStopFollowingButNotRewindWhenBarIsDragged()
     #when
     drag_bar!(workbench, up_bar, Point(0, 100))
     corner = workbench.view.corner
-    watch!(workbench, 2)
+    watch!(workbench, 0.5)
 
     #then
     @test is_running(workbench)

@@ -3,19 +3,23 @@ goal = "Get the ball all the way down into the basket."
 # Wide enough for the ball to land inside after a wrong turn.
 world = [3000, 6100]
 # No resizing: a longer peg would solve it without looking closely.
-controls = ["turning", "inventory", "zooming"]
+controls = ["turning", "inventory", "zooming", "speeding"]
 
 [[hint]]
 until = "started"
 text = "Press SPACE to see what happens."
 
 [[hint]]
+until = "sped_up"
+text = "Too slow? Drag the slider on the right to make time go faster."
+
+[[hint]]
 until = "zoomed"
-text = "Hold Ctrl in while scrolling to zoom."
+text = "Hold Ctrl in while scrolling to zoom, or click + at the bottom right."
 
 [[hint]]
 until = "turned"
-text = "Scroll to look around. Hold Shift in while scrolling to go sideways."
+text = "Drag the background to look around. Click a ramp to turn it."
 
 [[hint]]
 until = "reset"

@@ -9,7 +9,7 @@ end
 Base.copy(n::Named) = Named(n.name, copy(n.part))
 
 "What a player has done so far."
-@enum Progress MOVED TURNED TAKEN STARTED RESET ZOOMED RESIZED
+@enum Progress MOVED TURNED TAKEN STARTED RESET ZOOMED RESIZED SELECTED SPED_UP
 
 "Advice that is shown until the player has done what it says."
 struct Hint
@@ -18,7 +18,7 @@ struct Hint
 end
 
 "What a player may do besides moving parts and playing, so that early quests can stay simple."
-@enum Control TURNING INVENTORY RESIZING ZOOMING
+@enum Control TURNING INVENTORY RESIZING ZOOMING SPEEDING
 
 @enum StepKind MOVE TURN TAKE RESIZE
 

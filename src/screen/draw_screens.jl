@@ -29,7 +29,7 @@ function draw_panel(game::Game, workbench::Workbench, mouse::Point, textures::Te
     Raylib.start_shift(Point(area.x - left, 0))
     mouse = to_panel(workbench.view, mouse)
     quest = workbench.quest
-    below = draw_wrapped(quest.title, left + 16, 14, 188, 20, DARK)
+    below = draw_wrapped(quest.title, left + 16, 14, 156, 20, DARK)
     if is_solved(workbench)
         draw_wrapped("It works! Well done.", left + 16, below + 10, 188, 20, GREEN)
     else
@@ -38,9 +38,10 @@ function draw_panel(game::Game, workbench::Workbench, mouse::Point, textures::Te
     end
     draw_play_button(workbench, mouse)
     draw_reset_button(mouse)
-    draw_text_button(QUESTS_BUTTON, "Quests", mouse)
+    draw_close_button(mouse, is_close_highlighted(game) ? pulsing_green(game) : CARD)
+    has_control(workbench, SPEEDING) && draw_speed_slider(workbench)
     draw_text_button(START_OVER_BUTTON, "Restart", mouse)
-    can_go_on(game) && draw_text_button(NEXT_BUTTON, "Next", mouse, next_button_color(game))
+    can_go_on(game) && draw_text_button(NEXT_BUTTON, "Next", mouse, is_next_highlighted(game) ? pulsing_green(game) : CARD)
     has_inventory = has_control(workbench, INVENTORY)
     has_inventory && Raylib.text("Inventory", left + 16, 338, 20, DARK)
     has_inventory && isempty(workbench.inventory) && Raylib.text("empty", left + 16, 366, 20, FAINT)
@@ -99,8 +100,7 @@ function draw(game::Game, workbench::Workbench, mouse::Point, textures::Textures
     draw_scroll_bars(workbench, mouse)
     draw_minimap(workbench, mouse)
     area = board(view)
-    Raylib.box(0, area.height, area.width, HINT_HEIGHT, CARD)
-    Raylib.text(hint(workbench), 16, area.height + 11, 20, DARK)
+    draw_bottom_line(hint(workbench), area.width, view.height)
     draw_panel(game, workbench, mouse, textures)
     has_control(workbench, INVENTORY) && draw_inventory(workbench, mouse, textures)
     has_control(workbench, ZOOMING) && draw_zoom_buttons(view, mouse)
@@ -127,6 +127,13 @@ function draw_padlock(at::Point)
     return nothing
 end
 
+function draw_bottom_line(words::String, width, window_height)
+    top = window_height - HINT_HEIGHT
+    Raylib.box(0, top, width, HINT_HEIGHT, CARD)
+    Raylib.text(words, 16, top + 11, 20, DARK)
+    return nothing
+end
+
 function draw_quest_list(game::Game, mouse::Point)
     Raylib.text("Wonderwerk", 60, 30, 40, DARK)
     Raylib.text(game.campaign.title, 60, 82, 20, FAINT)
@@ -147,6 +154,7 @@ function draw_quest_list(game::Game, mouse::Point)
             Raylib.line(at + Point(8, 10), at + Point(26, -14), 5.0, GREEN)
         end
     end
+    draw_bottom_line(hint(game), game.window.x, game.window.y)
     return nothing
 end
 

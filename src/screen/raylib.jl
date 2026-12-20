@@ -97,7 +97,10 @@ had_window() = WINDOW_OPENED[]
 
 function open_window(width, height, least_width, least_height, title::String)
     @ccall libraylib.SetTraceLogLevel(WARNINGS_ONLY::Cint)::Cvoid
-    @ccall libraylib.SetConfigFlags((RESIZABLE | SMOOTH_EDGES | WAIT_FOR_SCREEN)::Cuint)::Cvoid
+    # Smooth edges take four times as long when the processor draws instead of a graphics card.
+    draws_on_processor = !isempty(get(ENV, "LIBGL_ALWAYS_SOFTWARE", ""))
+    edges = draws_on_processor ? 0x00 : SMOOTH_EDGES
+    @ccall libraylib.SetConfigFlags((RESIZABLE | edges | WAIT_FOR_SCREEN)::Cuint)::Cvoid
     @ccall libraylib.InitWindow(width::Cint, height::Cint, title::Cstring)::Cvoid
     is_window_ready() || return nothing
     WINDOW_OPENED[] = true

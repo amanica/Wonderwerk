@@ -81,9 +81,9 @@ function shouldGlideByHandInsteadOfFollowing()
 
     #when
     scroll_smoothly!(workbench, -1 * notch(workbench.view))
-    watch!(workbench, 1)
+    watch!(workbench, 0.6)
     from = workbench.view.corner
-    watch!(workbench, 1)
+    watch!(workbench, 0.3)
 
     #then
     @test distance(workbench.view.corner, from) < 1

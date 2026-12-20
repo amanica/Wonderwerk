@@ -190,7 +190,7 @@ function shouldPickQuestAndGoToTheNextOne()
     @test game.workbench.quest.title == first(campaigns()).quests[2].title
 
     #when
-    click!(game, middle_of(QUESTS_BUTTON))
+    click!(game, middle_of(CLOSE_BUTTON))
 
     #then
     @test is_choosing(game)

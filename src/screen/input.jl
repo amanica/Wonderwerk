@@ -12,9 +12,10 @@ is_clickable(workbench::Workbench, at::Point) =
     spot_at(workbench, at) !== nothing ||
     box_at(workbench, at) !== nothing ||
     zoom_action_at(workbench, at) !== nothing ||
+    is_on_slider(workbench, at) ||
     any(
         area -> contains(area, to_panel(workbench.view, at)),
-        (PLAY_BUTTON, RESET_BUTTON, START_OVER_BUTTON, QUESTS_BUTTON),
+        (PLAY_BUTTON, RESET_BUTTON, START_OVER_BUTTON, CLOSE_BUTTON),
     )
 
 const KEY_SCROLL = 12.0

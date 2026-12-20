@@ -459,7 +459,14 @@ function shouldNotRewindWhenClickingBesideTheParts()
 end
 
 other_buttons() =
-    [RESET_BUTTON, QUESTS_BUTTON, START_OVER_BUTTON, NEXT_BUTTON, Wonderwerk.inventory_slot(1)]
+    [
+        RESET_BUTTON,
+        CLOSE_BUTTON,
+        SPEED_SLIDER,
+        START_OVER_BUTTON,
+        NEXT_BUTTON,
+        Wonderwerk.inventory_slot(1),
+    ]
 
 function shouldMakePlayButtonTheBiggest()
     #given

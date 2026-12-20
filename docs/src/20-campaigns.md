@@ -9,6 +9,7 @@ Quests are played in order: each one opens once all before it are solved. The tu
 
 Only simple parts. Each quest teaches one thing, with hints that move on once the player has done
 what they say. Controls stay hidden until a quest needs them, so that the screen starts simple.
+The slider for the speed comes with The long way down, and every quest after that keeps it.
 
 | Quest | Teaches |
 |---|---|
@@ -16,7 +17,7 @@ what they say. Controls stay hidden until a quest needs them, so that the screen
 | Bridge the gap | taking a part from the inventory |
 | Just long enough | making planks longer and shorter |
 | Up it goes | the seesaw: a heavy ball lands on it and throws a light one onto a shelf |
-| The long way down | zooming and scrolling, to find two faults that hardly show from afar |
+| The long way down | zooming, scrolling and making time go faster, to find two faults that hardly show from afar |
 | later | rope, pulley, belt; one at a time |
 
 ## Quest files
@@ -29,8 +30,8 @@ a complete example.
 |---|---|
 | `title`, `goal` | what the player reads |
 | `world` | width and height of the level; `[900, 600]` if left out |
-| `controls` | what the player can do besides dragging and playing: `turning`, `inventory`, `resizing`, `zooming`; all of them if left out |
-| `[[hint]]` | advice, shown until the player has `moved`, `turned`, `taken`, `started`, `reset`, `resized` or `zoomed` in |
+| `controls` | what the player can do besides dragging and playing: `turning`, `inventory`, `resizing`, `zooming`, `speeding`; all of them if left out |
+| `[[hint]]` | advice, shown until the player has `moved`, `turned`, `taken`, `started`, `reset`, `resized`, `selected` a part, `zoomed` in or `sped_up` |
 | `[[fixed]]` | parts the player cannot change; planks get bolts |
 | `[[movable]]` | named parts on the board that the player may change, drawn with a blue outline |
 | `[[inventory]]` | named parts the player may add |

@@ -18,7 +18,7 @@ function Game(campaign::Campaign=first(campaigns()); folder::String="")
     return Game(campaign, 0, nothing, done, Point(USUAL_WIDTH, USUAL_HEIGHT), folder, 0.0)
 end
 
-quest_card(index::Int) = Area(60, 120 + 92 * (index - 1), 700, 76)
+quest_card(index::Int) = Area(60, 120 + 80 * (index - 1), 700, 68)
 
 is_choosing(game::Game) = game.workbench === nothing
 is_done(game::Game, index::Int) = game.done[index]
@@ -72,8 +72,11 @@ function advance!(game::Game, seconds::Real)
     workbench = game.workbench
     workbench === nothing && return nothing
     was_solved = is_solved(workbench)
-    advance!(workbench, seconds)
-    follow!(workbench, min(seconds, LONGEST_GLIDE))
+    # Like a film that plays faster: every step is the same, so the outcome is too.
+    for _ in 1:speed(workbench)
+        advance!(workbench, seconds)
+        follow!(workbench, min(seconds, LONGEST_GLIDE))
+    end
     game.celebrated = was_solved ? game.celebrated + seconds : 0.0
     if is_solved(workbench) && !game.done[game.current]
         game.done[game.current] = true
@@ -87,7 +90,7 @@ function click!(game::Game, at::Point)
     if workbench === nothing
         index = card_at(game, at)
         index !== nothing && is_unlocked(game, index) && open_quest!(game, index)
-    elseif contains(QUESTS_BUTTON, to_panel(workbench.view, at))
+    elseif contains(CLOSE_BUTTON, to_panel(workbench.view, at))
         choose_quest!(game)
     elseif can_go_on(game) && contains(NEXT_BUTTON, to_panel(workbench.view, at))
         next_quest!(game)
@@ -104,7 +107,23 @@ function tooltip(game::Game, at::Point)
         is_open = index === nothing || is_unlocked(game, index)
         return is_open ? "" : "First solve the quests above"
     end
-    contains(QUESTS_BUTTON, to_panel(workbench.view, at)) && return "Choose a quest (ESC)"
+    contains(CLOSE_BUTTON, to_panel(workbench.view, at)) && return "Back to the quests (ESC)"
     can_go_on(game) && contains(NEXT_BUTTON, to_panel(workbench.view, at)) && return "Next quest (N)"
     return tooltip(workbench, at)
+end
+
+"Whether the last quest is solved, so that only the way back is left."
+function is_close_highlighted(game::Game)
+    workbench = game.workbench
+    return workbench !== nothing &&
+           is_solved(workbench) &&
+           game.current == length(game.campaign.quests)
+end
+
+"    hint(game)\n\nThe line at the bottom of the screen."
+function hint(game::Game)
+    workbench = game.workbench
+    workbench === nothing || return hint(workbench)
+    all(game.done) && return "All solved! Click a quest to play it again."
+    return "Click a quest to play it."
 end

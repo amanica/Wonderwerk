@@ -5,8 +5,8 @@ struct Stretch
     grip::Float64
 end
 
-# What the view can be moved with.
-@enum ViewTool NO_TOOL MAP MAP_EDGE UP_BAR ACROSS_BAR EMPTY_SPACE
+# What the view can be moved with, and the slider for the speed.
+@enum ViewTool NO_TOOL MAP MAP_EDGE UP_BAR ACROSS_BAR EMPTY_SPACE SLIDER
 
 "The mouse as it was in the last frame, and whether it is a finger."
 mutable struct Mouse
@@ -14,8 +14,15 @@ mutable struct Mouse
     is_down::Bool
     has_leapt::Bool
     is_finger::Bool
+    # Whether the button went down to play, and is still down.
+    has_started::Bool
 end
-Mouse() = Mouse(Point(0, 0), false, false, false)
+Mouse() = Mouse(Point(0, 0), false, false, false, false)
+
+# The seconds without input before the view follows again, and those in which it picks up speed.
+const QUIET = 1.0
+const PICKING_UP = 1.0
+const LONG_QUIET = QUIET + PICKING_UP
 
 "Where the player arranges parts, runs the machine and puts everything back."
 mutable struct Workbench
@@ -40,8 +47,9 @@ mutable struct Workbench
     # What the mouse holds until it is released, and where that is compared to the mouse.
     tool::ViewTool
     tool_grip::Point
-    # Whether the view goes along with the ball, with which one, and how fast it moves.
-    is_following::Bool
+    # How many seconds the player has done nothing. After a while the view goes along with a ball.
+    quiet::Float64
+    # Which ball that is, and how fast the view moves.
     followed::Int
     glide::Point
     # How fast the glide changes.
@@ -50,6 +58,7 @@ mutable struct Workbench
     to_scroll::Point
     progress::Vector{Progress}
     mouse::Mouse
+    speed::Int
 end
 
 Workbench(quest::Quest) = Workbench(
@@ -69,13 +78,14 @@ Workbench(quest::Quest) = Workbench(
     0,
     NO_TOOL,
     Point(0, 0),
-    true,
+    LONG_QUIET,
     0,
     Point(0, 0),
     Point(0, 0),
     Point(0, 0),
     Progress[],
     Mouse(),
+    1,
 )
 
 # Without a quest, every part that can move may be moved.

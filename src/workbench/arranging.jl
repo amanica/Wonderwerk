@@ -83,6 +83,7 @@ function finish_tap!(workbench::Workbench)
     workbench.press === nothing && return nothing
     workbench.press = nothing
     workbench.selected = workbench.held
+    workbench.held === nothing || achieve!(workbench, SELECTED)
     workbench.pointed = workbench.held
     workbench.held = nothing
     return nothing

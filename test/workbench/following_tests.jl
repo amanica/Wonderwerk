@@ -91,7 +91,7 @@ function shouldNotFollowWhilePaused()
     return nothing
 end
 
-function shouldStopFollowingWhenPlayerScrollsUntilNextPlay()
+function shouldStopFollowingWhenPlayerScrolls()
     #given
     workbench = zoomed_in(tall_quest())
     start!(workbench)
@@ -100,7 +100,7 @@ function shouldStopFollowingWhenPlayerScrollsUntilNextPlay()
     #when
     scroll!(workbench, Point(0, -2000))
     corner = workbench.view.corner
-    watch!(workbench, 2)
+    watch!(workbench, 0.5)
 
     #then
     @test workbench.view.corner == corner
@@ -125,7 +125,7 @@ function shouldStopFollowingWhenPlayerUsesTheMinimap()
     click!(workbench, middle_of(minimap_area(workbench.view)))
     release!(workbench)
     corner = workbench.view.corner
-    watch!(workbench, 2)
+    watch!(workbench, 0.5)
 
     #then
     @test workbench.view.corner == corner
@@ -255,7 +255,118 @@ function shouldNotLoseTheBallWhenZoomedInFurther()
     return nothing
 end
 
+function followed_and_scrolled_away()
+    workbench = zoomed_in(tall_quest())
+    start!(workbench)
+    watch!(workbench, 3)
+    scroll!(workbench, Point(0, -1500))
+    return workbench
+end
+
+function shouldFollowAgainAfterASecondWithoutInput()
+    #given
+    workbench = followed_and_scrolled_away()
+    ball() = only(visible_parts(workbench).balls)
+    @test !in_sight(workbench, ball())
+    corner = workbench.view.corner
+
+    #when
+    watch!(workbench, 7)
+    seen = Bool[]
+    watch!(() -> push!(seen, in_sight(workbench, ball())), workbench, 5)
+
+    #then
+    @test workbench.view.corner != corner
+    @test all(seen)
+    return nothing
+end
+
+function shouldStartFollowingAgainSlowly()
+    #given
+    workbench = followed_and_scrolled_away()
+    view = workbench.view
+    corners = [view.corner]
+
+    #when
+    watch!(() -> push!(corners, view.corner), workbench, 6)
+
+    #then
+    steps = [view.zoom * distance(a, b) for (a, b) in zip(corners, corners[2:end])]
+    start = findfirst(>(0), steps)
+    @test start !== nothing
+    @test start !== nothing && sum(steps[start:(start + 15)]) < 25
+    @test maximum(abs, diff(steps)) < 2
+    return nothing
+end
+
+# Anything the player does with the mouse keeps the view still, however long it takes.
+function shouldNotFollowWhileTheMouseIsUsed()
+    for (is_down, speed) in ((false, 3), (true, 3), (true, 0))
+        #given
+        workbench = zoomed_in(tall_quest())
+        start!(workbench)
+        watch!(workbench, 3)
+        use_mouse!(frame) =
+            Wonderwerk.sense_finger!(workbench, Point(300 + speed * (frame % 40), 300), is_down)
+        use_mouse!(0)
+        use_mouse!(1)
+        corner = workbench.view.corner
+
+        #when
+        for frame in 2:round(Int, 2 / FRAME)
+            use_mouse!(frame)
+            watch!(workbench, FRAME)
+        end
+
+        #then
+        @test workbench.view.corner == corner
+    end
+    return nothing
+end
+
+function shouldNotFollowRightAfterZooming()
+    #given
+    workbench = zoomed_in(tall_quest())
+    start!(workbench)
+    watch!(workbench, 3)
+
+    #when
+    zoom!(workbench, 1.5, middle_of(board(workbench.view)))
+    corner = workbench.view.corner
+    watch!(workbench, 0.5)
+
+    #then
+    @test workbench.view.corner == corner
+    return nothing
+end
+
+# The click on the play button is not a wish to look elsewhere.
+function shouldFollowAtOnceWhenPlayIsClicked()
+    #given
+    workbench = zoomed_in(tall_quest())
+    corner = workbench.view.corner
+    at = middle_of(PLAY_BUTTON)
+    Wonderwerk.sense_finger!(workbench, at, false)
+
+    #when
+    Wonderwerk.sense_finger!(workbench, at, true)
+    click!(workbench, at)
+    for is_down in (true, true, true, false, false, false)
+        Wonderwerk.sense_finger!(workbench, at, is_down)
+        watch!(workbench, FRAME)
+    end
+
+    #then
+    @test workbench.view.corner != corner
+    return nothing
+end
+
 following_tests = [
+    shouldFollowAtOnceWhenPlayIsClicked,
+    shouldFollowAgainAfterASecondWithoutInput,
+    shouldStartFollowingAgainSlowly,
+    shouldNotFollowWhileTheMouseIsUsed,
+    shouldNotFollowRightAfterZooming,
     shouldEaseIntoMotionAsTheBallLeavesTheMiddle,
     shouldFlyWithoutJolts,
     shouldNotLoseTheBallWhenZoomedInFurther,
@@ -264,7 +375,7 @@ following_tests = [
     shouldFollowSmoothly,
     shouldNotScrollWhenTheWholeLevelIsInSight,
     shouldNotFollowWhilePaused,
-    shouldStopFollowingWhenPlayerScrollsUntilNextPlay,
+    shouldStopFollowingWhenPlayerScrolls,
     shouldStopFollowingWhenPlayerUsesTheMinimap,
     shouldGoToAnotherBallWhenTheFirstOneStops,
 ]

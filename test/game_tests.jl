@@ -178,7 +178,73 @@ function shouldCelebrateTheLastQuestWithoutNextButton()
     return nothing
 end
 
+function shouldOnlyHighlightCloseButtonAfterTheLastQuest()
+    #given
+    last_one = Game(Campaign("Test", [small_quest(; ball_x=100)]))
+
+    #when
+    solve_small_quest!(last_one)
+
+    #then
+    @test is_close_highlighted(last_one)
+    @test !is_close_highlighted(just_solved_game())
+    return nothing
+end
+
+function shouldGoBackToTheQuestsWithTheCloseButton()
+    #given
+    game = Game(three_small_quests())
+    click!(game, middle_of(quest_card(1)))
+
+    #then
+    @test tooltip(game, middle_of(CLOSE_BUTTON)) == "Back to the quests (ESC)"
+
+    #when
+    click!(game, middle_of(CLOSE_BUTTON))
+
+    #then
+    @test is_choosing(game)
+    return nothing
+end
+
+function shouldSayWhatToDoInTheQuestList()
+    #given
+    game = Game(Campaign("Test", [small_quest(; ball_x=100, hints=[Hint(Wonderwerk.MOVED, "Drag")])]))
+
+    #then
+    @test hint(game) == "Click a quest to play it."
+
+    #when
+    click!(game, middle_of(quest_card(1)))
+
+    #then
+    @test hint(game) == "Drag"
+
+    #when
+    solve_small_quest!(game)
+    click!(game, middle_of(CLOSE_BUTTON))
+
+    #then
+    @test hint(game) == "All solved! Click a quest to play it again."
+    return nothing
+end
+
+# The line at the bottom is as high as on the board.
+function shouldKeepQuestCardsAboveTheBottomLineInTheSmallestWindow()
+    #given
+    cards = [quest_card(index) for index in eachindex(first(campaigns()).quests)]
+
+    #then
+    @test all(card -> card.y + card.height <= Wonderwerk.LEAST_HEIGHT - Wonderwerk.HINT_HEIGHT, cards)
+    @test all(cards[k].y + cards[k].height < cards[k + 1].y for k in 1:(length(cards) - 1))
+    return nothing
+end
+
 game_tests = [
+    shouldOnlyHighlightCloseButtonAfterTheLastQuest,
+    shouldGoBackToTheQuestsWithTheCloseButton,
+    shouldSayWhatToDoInTheQuestList,
+    shouldKeepQuestCardsAboveTheBottomLineInTheSmallestWindow,
     shouldThrowConfettiWhenQuestIsSolved,
     shouldSpreadConfettiOverTheWholeWindow,
     shouldStopConfettiAfterSomeSeconds,

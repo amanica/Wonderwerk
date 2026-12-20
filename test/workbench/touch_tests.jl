@@ -196,7 +196,7 @@ function shouldStopFollowingButNotRewindWhenEmptySpaceIsDragged()
     #when
     drag_on_screen!(workbench, from, from + Point(0, -100))
     corner = workbench.view.corner
-    watch!(workbench, 2)
+    watch!(workbench, 0.5)
 
     #then
     @test is_running(workbench)
@@ -349,7 +349,33 @@ function shouldMovePlankWhenFingerLandsOnItNextToTheHandle()
     return nothing
 end
 
+function shouldMoveOnFromSelectHintOnceAPartIsTapped()
+    #given
+    quest = read_quest("""
+        title = "T"
+        goal = "G"
+        [[movable]]
+        name = "ramp"
+        kind = "ramp"
+        at = [230, 380]
+        length = 200
+        [[hint]]
+        until = "selected"
+        text = "Click a part"
+        """)
+    workbench = Workbench(quest)
+    @test hint(workbench) == "Click a part"
+
+    #when
+    tap!(workbench, ramp_spot(workbench))
+
+    #then
+    @test hint(workbench) == ""
+    return nothing
+end
+
 touch_tests = [
+    shouldMoveOnFromSelectHintOnceAPartIsTapped,
     shouldTellFingerFromMouse,
     shouldPressRoundButtonWhenFingerLandsBesideIt,
     shouldNotPressRoundButtonWhenMouseIsBesideIt,

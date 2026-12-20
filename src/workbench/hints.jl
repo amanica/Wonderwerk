@@ -1,3 +1,6 @@
+# The seconds without input after which another hint may help more.
+const HINT_PATIENCE = 10.0
+
 function achieve!(workbench::Workbench, progress::Progress)
     progress in workbench.progress || push!(workbench.progress, progress)
     return nothing

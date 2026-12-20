@@ -10,7 +10,8 @@ export Workbench, start_over!, start!, pause!, stop!, is_running, is_paused, is_
 export inventory_boxes, shown_boxes, inventory_area, scroll_inventory!, end_handles
 export grab!, drag!, release!, turn!, put_back!, hover!, click!, tooltip, hint
 export action_spots, TURN_ANTICLOCKWISE, PUT_BACK, TURN_CLOCKWISE
-export PLAY_BUTTON, RESET_BUTTON, START_OVER_BUTTON, QUESTS_BUTTON, NEXT_BUTTON
+export PLAY_BUTTON, RESET_BUTTON, START_OVER_BUTTON, NEXT_BUTTON
+export CLOSE_BUTTON, SPEED_SLIDER, speed, is_close_highlighted
 export zoom_button, ZOOM_OUT, SHOW_ALL, ZOOM_IN
 export minimap_area, minimap_frame, explore!, follow!, scroll_smoothly!, up_bar, across_bar
 export View, board, panel, to_screen, to_world, scroll!, wheel_scroll, zoom!, fit!, wheel_zoom
@@ -31,6 +32,7 @@ include("quests/files.jl")
 include("workbench/areas.jl")
 include("workbench/view.jl")
 include("workbench/workbench.jl")
+include("workbench/speed.jl")
 include("workbench/running.jl")
 include("workbench/arranging.jl")
 include("workbench/resizing.jl")

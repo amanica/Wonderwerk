@@ -80,6 +80,7 @@ function can_achieve(quest::Quest, progress::Progress)
     progress == TURNED && return TURNING in quest.controls
     progress == TAKEN && return INVENTORY in quest.controls
     progress == RESIZED && return RESIZING in quest.controls
+    progress == SPED_UP && return SPEEDING in quest.controls
     progress == ZOOMED && return ZOOMING in quest.controls
     return true
 end

@@ -15,7 +15,8 @@ rewinds by itself.
 
 With a finger, buttons and handles react to a wider area around them.
 
-When zoomed in, the view follows the ball while playing, until you scroll yourself.
+When zoomed in, the view follows the ball while playing. It waits while you use the mouse or scroll, and
+goes on after a second without input. In large levels a slider makes time go up to eight times faster.
 
 | Key | Does |
 |---|---|
@@ -24,7 +25,7 @@ When zoomed in, the view follows the ball while playing, until you scroll yourse
 | BACKSPACE | start the level over |
 | Q, E | turn the plank under the mouse, or else the selected one, anticlockwise, clockwise |
 | X | put the part under the mouse, or else the selected one, in the inventory |
-| N, ESC | next quest, choose a quest |
+| N, ESC | next quest, back to the quests |
 | mouse wheel, arrow keys | scroll, when the level is larger than the window; Shift and the wheel go sideways. The scroll bars and the empty space can be dragged too. Over the inventory, the wheel scrolls that |
 | Ctrl and mouse wheel, Ctrl+0 | zoom, show the whole level; also with the buttons at the bottom right. When zoomed in, click or drag on the minimap to look elsewhere, or drag its border to move it |
 

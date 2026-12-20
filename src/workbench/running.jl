@@ -4,7 +4,8 @@ function start!(workbench::Workbench)
     workbench.pointed = nothing
     workbench.selected = nothing
     workbench.is_paused = false
-    workbench.is_following = true
+    workbench.quiet = LONG_QUIET
+    workbench.mouse.has_started = workbench.mouse.is_down
     workbench.to_scroll = Point(0, 0)
     is_finished(workbench) && (workbench.machine = nothing)
     is_running(workbench) ||

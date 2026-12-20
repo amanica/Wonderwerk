@@ -3,8 +3,12 @@ goal = "Get the ball into the basket on the shelf."
 controls = ["turning", "inventory", "resizing"]
 
 [[hint]]
+until = "selected"
+text = "Click one of the short planks. Round handles appear at its ends."
+
+[[hint]]
 until = "resized"
-text = "Point at a plank, then drag a round handle at its end to stretch it."
+text = "Drag a handle to make the plank longer or shorter."
 
 [[hint]]
 until = "started"

@@ -5,10 +5,8 @@ mix(a::Raylib.Color, b::Raylib.Color, part::Float64) = Raylib.Color(
 
 const PULSE_SECONDS = 1.2
 
-function next_button_color(game::Game)
-    is_next_highlighted(game) || return CARD
-    return mix(FRESH_GREEN, CARD, 0.5 - 0.5 * cos(2pi * game.celebrated / PULSE_SECONDS))
-end
+pulsing_green(game::Game) =
+    mix(FRESH_GREEN, CARD, 0.5 - 0.5 * cos(2pi * game.celebrated / PULSE_SECONDS))
 
 confetto_color(number::Int) =
     number == 1 ? RED : number == 2 ? GREEN : number == 3 ? GLOW : number == 4 ? BLUE : ORANGE

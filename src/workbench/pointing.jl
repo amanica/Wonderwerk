@@ -96,11 +96,15 @@ end
 # there: further away than this within one frame.
 const LEAP = 40.0
 
-"    sense_finger!(workbench, at, is_down)\n\nTell in every frame where the mouse is, to find out whether it is a finger."
+"    sense_finger!(workbench, at, is_down)\n\nTell in every frame where the mouse is, to find out whether it is used and whether it is a finger."
 function sense_finger!(workbench::Workbench, at::Point, is_down::Bool)
     mouse = workbench.mouse
+    moved = distance(at, mouse.at)
+    mouse.has_started &= is_down
+    if moved > 0 || (is_down && !mouse.has_started)
+        workbench.quiet = 0.0
+    end
     if !mouse.is_down
-        moved = distance(at, mouse.at)
         if moved > LEAP
             mouse.has_leapt = true
         elseif moved > 0 && !is_down
@@ -135,6 +139,9 @@ function click!(workbench::Workbench, at::Point)
         act!(workbench, spot.action)
     elseif handle !== nothing && pointed !== nothing
         grab_end!(workbench, pointed, handle == 2, to_world(workbench.view, at))
+    elseif is_on_slider(workbench, at)
+        workbench.tool = SLIDER
+        explore!(workbench, at)
     elseif contains(PLAY_BUTTON, in_panel)
         play_or_pause!(workbench)
     elseif contains(RESET_BUTTON, in_panel)
@@ -172,6 +179,7 @@ function tooltip(workbench::Workbench, at::Point)
         can_pause(workbench) && return "Pause (SPACE)"
         return is_finished(workbench) ? "Play again (SPACE)" : "Play (SPACE)"
     end
+    is_on_slider(workbench, at) && return "Drag to make time go faster"
     contains(RESET_BUTTON, in_panel) && return "Rewind, keep my changes (R)"
     contains(START_OVER_BUTTON, in_panel) && return "Start level over (BACKSPACE)"
     spot = spot_at(workbench, at)
@@ -189,7 +197,10 @@ end
 function zoom!(workbench::Workbench, factor::Real, at::Point)
     has_control(workbench, ZOOMING) || return nothing
     before = workbench.view.zoom
-    factor == 1 || (workbench.to_scroll = Point(0, 0))
+    if factor != 1
+        workbench.to_scroll = Point(0, 0)
+        workbench.quiet = 0.0
+    end
     zoom!(workbench.view, factor, at)
     workbench.view.zoom > before && achieve!(workbench, ZOOMED)
     return nothing
@@ -204,6 +215,7 @@ zoom_action_at(workbench::Workbench, at::Point) =
 function act!(workbench::Workbench, action::ZoomAction)
     has_control(workbench, ZOOMING) || return nothing
     middle_of_board = middle_of(board(workbench.view))
+    workbench.quiet = 0.0
     if action == SHOW_ALL
         fit!(workbench.view)
     else

@@ -1,22 +1,26 @@
 title = "Into the basket"
-goal = "Get a ball into the basket."
+goal = "Get a ball into the basket. Hints are at the bottom."
 controls = ["turning"]
 
 [[hint]]
-until = "moved"
-text = "Drag a part with a blue outline to another place. The others are fixed."
+until = "selected"
+text = "Point at the ramp to see its round buttons. Click it to keep them there."
 
 [[hint]]
 until = "turned"
-text = "Point at the ramp, then click a round arrow to turn it."
+text = "Click a round arrow to turn the ramp."
+
+[[hint]]
+until = "moved"
+text = "Hold the mouse button down on the ramp and drag it somewhere else."
 
 [[hint]]
 until = "started"
-text = "Press SPACE to see what happens."
+text = "Click the big green arrow or press SPACE to see what happens."
 
 [[hint]]
 until = "reset"
-text = "Press R to rewind, or just drag a part."
+text = "Not in the basket? Press R to rewind, or just move or turn the ramp."
 
 [[fixed]]
 kind = "floor"

@@ -53,6 +53,29 @@ function draw_reset_button(mouse::Point)
     return nothing
 end
 
+function draw_close_button(mouse::Point, usual::Raylib.Color)
+    draw_button(CLOSE_BUTTON, mouse, usual)
+    at = middle_of(CLOSE_BUTTON)
+    Raylib.line(at + Point(-7, -7), at + Point(7, 7), 3.0, DARK)
+    Raylib.line(at + Point(-7, 7), at + Point(7, -7), 3.0, DARK)
+    return nothing
+end
+
+# Filled up to the speed, with a blue knob because it can be dragged.
+function draw_speed_slider(workbench::Workbench)
+    area = SPEED_SLIDER
+    steps = trailing_zeros(speed(workbench))
+    knob = area.x + 10 + steps * (area.width - 20) / FASTEST_STEP
+    y = area.y + area.height - 8
+    words = string("×", speed(workbench))
+    Raylib.text(words, middle_of(area).x - Raylib.text_width(words, 20) / 2, area.y, 20, DARK)
+    Raylib.box(area.x, y - 2, area.width, 4, DARK)
+    Raylib.box(area.x, y - 2, knob - area.x, 4, MOVABLE)
+    Raylib.disc(Point(knob, y), 8.0, DARK)
+    Raylib.disc(Point(knob, y), 6.0, MOVABLE)
+    return nothing
+end
+
 function draw_tooltip(words::String, mouse::Point, window::Point)
     isempty(words) && return nothing
     width = Raylib.text_width(words, 20) + 16

@@ -14,10 +14,10 @@ const BRAKING = 10.0
 # In one go; a longer step would overshoot.
 const LONGEST_GLIDE = 0.05
 
-"    scroll!(workbench, by)\n\nScroll by hand. The view then stays where it is until the next time the machine is played."
+"    scroll!(workbench, by)\n\nScroll by hand. The view then stays where it is until the player has done nothing for a while."
 function scroll!(workbench::Workbench, by::Point)
     by == Point(0, 0) && return nothing
-    workbench.is_following = false
+    workbench.quiet = 0.0
     scroll!(workbench.view, by)
     return nothing
 end
@@ -29,7 +29,7 @@ const WHEEL_HASTE = 12.0
 function scroll_smoothly!(workbench::Workbench, by::Point)
     by == Point(0, 0) && return nothing
     view = workbench.view
-    workbench.is_following = false
+    workbench.quiet = 0.0
     # Nothing is saved up past the edge of the world, so that turning back works at once.
     workbench.to_scroll =
         corner_within_world(view, view.corner + workbench.to_scroll + by) - view.corner
@@ -104,12 +104,14 @@ end
 
 "    follow!(workbench, seconds)\n\nLet the view glide on after the wheel, or fly after a ball if the level does not fit."
 function follow!(workbench::Workbench, seconds::Real)
+    # In real time, however fast the machine runs.
+    workbench.quiet += seconds / speed(workbench)
     # Otherwise the board would slip away under the finger.
     workbench.press === nothing || return nothing
     glide_on!(workbench, seconds)
     machine, view = workbench.machine, workbench.view
     fits = !can_scroll_up(view) && !can_scroll_across(view)
-    if machine === nothing || workbench.is_paused || !workbench.is_following || fits
+    if machine === nothing || workbench.is_paused || workbench.quiet < QUIET || fits
         workbench.glide = Point(0, 0)
         workbench.push = Point(0, 0)
         return nothing
@@ -118,8 +120,9 @@ function follow!(workbench::Workbench, seconds::Real)
     index = followed_ball(workbench, machine)
     if index !== nothing
         workbench.followed = index
-        speed = velocity(machine.world, machine.ball_bodies[index])
-        wanted = wanted_push(view, middle(machine.parts.balls[index]), speed, workbench.glide)
+        pace = velocity(machine.world, machine.ball_bodies[index])
+        wanted = wanted_push(view, middle(machine.parts.balls[index]), pace, workbench.glide)
+        wanted = ease((workbench.quiet - QUIET) / PICKING_UP) * wanted
     end
     workbench.push += (1 - exp(-seconds / LEANING)) * (wanted - workbench.push)
     workbench.glide += seconds * workbench.push

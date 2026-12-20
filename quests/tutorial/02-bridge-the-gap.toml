@@ -4,7 +4,7 @@ controls = ["turning", "inventory"]
 
 [[hint]]
 until = "taken"
-text = "Drag a part from the inventory on the right into the gap."
+text = "Drag the ramp from the inventory on the right into the gap."
 
 [[hint]]
 until = "started"
@@ -12,7 +12,7 @@ text = "Press SPACE to play."
 
 [[hint]]
 until = "reset"
-text = "Not right yet? Move or turn the part."
+text = "Not right yet? Drag the ramp, or click it and turn it with the arrows."
 
 [[fixed]]
 kind = "floor"
