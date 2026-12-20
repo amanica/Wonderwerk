@@ -5,6 +5,9 @@ struct Stretch
     grip::Float64
 end
 
+# What lies on top of the board to move the view with.
+@enum ViewTool NO_TOOL MAP MAP_EDGE UP_BAR ACROSS_BAR
+
 "Where the player arranges parts, runs the machine and puts everything back."
 mutable struct Workbench
     quest::Quest
@@ -21,6 +24,17 @@ mutable struct Workbench
     stretch::Union{Nothing,Stretch}
     # How many boxes of the inventory are scrolled out of sight at the top.
     skipped_boxes::Int
+    # What the mouse holds until it is released, and where that is compared to the mouse.
+    tool::ViewTool
+    tool_grip::Point
+    # Whether the view goes along with the ball, with which one, and how fast it moves.
+    is_following::Bool
+    followed::Int
+    glide::Point
+    # How fast the glide changes.
+    push::Point
+    # How far the view still has to go after the wheel was turned.
+    to_scroll::Point
     progress::Vector{Progress}
 end
 
@@ -37,6 +51,13 @@ Workbench(quest::Quest) = Workbench(
     nothing,
     nothing,
     0,
+    NO_TOOL,
+    Point(0, 0),
+    true,
+    0,
+    Point(0, 0),
+    Point(0, 0),
+    Point(0, 0),
     Progress[],
 )
 

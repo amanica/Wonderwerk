@@ -3,6 +3,8 @@ function start!(workbench::Workbench)
     release!(workbench)
     workbench.pointed = nothing
     workbench.is_paused = false
+    workbench.is_following = true
+    workbench.to_scroll = Point(0, 0)
     is_finished(workbench) && (workbench.machine = nothing)
     is_running(workbench) ||
         (workbench.machine = Machine(copy(visible_parts(workbench)), ChipmunkWorld()))
@@ -34,6 +36,7 @@ function start_over!(workbench::Workbench)
     workbench.pointed = nothing
     workbench.stretch = nothing
     workbench.skipped_boxes = 0
+    workbench.tool = NO_TOOL
     return nothing
 end
 

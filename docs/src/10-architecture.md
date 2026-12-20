@@ -35,8 +35,18 @@ The folders in `test` match those in `src`.
 Everything in the game is in world positions, where `y` points up. Only `workbench/view.jl` knows
 which part of the world is on the screen, and converts positions for drawing and for the mouse. The
 window can be resized, and the world can be scrolled and zoomed. A level opens with all of it in
-view, as large as possible. The panel, the text and the round buttons keep their size. Around a world that is smaller than the window, the background and the
-floor simply go on; the edge shows only while a part is held.
+view, as large as possible. The panel, the text and the round buttons keep their size. Around a world
+that is smaller than the window, the background and the floor simply go on; the edge shows only while
+a part is held.
+
+When the level does not fit, a minimap lies on top of the board. Its border moves it, but never over a scroll bar. All planks look
+alike on it, so that it gives nothing away.
+
+While the machine runs, the view then flies after a ball like a drone: the further the ball is
+from the middle, the harder it speeds up, and it brakes before the end of the world. It
+stays with that ball until it stops, and only then goes to another that still moves, so it does not
+hop about when much happens at once. Scrolling by hand, dragging a scroll bar or using the minimap
+stops this until the player presses play again.
 
 ## Physics interface
 
@@ -80,10 +90,5 @@ to be added to `numbers` in `progress.jl`; doing that for an existing kind chang
   its own weight, bounce and grip, so that what a part looks like tells the player what it does.
 - **Brick:** a heavy block that hardly bounces, to push, drop or stack. It needs loose boxes in the
   physics interface.
-- **Minimap:** a small picture of the whole level that shows which part is in view, and goes there when
-  clicked. Only when the level does not fit. It goes right above the zoom buttons, and the inventory
-  area then ends above it, so that the two never overlap.
-- **Following the ball:** when zoomed in, the view could follow what moves. Which part to follow is
-  unclear when much happens at once, so try it with one ball first, and let the player switch it off.
 - **Level editor:** the workbench with every part movable, saving the same quest files. It needs a
   quest reader in the packaged game, which now reads quests only while it is compiled.

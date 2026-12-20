@@ -8,6 +8,8 @@ const DARK = Raylib.Color(40, 40, 45, 255)
 const FAINT = Raylib.Color(120, 112, 98, 255)
 const GREEN = Raylib.Color(50, 140, 70, 255)
 const FRESH_GREEN = Raylib.Color(110, 210, 120, 255)
+# What the mouse points at: blue if it can be moved, yellow if it can be pressed.
+const MOVABLE = Raylib.Color(25, 105, 235, 255)
 const GLOW = Raylib.Color(255, 205, 70, 255)
 const BLUE = Raylib.Color(40, 100, 190, 255)
 const ORANGE = Raylib.Color(215, 110, 20, 255)

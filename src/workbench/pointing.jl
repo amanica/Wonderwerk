@@ -29,6 +29,7 @@ function action_spots(workbench::Workbench)
 end
 
 function spot_at(workbench::Workbench, at::Point)
+    tool_at(workbench, at) == NO_TOOL || return nothing
     for spot in action_spots(workbench)
         distance(spot.at, at) <= SPOT_RADIUS && return spot
     end
@@ -44,12 +45,14 @@ is_near_spots(workbench::Workbench, named::Named, at::Point) =
 
 function movable_at(workbench::Workbench, at::Point)
     contains(board(workbench.view), at) || return nothing
+    # The minimap lies on top.
+    tool_at(workbench, at) == NO_TOOL || return nothing
     return part_at(workbench, to_world(workbench.view, at))
 end
 
 "    hover!(workbench, at)\n\nTell the workbench where the mouse is."
 function hover!(workbench::Workbench, at::Point)
-    workbench.stretch === nothing || return nothing
+    (workbench.stretch === nothing && workbench.tool == NO_TOOL) || return nothing
     if workbench.held !== nothing
         workbench.pointed = nothing
         return nothing
@@ -84,6 +87,8 @@ function click!(workbench::Workbench, at::Point)
     zoom_action = zoom_action_at(workbench, at)
     if zoom_action !== nothing
         act!(workbench, zoom_action)
+    elseif tool_at(workbench, at) != NO_TOOL
+        grab_tool!(workbench, at)
     elseif spot !== nothing
         act!(workbench, spot.action)
     elseif handle !== nothing && pointed !== nothing
@@ -117,6 +122,8 @@ function tooltip(workbench::Workbench, at::Point)
     zoom_action == ZOOM_OUT && return "Zoom out (Ctrl + wheel down)"
     zoom_action == SHOW_ALL && return "Show the whole level (Ctrl + 0)"
     zoom_action == ZOOM_IN && return "Zoom in (Ctrl + wheel up)"
+    tool_at(workbench, at) == MAP && return "Click or drag to look there"
+    tool_at(workbench, at) == MAP_EDGE && return "Drag to move the map"
     in_panel = to_panel(workbench.view, at)
     if contains(PLAY_BUTTON, in_panel)
         can_pause(workbench) && return "Pause (SPACE)"
@@ -139,6 +146,7 @@ end
 function zoom!(workbench::Workbench, factor::Real, at::Point)
     has_control(workbench, ZOOMING) || return nothing
     before = workbench.view.zoom
+    factor == 1 || (workbench.to_scroll = Point(0, 0))
     zoom!(workbench.view, factor, at)
     workbench.view.zoom > before && achieve!(workbench, ZOOMED)
     return nothing

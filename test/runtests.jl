@@ -8,6 +8,10 @@ include("workbench/arranging_tests.jl")
 include("workbench/inventory_tests.jl")
 include("workbench/resizing_tests.jl")
 include("workbench/hidden_controls_tests.jl")
+include("workbench/minimap_tests.jl")
+include("workbench/following_tests.jl")
+include("workbench/scroll_bar_tests.jl")
+include("workbench/smooth_scrolling_tests.jl")
 include("workbench/control_tests.jl")
 include("quests/quest_tests.jl")
 include("progress_tests.jl")
@@ -22,6 +26,10 @@ const ALL_TESTS = [
     inventory_tests
     resizing_tests
     hidden_controls_tests
+    minimap_tests
+    following_tests
+    scroll_bar_tests
+    smooth_scrolling_tests
     control_tests
     quest_tests
     progress_tests

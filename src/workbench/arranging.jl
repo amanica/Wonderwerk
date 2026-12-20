@@ -66,6 +66,7 @@ end
 "    release!(workbench)\n\nLet go of the held part. Outside the world it goes back."
 function release!(workbench::Workbench)
     workbench.stretch = nothing
+    workbench.tool = NO_TOOL
     held = workbench.held
     held === nothing && return nothing
     world = workbench.view.world
@@ -86,6 +87,7 @@ end
 "    drop!(workbench, at)\n\nLet go of the held part with the mouse at `at` on the screen; the panel takes it back."
 function drop!(workbench::Workbench, at::Point)
     workbench.stretch = nothing
+    workbench.tool = NO_TOOL
     workbench.held === nothing && return nothing
     contains(board(workbench.view), at) ? release!(workbench) : send_back!(workbench)
     return nothing

@@ -40,14 +40,15 @@ end
 # An arrow with two heads along the plank.
 function draw_handle(at::Point, plank::Movable, is_chosen::Bool)
     Raylib.disc(at, HANDLE_RADIUS, DARK)
-    Raylib.disc(at, HANDLE_RADIUS - 2, is_chosen ? GLOW : CARD)
+    Raylib.disc(at, HANDLE_RADIUS - 2, is_chosen ? MOVABLE : CARD)
+    arrow = is_chosen ? CARD : DARK
     along = direction(-plank.angle)
     across = Point(-along.y, along.x)
     for side in (-1, 1)
         tip = at + 6 * side * along
-        Raylib.line(at, tip, 2.0, DARK)
-        Raylib.line(tip, tip - 4 * side * along + 3 * across, 2.0, DARK)
-        Raylib.line(tip, tip - 4 * side * along - 3 * across, 2.0, DARK)
+        Raylib.line(at, tip, 2.0, arrow)
+        Raylib.line(tip, tip - 4 * side * along + 3 * across, 2.0, arrow)
+        Raylib.line(tip, tip - 4 * side * along - 3 * across, 2.0, arrow)
     end
     return nothing
 end

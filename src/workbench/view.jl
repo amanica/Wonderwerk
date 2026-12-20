@@ -19,10 +19,12 @@ mutable struct View
     zoom::Float64
     # Whether the world keeps filling the board when the window changes.
     is_fitted::Bool
+    # Where the player put the top left of the minimap on the screen.
+    map_corner::Union{Nothing,Point}
 end
 
 function View(world::Point, width::Real, height::Real)
-    view = View(world, width, height, Point(0, 0), 1, false)
+    view = View(world, width, height, Point(0, 0), 1, false, nothing)
     scroll!(view, Point(0, lowest(view)))
     return view
 end
@@ -62,16 +64,20 @@ room(view::View) = Point(
 # The height in the world at the bottom of the board when scrolled all the way down.
 lowest(view::View) = (room(view).y - board(view).height) / view.zoom
 
-"    scroll!(view, by)\n\nShow what is further right and up by `by`, up to the edge of the world."
-function scroll!(view::View, by::Point)
-    to = view.corner + by
+# The corner closest to `to` that shows no more than the world.
+function corner_within_world(view::View, to::Point)
     spare = view.world - 1 / view.zoom * room(view)
     bottom = lowest(view)
     # A world that fits stands in the middle, at the bottom, but never behind a scroll bar.
     centered = (view.world.x - board(view).width / view.zoom) / 2
     x = can_scroll_across(view) ? clamp(to.x, 0, spare.x) : max(centered, spare.x)
     y = can_scroll_up(view) ? clamp(to.y, bottom, bottom + spare.y) : bottom
-    view.corner = Point(x, y)
+    return Point(x, y)
+end
+
+"    scroll!(view, by)\n\nShow what is further right and up by `by`, up to the edge of the world."
+function scroll!(view::View, by::Point)
+    view.corner = corner_within_world(view, view.corner + by)
     return nothing
 end
 

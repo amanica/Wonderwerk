@@ -148,10 +148,11 @@ function shouldGiveBackThePartThatWasPutAwayLast()
     return nothing
 end
 
-# Three kinds of parts, in the smallest window.
+# Three kinds of parts, in the smallest window, with the whole level in sight as when it opens.
 function crowded_workbench()
     workbench = Workbench(quest_with_many_spares())
     resize!(workbench.view, 1020, 560)
+    fit!(workbench.view)
     return workbench
 end
 shown_kinds(workbench) = [typeof(box.part) for box in shown_boxes(workbench)]

@@ -1,0 +1,270 @@
+const FRAME = 1 / 60
+
+function tall_quest()
+    return only(q for q in first(campaigns()).quests if q.title == "The long way down")
+end
+
+function zoomed_in(quest)
+    workbench = Workbench(quest)
+    fit!(workbench.view)
+    zoom!(workbench, 5, middle_of(board(workbench.view)))
+    return workbench
+end
+
+# Plays on like the screen does, and calls `look` after each frame.
+function watch!(look, workbench, seconds)
+    for _ in 1:round(Int, seconds / FRAME)
+        advance!(workbench, FRAME)
+        follow!(workbench, FRAME)
+        look()
+    end
+    return nothing
+end
+watch!(workbench, seconds) = watch!(() -> nothing, workbench, seconds)
+
+in_sight(workbench, ball) =
+    Wonderwerk.contains(board(workbench.view), to_screen(workbench.view, Point(ball.x, ball.y)))
+
+function shouldKeepTheMovingBallInSight()
+    #given
+    workbench = zoomed_in(tall_quest())
+    ball() = only(visible_parts(workbench).balls)
+    @test !in_sight(workbench, ball())
+
+    #when
+    start!(workbench)
+    watch!(workbench, 2.5)
+    seen = Bool[]
+    watch!(() -> push!(seen, in_sight(workbench, ball())), workbench, 10)
+
+    #then
+    @test all(seen)
+    return nothing
+end
+
+# On the screen: never far in one frame, and never a sudden change of speed.
+function shouldFollowSmoothly()
+    #given
+    workbench = zoomed_in(tall_quest())
+    corners = [workbench.view.corner]
+
+    #when
+    start!(workbench)
+    watch!(() -> push!(corners, workbench.view.corner), workbench, 12)
+
+    #then
+    steps = workbench.view.zoom * diff(corners)
+    still = Point(0, 0)
+    @test maximum(step -> distance(step, still), steps) < 60
+    @test maximum(distance.(steps[2:end], steps[1:(end - 1)])) < 10
+    return nothing
+end
+
+function shouldNotScrollWhenTheWholeLevelIsInSight()
+    #given
+    workbench = Workbench(tall_quest())
+    fit!(workbench.view)
+    corner = workbench.view.corner
+
+    #when
+    start!(workbench)
+    watch!(workbench, 5)
+
+    #then
+    @test workbench.view.corner == corner
+    return nothing
+end
+
+function shouldNotFollowWhilePaused()
+    #given
+    workbench = zoomed_in(tall_quest())
+    start!(workbench)
+    watch!(workbench, 0.5)
+    pause!(workbench)
+    corner = workbench.view.corner
+
+    #when
+    watch!(workbench, 1)
+
+    #then
+    @test workbench.view.corner == corner
+    return nothing
+end
+
+function shouldStopFollowingWhenPlayerScrollsUntilNextPlay()
+    #given
+    workbench = zoomed_in(tall_quest())
+    start!(workbench)
+    watch!(workbench, 3)
+
+    #when
+    scroll!(workbench, Point(0, -2000))
+    corner = workbench.view.corner
+    watch!(workbench, 2)
+
+    #then
+    @test workbench.view.corner == corner
+
+    #when
+    pause!(workbench)
+    start!(workbench)
+    watch!(workbench, 2)
+
+    #then
+    @test workbench.view.corner != corner
+    return nothing
+end
+
+function shouldStopFollowingWhenPlayerUsesTheMinimap()
+    #given
+    workbench = zoomed_in(tall_quest())
+    start!(workbench)
+    watch!(workbench, 3)
+
+    #when
+    click!(workbench, middle_of(minimap_area(workbench.view)))
+    release!(workbench)
+    corner = workbench.view.corner
+    watch!(workbench, 2)
+
+    #then
+    @test workbench.view.corner == corner
+    return nothing
+end
+
+# One ball lands at once on the far left; the other rolls for long on the far right.
+function shouldGoToAnotherBallWhenTheFirstOneStops()
+    #given
+    quest = Quest(
+        "T",
+        "G";
+        world=Point(4000, 1200),
+        fixed=[Floor(6), Ball(200, 40, 18), Ball(3000, 900, 18), Ramp(3300, 700, -0.1, 800)],
+    )
+    workbench = zoomed_in(quest)
+
+    #when
+    start!(workbench)
+    watch!(workbench, 3)
+
+    #then
+    first_one, second_one = visible_parts(workbench).balls
+    @test !in_sight(workbench, first_one)
+    @test in_sight(workbench, second_one)
+    return nothing
+end
+
+# The screen passes on the wheel in every frame, also when nobody touches it.
+function shouldKeepFollowingWhileTheWheelIsNotTouched()
+    for sideways in (false, true)
+        #given
+        workbench = zoomed_in(tall_quest())
+        view = workbench.view
+        start!(workbench)
+
+        #when
+        for _ in 1:round(Int, 3 / FRAME)
+            scroll!(workbench, 1 / view.zoom * wheel_scroll(view, Point(0, 0), sideways))
+            watch!(workbench, FRAME)
+        end
+
+        #then
+        @test in_sight(workbench, only(visible_parts(workbench).balls))
+    end
+    return nothing
+end
+
+# A ball that slowly rolls away from the middle of the board, at the usual size.
+function shouldEaseIntoMotionAsTheBallLeavesTheMiddle()
+    #given
+    quest = Quest(
+        "T",
+        "G";
+        world=Point(4000, 2000),
+        fixed=[Floor(6), Ball(1502, 1024, 18), Ramp(1800, 974, deg2rad(-5), 1400)],
+    )
+    workbench = Workbench(quest)
+    view = workbench.view
+    middle = middle_of(board(view))
+    scroll!(view, Point(1502, 1024) - to_world(view, middle))
+    start = view.corner.x
+    off_center, moved = Float64[], Float64[]
+
+    #when
+    start!(workbench)
+    watch!(workbench, 4) do
+        ball = only(visible_parts(workbench).balls)
+        push!(off_center, to_screen(view, Point(ball.x, ball.y)).x - middle.x)
+        push!(moved, view.corner.x - start)
+    end
+
+    #then
+    # It is on its way well before the ball is near the edge, and then keeps up.
+    @test moved[findfirst(>(90), off_center)] > 5
+    @test last(off_center) < 150
+    # But it starts almost unnoticed.
+    @test moved[findfirst(>(20), off_center)] < 1
+    @test maximum(abs, diff(diff(moved))) < 0.1
+    return nothing
+end
+
+# The tower while it is solved, at this many times the zoom at which it fits.
+function watch_tower(look, zoom)
+    workbench = Workbench(tall_quest())
+    fit!(workbench.view)
+    Wonderwerk.carry_out!(workbench, first(workbench.quest.solutions))
+    zoom!(workbench, zoom, middle_of(board(workbench.view)))
+    start!(workbench)
+    # First the view has to get to the ball.
+    watch!(workbench, 2.5)
+    watch!(() -> look(workbench), workbench, 28)
+    return nothing
+end
+
+# Like a drone: the speed changes little from frame to frame, and so does the push behind it.
+function shouldFlyWithoutJolts()
+    for zoom in (5, 8, 12)
+        #given
+        corners = Point[]
+
+        #when
+        watch_tower(workbench -> push!(corners, workbench.view.zoom * workbench.view.corner), zoom)
+
+        #then
+        pushes = diff(diff(corners))
+        still = Point(0, 0)
+        @test maximum(push -> distance(push, still), pushes) < 2
+        @test maximum(jolt -> distance(jolt, still), diff(pushes)) < 1
+    end
+    return nothing
+end
+
+function shouldNotLoseTheBallWhenZoomedInFurther()
+    for zoom in (5, 8, 12)
+        #given
+        seen = Bool[]
+
+        #when
+        watch_tower(zoom) do workbench
+            push!(seen, in_sight(workbench, only(visible_parts(workbench).balls)))
+        end
+
+        #then
+        @test all(seen)
+    end
+    return nothing
+end
+
+following_tests = [
+    shouldEaseIntoMotionAsTheBallLeavesTheMiddle,
+    shouldFlyWithoutJolts,
+    shouldNotLoseTheBallWhenZoomedInFurther,
+    shouldKeepFollowingWhileTheWheelIsNotTouched,
+    shouldKeepTheMovingBallInSight,
+    shouldFollowSmoothly,
+    shouldNotScrollWhenTheWholeLevelIsInSight,
+    shouldNotFollowWhilePaused,
+    shouldStopFollowingWhenPlayerScrollsUntilNextPlay,
+    shouldStopFollowingWhenPlayerUsesTheMinimap,
+    shouldGoToAnotherBallWhenTheFirstOneStops,
+]

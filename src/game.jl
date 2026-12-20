@@ -73,6 +73,7 @@ function advance!(game::Game, seconds::Real)
     workbench === nothing && return nothing
     was_solved = is_solved(workbench)
     advance!(workbench, seconds)
+    follow!(workbench, min(seconds, LONGEST_GLIDE))
     game.celebrated = was_solved ? game.celebrated + seconds : 0.0
     if is_solved(workbench) && !game.done[game.current]
         game.done[game.current] = true

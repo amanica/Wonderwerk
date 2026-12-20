@@ -1,0 +1,51 @@
+# The minimap and the scroll bars lie on top of the board and move the view.
+
+"The part of the minimap or the scroll bar that is at `at` on the screen."
+function tool_at(workbench::Workbench, at::Point)
+    tool = map_tool_at(minimap_area(workbench.view), at)
+    return tool == NO_TOOL ? bar_tool_at(workbench.view, at) : tool
+end
+
+function tool_grip(view::View, tool::ViewTool, at::Point)
+    area = minimap_area(view)
+    tool == MAP_EDGE && area !== nothing && return Point(area.x, area.y) - at
+    bar = up_bar(view)
+    tool == UP_BAR && bar !== nothing && return Point(0, grip_on(bar.y, bar.height, at.y))
+    bar = across_bar(view)
+    tool == ACROSS_BAR && bar !== nothing && return Point(grip_on(bar.x, bar.width, at.x), 0)
+    return Point(0, 0)
+end
+
+# The mouse went down on a tool.
+function grab_tool!(workbench::Workbench, at::Point)
+    workbench.tool = tool_at(workbench, at)
+    workbench.tool_grip = tool_grip(workbench.view, workbench.tool, at)
+    explore!(workbench, at)
+    return nothing
+end
+
+"""
+    explore!(workbench, at)
+
+With the mouse at `at`, use the tool it went down on: look at a place on the minimap, move the map by
+its border, or drag a scroll bar. Does nothing without one.
+"""
+function explore!(workbench::Workbench, at::Point)
+    view, tool = workbench.view, workbench.tool
+    tool == NO_TOOL && return nothing
+    place = at + workbench.tool_grip
+    if tool == MAP_EDGE
+        view.map_corner = place
+        return nothing
+    end
+    workbench.is_following = false
+    workbench.to_scroll = Point(0, 0)
+    if tool == MAP
+        look_at_map!(view, at)
+    elseif tool == UP_BAR
+        put_up_bar!(view, place.y)
+    else
+        put_across_bar!(view, place.x)
+    end
+    return nothing
+end

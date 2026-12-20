@@ -58,19 +58,14 @@ function draw_edge(view::View)
     return nothing
 end
 
-# Thin bars that show which part of a large world is visible.
-function draw_scroll_bars(view::View)
-    area, free = board(view), room(view)
-    size = view.zoom * view.world
-    if can_scroll_across(view)
-        left = view.corner.x / view.world.x * free.x
-        Raylib.box(left, area.height - 9, free.x^2 / size.x, 6, FAINT)
-    end
-    if can_scroll_up(view)
-        length = free.y^2 / size.y
-        top = free.y - (view.corner.y - lowest(view)) / view.world.y * free.y - length
-        Raylib.box(area.width - 9, top, 6, length, FAINT)
-    end
+draw_bar(::Nothing, ::Bool) = nothing
+draw_bar(bar::Area, is_pointed::Bool) =
+    Raylib.box(bar.x, bar.y, bar.width, bar.height, is_pointed ? MOVABLE : FAINT)
+
+function draw_scroll_bars(workbench::Workbench, mouse::Point)
+    used = workbench.tool == NO_TOOL ? tool_at(workbench, mouse) : workbench.tool
+    draw_bar(up_bar(workbench.view), used == UP_BAR)
+    draw_bar(across_bar(workbench.view), used == ACROSS_BAR)
     return nothing
 end
 
@@ -89,7 +84,7 @@ function draw(game::Game, workbench::Workbench, mouse::Point, textures::Textures
         foreach(named -> outline(shown(named), OUTLINE, 3), workbench.placed)
     end
     highlighted = workbench.held === nothing ? workbench.pointed : workbench.held
-    highlighted === nothing || outline(shown(highlighted), GLOW, 5)
+    highlighted === nothing || outline(shown(highlighted), MOVABLE, 5)
     for (index, ramp) in enumerate(parts.ramps)
         draw(on_canvas(view, ramp), index <= length(fixed.ramps), textures)
     end
@@ -101,7 +96,8 @@ function draw(game::Game, workbench::Workbench, mouse::Point, textures::Textures
     end
     end_canvas()
     draw_spots(workbench, mouse)
-    draw_scroll_bars(view)
+    draw_scroll_bars(workbench, mouse)
+    draw_minimap(workbench, mouse)
     area = board(view)
     Raylib.box(0, area.height, area.width, HINT_HEIGHT, CARD)
     Raylib.text(hint(workbench), 16, area.height + 11, 20, DARK)

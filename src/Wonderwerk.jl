@@ -12,6 +12,7 @@ export grab!, drag!, release!, turn!, put_back!, hover!, click!, tooltip, hint
 export action_spots, TURN_ANTICLOCKWISE, PUT_BACK, TURN_CLOCKWISE
 export PLAY_BUTTON, RESET_BUTTON, START_OVER_BUTTON, QUESTS_BUTTON, NEXT_BUTTON
 export zoom_button, ZOOM_OUT, SHOW_ALL, ZOOM_IN
+export minimap_area, minimap_frame, explore!, follow!, scroll_smoothly!, up_bar, across_bar
 export View, board, panel, to_screen, to_world, scroll!, wheel_scroll, zoom!, fit!, wheel_zoom
 export quest_hash, Game, is_choosing, is_done, is_unlocked, quest_card, confetti, is_next_highlighted
 
@@ -33,6 +34,10 @@ include("workbench/workbench.jl")
 include("workbench/running.jl")
 include("workbench/arranging.jl")
 include("workbench/resizing.jl")
+include("workbench/minimap.jl")
+include("workbench/scroll_bars.jl")
+include("workbench/view_tools.jl")
+include("workbench/following.jl")
 include("workbench/inventory.jl")
 include("workbench/pointing.jl")
 include("workbench/hints.jl")
@@ -50,6 +55,7 @@ include("screen/draw_parts.jl")
 include("screen/draw_actions.jl")
 include("screen/draw_buttons.jl")
 include("screen/draw_celebration.jl")
+include("screen/draw_minimap.jl")
 include("screen/draw_screens.jl")
 include("screen/input.jl")
 include("screen/window.jl")

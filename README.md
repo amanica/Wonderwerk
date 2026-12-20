@@ -13,6 +13,8 @@ Parts with a blue outline can be dragged; the others are fixed. Point at one for
 buttons, and drag the handles at the ends of a plank to make it longer or shorter. Changing a part
 rewinds by itself.
 
+When zoomed in, the view follows the ball while playing, until you scroll yourself.
+
 | Key | Does |
 |---|---|
 | SPACE | play or pause; play again once everything has stopped |
@@ -21,8 +23,8 @@ rewinds by itself.
 | Q, E | turn the plank under the mouse anticlockwise, clockwise |
 | X | put the part under the mouse in the inventory |
 | N, ESC | next quest, choose a quest |
-| mouse wheel, arrow keys | scroll, when the level is larger than the window; Shift and the wheel go sideways. Over the inventory, the wheel scrolls that |
-| Ctrl and mouse wheel, Ctrl+0 | zoom, show the whole level; also with the buttons at the bottom right |
+| mouse wheel, arrow keys | scroll, when the level is larger than the window; Shift and the wheel go sideways. The scroll bars can be dragged too. Over the inventory, the wheel scrolls that |
+| Ctrl and mouse wheel, Ctrl+0 | zoom, show the whole level; also with the buttons at the bottom right. When zoomed in, click or drag on the minimap to look elsewhere, or drag its border to move it |
 
 ### On a computer without Julia
 

@@ -5,6 +5,8 @@ end
 is_clickable(workbench::Workbench, at::Point) =
     workbench.held !== nothing ||
     workbench.stretch !== nothing ||
+    workbench.tool != NO_TOOL ||
+    tool_at(workbench, at) != NO_TOOL ||
     handle_at(workbench, at) !== nothing ||
     movable_at(workbench, at) !== nothing ||
     spot_at(workbench, at) !== nothing ||
@@ -30,11 +32,11 @@ function handle_scrolling!(workbench::Workbench, at::Point)
         scroll_inventory!(workbench, -Int(sign(wheel.y)))
     else
         is_shifted = either_down(Raylib.LEFT_SHIFT, Raylib.RIGHT_SHIFT)
-        scroll!(view, 1 / view.zoom * wheel_scroll(view, wheel, is_shifted))
+        scroll_smoothly!(workbench, 1 / view.zoom * wheel_scroll(view, wheel, is_shifted))
     end
     across = Raylib.is_key_down(Raylib.RIGHT_ARROW) - Raylib.is_key_down(Raylib.LEFT_ARROW)
     up = Raylib.is_key_down(Raylib.UP_ARROW) - Raylib.is_key_down(Raylib.DOWN_ARROW)
-    scroll!(view, KEY_SCROLL / view.zoom * Point(across, up))
+    scroll!(workbench, KEY_SCROLL / view.zoom * Point(across, up))
     return nothing
 end
 
@@ -62,6 +64,7 @@ function handle_input!(game::Game)
         return nothing
     end
     handle_scrolling!(workbench, at)
+    explore!(workbench, at)
     drag!(workbench, to_world(workbench.view, at))
     Raylib.is_released(Raylib.LEFT) && drop!(workbench, at)
     hover!(workbench, at)
