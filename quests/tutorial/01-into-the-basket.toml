@@ -1,5 +1,6 @@
 title = "Into the basket"
 goal = "Get a ball into the basket."
+controls = ["turning"]
 
 [[hint]]
 until = "moved"

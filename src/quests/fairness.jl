@@ -26,6 +26,7 @@ function carry_out!(workbench::Workbench, step::Step)
         # One click at a time, as a player does; a click that has no effect is not possible.
         return all(_ -> turn!(workbench, named, sign(step.turns)), 1:abs(step.turns))
     end
+    step.kind == RESIZE && return resize_right_end!(workbench, named, step.length)
     grab!(workbench, middle(named.part))
     workbench.held === named || return false
     drag!(workbench, step.to)
@@ -72,12 +73,25 @@ end
 
 changes(solution::Solution) = sort!(unique([(Int(s.kind), s.part) for s in solution.steps]))
 
+# Whether the player has what it takes to do this.
+function can_achieve(quest::Quest, progress::Progress)
+    progress == TURNED && return TURNING in quest.controls
+    progress == TAKEN && return INVENTORY in quest.controls
+    progress == RESIZED && return RESIZING in quest.controls
+    progress == ZOOMED && return ZOOMING in quest.controls
+    return true
+end
+
 "    problems(quest)\n\nEverything that makes `quest` unfair or unfinished, in words."
 function problems(quest::Quest)
     found = String[]
     length(quest.solutions) >= 2 || push!(found, "it needs two solutions")
     allunique(changes.(quest.solutions)) ||
         push!(found, "solutions are alike: they do the same things to the same parts")
+    for hint in quest.hints
+        can_achieve(quest, hint.until) ||
+            push!(found, "the hint \"$(hint.text)\" is about a control that the player does not have")
+    end
     solves!(Workbench(quest)) && push!(found, "it solves itself")
     for solution in quest.solutions
         workbench = Workbench(quest)

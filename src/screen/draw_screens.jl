@@ -1,9 +1,26 @@
-# Inventory pictures are small versions of the part.
-small(ball::Ball, at::Point) = Ball(at.x, at.y, min(ball.radius, 18))
-small(ramp::Ramp, at::Point) =
-    Ramp(at.x, at.y, -ramp.angle, min(ramp.length, 130))
-small(seesaw::Seesaw, at::Point) =
-    Seesaw(at.x, at.y - 12, -seesaw.angle, min(seesaw.length, 130))
+# Inventory pictures look the same for every part of a kind.
+picture(::Ball, at::Point) = Ball(at.x, at.y, 18)
+picture(::Ramp, at::Point) = Ramp(at.x, at.y, 0, 126)
+picture(::Seesaw, at::Point) = Seesaw(at.x, at.y - 12, 0, 126)
+
+function draw_inventory(workbench::Workbench, mouse::Point, textures::Textures)
+    for box in shown_boxes(workbench)
+        area = box.area
+        draw_button(area, mouse)
+        draw(picture(box.part, middle_of(area) + Point(-20, 0)), false, textures)
+        amount = string("×", box.count)
+        right = area.x + area.width - 8
+        Raylib.text(amount, right - Raylib.text_width(amount, 20), area.y + 21, 20, DARK)
+    end
+    hidden = most_skipped(workbench)
+    if hidden > 0
+        area, fitting = inventory_area(workbench.view), boxes_that_fit(workbench.view)
+        step = area.height / (hidden + fitting)
+        top = area.y + step * skipped_boxes(workbench)
+        Raylib.box(area.x + area.width + 5, top, 6, step * fitting, FAINT)
+    end
+    return nothing
+end
 
 function draw_panel(game::Game, workbench::Workbench, mouse::Point, textures::Textures)
     area = panel(workbench.view)
@@ -24,13 +41,9 @@ function draw_panel(game::Game, workbench::Workbench, mouse::Point, textures::Te
     draw_text_button(QUESTS_BUTTON, "Quests", mouse)
     draw_text_button(START_OVER_BUTTON, "Restart", mouse)
     can_go_on(game) && draw_text_button(NEXT_BUTTON, "Next", mouse)
-    Raylib.text("Inventory", left + 16, 338, 20, DARK)
-    isempty(workbench.inventory) && Raylib.text("empty", left + 16, 366, 20, FAINT)
-    for (index, named) in enumerate(workbench.inventory)
-        slot = inventory_slot(index)
-        draw_button(slot, mouse)
-        draw(small(named.part, middle_of(slot)), false, textures)
-    end
+    has_inventory = has_control(workbench, INVENTORY)
+    has_inventory && Raylib.text("Inventory", left + 16, 338, 20, DARK)
+    has_inventory && isempty(workbench.inventory) && Raylib.text("empty", left + 16, 366, 20, FAINT)
     Raylib.end_shift()
     return nothing
 end
@@ -93,7 +106,8 @@ function draw(game::Game, workbench::Workbench, mouse::Point, textures::Textures
     Raylib.box(0, area.height, area.width, HINT_HEIGHT, CARD)
     Raylib.text(hint(workbench), 16, area.height + 11, 20, DARK)
     draw_panel(game, workbench, mouse, textures)
-    draw_zoom_buttons(view, mouse)
+    has_control(workbench, INVENTORY) && draw_inventory(workbench, mouse, textures)
+    has_control(workbench, ZOOMING) && draw_zoom_buttons(view, mouse)
     draw_held(workbench, textures)
     return nothing
 end

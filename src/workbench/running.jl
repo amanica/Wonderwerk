@@ -32,6 +32,8 @@ function start_over!(workbench::Workbench)
     workbench.inventory = copy.(workbench.quest.inventory)
     workbench.held = nothing
     workbench.pointed = nothing
+    workbench.stretch = nothing
+    workbench.skipped_boxes = 0
     return nothing
 end
 

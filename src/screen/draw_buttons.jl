@@ -70,11 +70,11 @@ function draw_zoom_buttons(view::View, mouse::Point)
         draw_button(area, mouse)
         at = middle_of(area)
         if action == SHOW_ALL
-            Raylib.box(at.x - 14, at.y - 10, 28, 20, DARK)
-            Raylib.box(at.x - 11, at.y - 7, 22, 14, contains(area, mouse) ? GLOW : CARD)
+            Raylib.box(at.x - 10, at.y - 7, 20, 14, DARK)
+            Raylib.box(at.x - 8, at.y - 5, 16, 10, contains(area, mouse) ? GLOW : CARD)
         else
-            Raylib.box(at.x - 10, at.y - 2, 20, 4, DARK)
-            action == ZOOM_IN && Raylib.box(at.x - 2, at.y - 10, 4, 20, DARK)
+            Raylib.box(at.x - 7, at.y - 1, 14, 3, DARK)
+            action == ZOOM_IN && Raylib.box(at.x - 1, at.y - 7, 3, 15, DARK)
         end
     end
     return nothing

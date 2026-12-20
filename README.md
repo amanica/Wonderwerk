@@ -1,7 +1,7 @@
 # Wonderwerk
 
 A free puzzle game about building contraptions from balls, ramps, seesaws, ropes and belts.
-Written in Julia. Early days: there is a tutorial with three quests.
+Written in Julia. Early days: there is a tutorial with four quests.
 
 ## Playing
 
@@ -10,7 +10,8 @@ bin/play.sh
 ```
 
 Parts with a blue outline can be dragged; the others are fixed. Point at one for its round
-buttons. Changing a part rewinds by itself.
+buttons, and drag the handles at the ends of a plank to make it longer or shorter. Changing a part
+rewinds by itself.
 
 | Key | Does |
 |---|---|
@@ -20,7 +21,7 @@ buttons. Changing a part rewinds by itself.
 | Q, E | turn the plank under the mouse anticlockwise, clockwise |
 | X | put the part under the mouse in the inventory |
 | N, ESC | next quest, choose a quest |
-| mouse wheel, arrow keys | scroll, when the level is larger than the window; Shift and the wheel go sideways |
+| mouse wheel, arrow keys | scroll, when the level is larger than the window; Shift and the wheel go sideways. Over the inventory, the wheel scrolls that |
 | Ctrl and mouse wheel, Ctrl+0 | zoom, show the whole level; also with the buttons at the bottom right |
 
 ### On a computer without Julia

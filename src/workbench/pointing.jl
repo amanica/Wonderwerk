@@ -20,12 +20,12 @@ function action_spots(workbench::Workbench)
     # Above the part, unless it is too close to the top.
     side = center.y > 100 ? -1 : 1
     put_back = ActionSpot(PUT_BACK, center + Point(0, side * 62))
-    named.part isa Ball && return [put_back]
-    return [
-        ActionSpot(TURN_ANTICLOCKWISE, center + Point(-52, side * 50)),
-        put_back,
-        ActionSpot(TURN_CLOCKWISE, center + Point(52, side * 50)),
-    ]
+    can_turn = has_control(workbench, TURNING) && !(named.part isa Ball)
+    spots = ActionSpot[]
+    can_turn && push!(spots, ActionSpot(TURN_ANTICLOCKWISE, center + Point(-52, side * 50)))
+    has_control(workbench, INVENTORY) && push!(spots, put_back)
+    can_turn && push!(spots, ActionSpot(TURN_CLOCKWISE, center + Point(52, side * 50)))
+    return spots
 end
 
 function spot_at(workbench::Workbench, at::Point)
@@ -39,7 +39,8 @@ end
 const REACH_OF_SPOTS = 95.0
 is_near_spots(workbench::Workbench, named::Named, at::Point) =
     distance(to_screen(workbench.view, middle(shown_part(workbench, named))), at) <= REACH_OF_SPOTS ||
-    any(spot -> distance(spot.at, at) <= REACH_OF_SPOTS / 2, action_spots(workbench))
+    any(spot -> distance(spot.at, at) <= REACH_OF_SPOTS / 2, action_spots(workbench)) ||
+    any(handle -> distance(handle, at) <= REACH_OF_SPOTS / 2, end_handles(workbench))
 
 function movable_at(workbench::Workbench, at::Point)
     contains(board(workbench.view), at) || return nothing
@@ -48,11 +49,13 @@ end
 
 "    hover!(workbench, at)\n\nTell the workbench where the mouse is."
 function hover!(workbench::Workbench, at::Point)
+    workbench.stretch === nothing || return nothing
     if workbench.held !== nothing
         workbench.pointed = nothing
         return nothing
     end
     spot_at(workbench, at) === nothing || return nothing
+    handle_at(workbench, at) === nothing || return nothing
     named = movable_at(workbench, at)
     pointed = workbench.pointed
     if named !== nothing
@@ -65,7 +68,7 @@ end
 
 function act!(workbench::Workbench, action::PartAction)
     named = workbench.pointed
-    named === nothing && return nothing
+    (named === nothing || workbench.stretch !== nothing) && return nothing
     action == PUT_BACK ? put_back!(workbench) :
     turn!(workbench, named, action == TURN_CLOCKWISE ? 1 : -1)
     return nothing
@@ -75,12 +78,16 @@ end
 function click!(workbench::Workbench, at::Point)
     hover!(workbench, at)
     spot = spot_at(workbench, at)
+    handle = handle_at(workbench, at)
+    pointed = workbench.pointed
     in_panel = to_panel(workbench.view, at)
-    zoom_action = zoom_action_at(workbench.view, at)
+    zoom_action = zoom_action_at(workbench, at)
     if zoom_action !== nothing
         act!(workbench, zoom_action)
     elseif spot !== nothing
         act!(workbench, spot.action)
+    elseif handle !== nothing && pointed !== nothing
+        grab_end!(workbench, pointed, handle == 2, to_world(workbench.view, at))
     elseif contains(PLAY_BUTTON, in_panel)
         play_or_pause!(workbench)
     elseif contains(RESET_BUTTON, in_panel)
@@ -90,16 +97,11 @@ function click!(workbench::Workbench, at::Point)
     elseif contains(board(workbench.view), at)
         grab!(workbench, to_world(workbench.view, at))
     else
-        index = slot_at(workbench, at)
-        index === nothing || take!(workbench, index, to_world(workbench.view, at))
+        box = box_at(workbench, at)
+        box === nothing || take!(workbench, box.index, to_world(workbench.view, at))
     end
     return nothing
 end
-
-slot_at(workbench::Workbench, at::Point) = findfirst(
-    index -> contains(inventory_slot(index), to_panel(workbench.view, at)),
-    eachindex(workbench.inventory),
-)
 
 function is_fixed_at(workbench::Workbench, at::Point)
     contains(board(workbench.view), at) || return false
@@ -111,7 +113,7 @@ end
 
 "    tooltip(workbench, at)\n\nA short explanation of what is at `at`, or nothing to say."
 function tooltip(workbench::Workbench, at::Point)
-    zoom_action = zoom_action_at(workbench.view, at)
+    zoom_action = zoom_action_at(workbench, at)
     zoom_action == ZOOM_OUT && return "Zoom out (Ctrl + wheel down)"
     zoom_action == SHOW_ALL && return "Show the whole level (Ctrl + 0)"
     zoom_action == ZOOM_IN && return "Zoom in (Ctrl + wheel up)"
@@ -127,6 +129,7 @@ function tooltip(workbench::Workbench, at::Point)
         spot.action == PUT_BACK && return "To the inventory (X)"
         return spot.action == TURN_CLOCKWISE ? "Turn clockwise (E)" : "Turn anticlockwise (Q)"
     end
+    handle_at(workbench, at) === nothing || return "Drag to make longer or shorter"
     is_running(workbench) && return ""
     movable_at(workbench, at) === nothing || return ""
     return is_fixed_at(workbench, at) ? "Fixed in place" : ""
@@ -134,6 +137,7 @@ end
 
 "    zoom!(workbench, factor, at)\n\nMake everything `factor` times as large, around `at`."
 function zoom!(workbench::Workbench, factor::Real, at::Point)
+    has_control(workbench, ZOOMING) || return nothing
     before = workbench.view.zoom
     zoom!(workbench.view, factor, at)
     workbench.view.zoom > before && achieve!(workbench, ZOOMED)
@@ -143,7 +147,11 @@ end
 # As much as two notches of the wheel.
 const BUTTON_ZOOM = wheel_zoom(Point(0, 2))
 
+zoom_action_at(workbench::Workbench, at::Point) =
+    has_control(workbench, ZOOMING) ? zoom_action_at(workbench.view, at) : nothing
+
 function act!(workbench::Workbench, action::ZoomAction)
+    has_control(workbench, ZOOMING) || return nothing
     middle_of_board = middle_of(board(workbench.view))
     if action == SHOW_ALL
         fit!(workbench.view)

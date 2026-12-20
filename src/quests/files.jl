@@ -29,7 +29,8 @@ function read_step(d)
     haskey(d, "take") && return Step(TAKE, d["take"]; to=to_point(d["to"]))
     haskey(d, "turn") &&
         return Step(TURN, d["turn"]; turns=get(d, "clockwise", 0) - get(d, "anticlockwise", 0))
-    return error("a step needs move, take or turn: $d")
+    haskey(d, "resize") && return Step(RESIZE, d["resize"]; length=d["length"])
+    return error("a step needs move, take, turn or resize: $d")
 end
 
 "    read_quest(text)\n\nThe quest described by `text` in the format of the files in `quests`."
@@ -44,6 +45,8 @@ function read_quest(text::String)
         fixed=Part[read_part(p) for p in list("fixed")],
         movable=named("movable"),
         inventory=named("inventory"),
+        controls=haskey(d, "controls") ? Control[read_word(Control, c) for c in d["controls"]] :
+                 collect(instances(Control)),
         hints=Hint[Hint(read_word(Progress, h["until"]), h["text"]) for h in list("hint")],
         solutions=Solution[Solution(s["title"], read_step.(s["steps"])) for s in list("solution")],
     )

@@ -1,5 +1,6 @@
 title = "Bridge the gap"
 goal = "Help the ball across the gap and into the basket."
+controls = ["turning", "inventory"]
 
 [[hint]]
 until = "taken"

@@ -4,9 +4,10 @@ export Point, middle_of
 export Part, Floor, Ball, Ramp, Seesaw, Basket, Machine
 export advance!, balls, seesaws, is_solved, is_at_rest, take_sounds!
 export Sound, KNOCK, CHIME
-export Quest, Campaign, Hint, Solution, Step, MOVE, TURN, TAKE
+export Quest, Campaign, Hint, Solution, Step, MOVE, TURN, TAKE, RESIZE
 export campaigns, read_quest, problems, wiggle_room
 export Workbench, start_over!, start!, pause!, stop!, is_running, is_paused, is_finished, visible_parts, inventory
+export inventory_boxes, shown_boxes, inventory_area, scroll_inventory!, end_handles
 export grab!, drag!, release!, turn!, put_back!, hover!, click!, tooltip, hint
 export action_spots, TURN_ANTICLOCKWISE, PUT_BACK, TURN_CLOCKWISE
 export PLAY_BUTTON, RESET_BUTTON, START_OVER_BUTTON, QUESTS_BUTTON, NEXT_BUTTON
@@ -31,6 +32,8 @@ include("workbench/view.jl")
 include("workbench/workbench.jl")
 include("workbench/running.jl")
 include("workbench/arranging.jl")
+include("workbench/resizing.jl")
+include("workbench/inventory.jl")
 include("workbench/pointing.jl")
 include("workbench/hints.jl")
 

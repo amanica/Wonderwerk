@@ -1,4 +1,12 @@
-first_quest() = first(first(campaigns()).quests)
+# The first quest hides most controls, so these tests give it all of them.
+function first_quest()
+    q = first(first(campaigns()).quests)
+    controls = collect(instances(Wonderwerk.Control))
+    return Quest(
+        q.title, q.goal, q.world, q.fixed, q.movable, q.inventory, controls, q.hints, q.solutions
+    )
+end
+
 bridge_quest() = only(q for q in first(campaigns()).quests if q.title == "Bridge the gap")
 
 function shouldHoldStillWhilePaused()

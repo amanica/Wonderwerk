@@ -81,7 +81,8 @@ to be added to `numbers` in `progress.jl`; doing that for an existing kind chang
 - **Brick:** a heavy block that hardly bounces, to push, drop or stack. It needs loose boxes in the
   physics interface.
 - **Minimap:** a small picture of the whole level that shows which part is in view, and goes there when
-  clicked. Only when the level does not fit.
+  clicked. Only when the level does not fit. It goes right above the zoom buttons, and the inventory
+  area then ends above it, so that the two never overlap.
 - **Following the ball:** when zoomed in, the view could follow what moves. Which part to follow is
   unclear when much happens at once, so try it with one ball first, and let the player switch it off.
 - **Level editor:** the workbench with every part movable, saving the same quest files. It needs a

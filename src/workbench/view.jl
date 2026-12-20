@@ -129,7 +129,7 @@ end
 
 "Where a zoom button is on the screen: at the bottom of the panel, whatever the window's size."
 zoom_button(view::View, action::ZoomAction) =
-    Area(panel(view).x + 16 + 66 * Int(action), view.height - 48, 56, 36)
+    Area(panel(view).x + 78 + 44 * Int(action), view.height - 38, 38, 26)
 
 function zoom_action_at(view::View, at::Point)
     for action in (ZOOM_OUT, SHOW_ALL, ZOOM_IN)

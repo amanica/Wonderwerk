@@ -31,12 +31,14 @@ function grab!(workbench::Workbench, at::Point)
     workbench.held = named
     workbench.pointed = nothing
     workbench.grip = middle(shown_part(workbench, named)) - at
+    workbench.origin = middle(named.part)
     rewind!(workbench)
     return nothing
 end
 
 "    take!(workbench, index, at)\n\nTake a part from the inventory and hold it at `at`."
 function Base.take!(workbench::Workbench, index::Int, at::Point)
+    has_control(workbench, INVENTORY) || return nothing
     index in eachindex(workbench.inventory) || return nothing
     rewind!(workbench)
     named = popat!(workbench.inventory, index)
@@ -50,6 +52,8 @@ function Base.take!(workbench::Workbench, index::Int, at::Point)
 end
 
 function drag!(workbench::Workbench, to::Point)
+    stretch = workbench.stretch
+    stretch === nothing || return stretch_to!(workbench, stretch, to)
     held = workbench.held
     held === nothing && return nothing
     place = to + workbench.grip
@@ -59,30 +63,44 @@ function drag!(workbench::Workbench, to::Point)
     return nothing
 end
 
-"    release!(workbench)\n\nLet go of the held part. Outside the world it goes back in the inventory."
+"    release!(workbench)\n\nLet go of the held part. Outside the world it goes back."
 function release!(workbench::Workbench)
+    workbench.stretch = nothing
     held = workbench.held
     held === nothing && return nothing
     world = workbench.view.world
-    contains(Area(0, 0, world.x, world.y), middle(held.part)) ? (workbench.held = nothing) : put_back!(workbench)
+    contains(Area(0, 0, world.x, world.y), middle(held.part)) ? (workbench.held = nothing) : send_back!(workbench)
+    return nothing
+end
+
+# To the inventory, or to where it came from if the player has no inventory.
+function send_back!(workbench::Workbench)
+    held = workbench.held
+    held === nothing && return nothing
+    has_control(workbench, INVENTORY) && return put_back!(workbench)
+    place!(held.part, workbench.origin)
+    workbench.held = nothing
     return nothing
 end
 
 "    drop!(workbench, at)\n\nLet go of the held part with the mouse at `at` on the screen; the panel takes it back."
 function drop!(workbench::Workbench, at::Point)
+    workbench.stretch = nothing
     workbench.held === nothing && return nothing
-    contains(board(workbench.view), at) ? release!(workbench) : put_back!(workbench)
+    contains(board(workbench.view), at) ? release!(workbench) : send_back!(workbench)
     return nothing
 end
 
 "    put_back!(workbench)\n\nPut the held part, or else the part under the mouse, in the inventory."
 function put_back!(workbench::Workbench)
+    has_control(workbench, INVENTORY) || return nothing
     named = workbench.held === nothing ? workbench.pointed : workbench.held
     named === nothing && return nothing
     rewind!(workbench)
     filter!(other -> other !== named, workbench.placed)
     push!(workbench.inventory, named)
     workbench.held = nothing
+    workbench.stretch = nothing
     workbench.pointed = nothing
     return nothing
 end
@@ -101,6 +119,7 @@ turned(seesaw::Seesaw, turns::Int) =
 
 # Returns whether the part turned.
 function turn!(workbench::Workbench, named::Named, turns::Int)
+    has_control(workbench, TURNING) || return false
     part = named.part
     angle = turned(part, turns)
     angle ≈ part.angle && return false

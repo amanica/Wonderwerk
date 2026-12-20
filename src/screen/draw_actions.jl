@@ -37,9 +37,31 @@ function draw_preview(plank::Union{Ramp,Seesaw}, view::View, action::PartAction)
     return nothing
 end
 
+# An arrow with two heads along the plank.
+function draw_handle(at::Point, plank::Movable, is_chosen::Bool)
+    Raylib.disc(at, HANDLE_RADIUS, DARK)
+    Raylib.disc(at, HANDLE_RADIUS - 2, is_chosen ? GLOW : CARD)
+    along = direction(-plank.angle)
+    across = Point(-along.y, along.x)
+    for side in (-1, 1)
+        tip = at + 6 * side * along
+        Raylib.line(at, tip, 2.0, DARK)
+        Raylib.line(tip, tip - 4 * side * along + 3 * across, 2.0, DARK)
+        Raylib.line(tip, tip - 4 * side * along - 3 * across, 2.0, DARK)
+    end
+    return nothing
+end
+
 function draw_spots(workbench::Workbench, mouse::Point)
     pointed = workbench.pointed
     pointed === nothing && return nothing
+    stretch = workbench.stretch
+    under_mouse = handle_at(workbench, mouse)
+    for (index, at) in enumerate(end_handles(workbench))
+        is_chosen = stretch === nothing ? index == under_mouse : stretch.is_right == (index == 2)
+        draw_handle(at, pointed.part, is_chosen)
+    end
+    stretch === nothing || return nothing
     chosen = spot_at(workbench, mouse)
     chosen === nothing || draw_preview(pointed.part, workbench.view, chosen.action)
     for spot in action_spots(workbench)

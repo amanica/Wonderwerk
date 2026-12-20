@@ -6,6 +6,8 @@ include("machine/machine_tests.jl")
 include("machine/basket_tests.jl")
 include("workbench/arranging_tests.jl")
 include("workbench/inventory_tests.jl")
+include("workbench/resizing_tests.jl")
+include("workbench/hidden_controls_tests.jl")
 include("workbench/control_tests.jl")
 include("quests/quest_tests.jl")
 include("progress_tests.jl")
@@ -18,6 +20,8 @@ const ALL_TESTS = [
     basket_tests
     arranging_tests
     inventory_tests
+    resizing_tests
+    hidden_controls_tests
     control_tests
     quest_tests
     progress_tests

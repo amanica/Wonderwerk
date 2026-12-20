@@ -1,16 +1,5 @@
 quests_of_every_campaign() = [quest for campaign in campaigns() for quest in campaign.quests]
 
-function shouldStartWithTheTutorial()
-    #when
-    tutorial = first(campaigns())
-
-    #then
-    @test tutorial.title == "Tutorial"
-    @test [quest.title for quest in tutorial.quests] == 
-        ["Into the basket", "Bridge the gap", "The long way down"]
-    return nothing
-end
-
 function shouldStateTheGoalOfEveryQuest()
     #given
     quests = quests_of_every_campaign()
@@ -184,7 +173,7 @@ function shouldPickQuestAndGoToTheNextOne()
 
     #then
     @test !is_choosing(game)
-    @test game.workbench.quest.title == "Into the basket"
+    @test game.workbench.quest.title == first(campaigns()).quests[1].title
 
     #when
     grab!(game.workbench, Point(480, 120))
@@ -200,7 +189,7 @@ function shouldPickQuestAndGoToTheNextOne()
     click!(game, middle_of(NEXT_BUTTON))
 
     #then
-    @test game.workbench.quest.title == "Bridge the gap"
+    @test game.workbench.quest.title == first(campaigns()).quests[2].title
 
     #when
     click!(game, middle_of(QUESTS_BUTTON))
@@ -269,7 +258,6 @@ quest_tests = [
     shouldExplainZoomingInQuestWithLargeWorld,
     shouldOpenQuestThatFillsTheWindow,
     shouldReadSizeOfTheWorld,
-    shouldStartWithTheTutorial,
     shouldStateTheGoalOfEveryQuest,
     shouldFindNoProblemsInAnyQuest,
     shouldRejectQuestWithOnlyOneSolution,

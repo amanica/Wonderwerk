@@ -9,7 +9,7 @@ end
 Base.copy(n::Named) = Named(n.name, copy(n.part))
 
 "What a player has done so far."
-@enum Progress MOVED TURNED TAKEN STARTED RESET ZOOMED
+@enum Progress MOVED TURNED TAKEN STARTED RESET ZOOMED RESIZED
 
 "Advice that is shown until the player has done what it says."
 struct Hint
@@ -17,16 +17,21 @@ struct Hint
     text::String
 end
 
-@enum StepKind MOVE TURN TAKE
+"What a player may do besides moving parts and playing, so that early quests can stay simple."
+@enum Control TURNING INVENTORY RESIZING ZOOMING
 
-"One thing a player does to solve a quest. Positive `turns` are clockwise."
+@enum StepKind MOVE TURN TAKE RESIZE
+
+"One thing a player does to solve a quest. Positive `turns` are clockwise. Resizing drags the right end."
 struct Step
     kind::StepKind
     part::String
     to::Point
     turns::Int
+    length::Float64
 end
-Step(kind::StepKind, part::String; to::Point=Point(0, 0), turns::Int=0) = Step(kind, part, to, turns)
+Step(kind::StepKind, part::String; to::Point=Point(0, 0), turns::Int=0, length::Real=0) =
+    Step(kind, part, to, turns, length)
 
 struct Solution
     title::String
@@ -44,6 +49,7 @@ struct Quest
     fixed::Layout
     movable::Vector{Named}
     inventory::Vector{Named}
+    controls::Vector{Control}
     hints::Vector{Hint}
     solutions::Vector{Solution}
 end
@@ -55,12 +61,21 @@ function Quest(
     fixed=Part[],
     movable=[],
     inventory=[],
+    controls=collect(instances(Control)),
     hints=Hint[],
     solutions=Solution[],
 )
     named(pairs) = Named[Named(name, part) for (name, part) in pairs]
     return Quest(
-        title, goal, world, Layout(fixed), named(movable), named(inventory), hints, solutions
+        title,
+        goal,
+        world,
+        Layout(fixed),
+        named(movable),
+        named(inventory),
+        controls,
+        hints,
+        solutions,
     )
 end
 

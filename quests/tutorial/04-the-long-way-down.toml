@@ -1,6 +1,8 @@
 title = "The long way down"
 goal = "Get the ball all the way down into the basket."
 world = [1800, 6100]
+# No resizing: a longer peg would solve it without looking closely.
+controls = ["turning", "inventory", "zooming"]
 
 [[hint]]
 until = "started"

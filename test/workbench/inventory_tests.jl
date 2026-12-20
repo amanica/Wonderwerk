@@ -77,7 +77,158 @@ function shouldPutPartBackWhenDroppedOutsideTheBoard()
     return nothing
 end
 
+quest_with_many_spares() = Quest(
+    "Test",
+    "Any goal";
+    fixed=[Floor(6)],
+    inventory=[
+        "a" => Ramp(0, 0, 0, 160),
+        "s" => Seesaw(0, 0, 0, 240),
+        "b" => Ramp(0, 0, 0, 300),
+        "ball" => Ball(0, 0, 18),
+    ],
+)
+contents(workbench) = [typeof(box.part) => box.count for box in inventory_boxes(workbench)]
+bottom_of(area) = area.y + area.height
+
+# Takes a part from its box and holds it above the board.
+function click_box!(workbench, kind)
+    box = only(box for box in shown_boxes(workbench) if box.part isa kind)
+    click!(workbench, middle_of(box.area))
+    drag!(workbench, Point(400, 300))
+    return nothing
+end
+
+function shouldShowEachKindOnceWithItsNumber()
+    #given
+    workbench = Workbench(quest_with_many_spares())
+
+    #then
+    @test contents(workbench) == [Ramp => 2, Seesaw => 1, Ball => 1]
+    return nothing
+end
+
+function shouldTakeOneOfItsKindAtATime()
+    #given
+    workbench = Workbench(quest_with_many_spares())
+
+    #when
+    click_box!(workbench, Ramp)
+    release!(workbench)
+
+    #then
+    @test contents(workbench) == [Ramp => 1, Seesaw => 1, Ball => 1]
+
+    #when
+    click_box!(workbench, Ramp)
+    release!(workbench)
+
+    #then
+    @test contents(workbench) == [Seesaw => 1, Ball => 1]
+    return nothing
+end
+
+# Last in, first out, so that taking a part back undoes putting it away.
+function shouldGiveBackThePartThatWasPutAwayLast()
+    #given
+    workbench = Workbench(quest_with_many_spares())
+    take!(workbench, 1, Point(400, 300))
+    release!(workbench)
+    turn!(workbench, Point(400, 300), 3)
+
+    #when
+    grab!(workbench, Point(400, 300))
+    put_back!(workbench)
+    click_box!(workbench, Ramp)
+
+    #then
+    ramp = only(visible_parts(workbench).ramps)
+    @test ramp.length == 160
+    @test ramp.angle ≈ -deg2rad(22.5)
+    return nothing
+end
+
+# Three kinds of parts, in the smallest window.
+function crowded_workbench()
+    workbench = Workbench(quest_with_many_spares())
+    resize!(workbench.view, 1020, 560)
+    return workbench
+end
+shown_kinds(workbench) = [typeof(box.part) for box in shown_boxes(workbench)]
+
+function shouldKeepInventoryAboveTheZoomButtons()
+    #given
+    workbench = crowded_workbench()
+
+    for (width, height) in ((1020, 560), (1120, 640), (1890, 1052))
+        #when
+        resize!(workbench.view, width, height)
+        area = inventory_area(workbench.view)
+
+        #then
+        @test bottom_of(area) <= zoom_button(workbench.view, ZOOM_IN).y
+        @test !isempty(shown_boxes(workbench))
+        @test all(box -> box.area.y >= area.y, shown_boxes(workbench))
+        @test all(box -> bottom_of(box.area) <= bottom_of(area), shown_boxes(workbench))
+    end
+    return nothing
+end
+
+function shouldScrollToTheRestOfTheInventory()
+    #given
+    workbench = crowded_workbench()
+    @test shown_kinds(workbench) == [Ramp, Seesaw]
+
+    #when
+    scroll_inventory!(workbench, 99)
+
+    #then
+    @test shown_kinds(workbench) == [Seesaw, Ball]
+
+    #when
+    scroll_inventory!(workbench, -99)
+
+    #then
+    @test shown_kinds(workbench) == [Ramp, Seesaw]
+    return nothing
+end
+
+function shouldTakePartFromScrolledInventory()
+    #given
+    workbench = crowded_workbench()
+    scroll_inventory!(workbench, 99)
+
+    #when
+    click_box!(workbench, Ball)
+    release!(workbench)
+
+    #then
+    @test length(visible_parts(workbench).balls) == 1
+    @test shown_kinds(workbench) == [Ramp, Seesaw]
+    return nothing
+end
+
+function shouldShowWholeInventoryWhenItFits()
+    #given
+    workbench = crowded_workbench()
+    scroll_inventory!(workbench, 99)
+
+    #when
+    resize!(workbench.view, 1890, 1052)
+
+    #then
+    @test shown_kinds(workbench) == [Ramp, Seesaw, Ball]
+    return nothing
+end
+
 inventory_tests = [
+    shouldShowEachKindOnceWithItsNumber,
+    shouldTakeOneOfItsKindAtATime,
+    shouldGiveBackThePartThatWasPutAwayLast,
+    shouldKeepInventoryAboveTheZoomButtons,
+    shouldScrollToTheRestOfTheInventory,
+    shouldTakePartFromScrolledInventory,
+    shouldShowWholeInventoryWhenItFits,
     shouldPutPartBackWhenDroppedOutsideTheBoard,
     shouldTakePartFromInventoryAndDragIt,
     shouldPutHeldPartBackInInventory,

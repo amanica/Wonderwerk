@@ -4,10 +4,12 @@ function is_clickable(game::Game, at::Point)
 end
 is_clickable(workbench::Workbench, at::Point) =
     workbench.held !== nothing ||
+    workbench.stretch !== nothing ||
+    handle_at(workbench, at) !== nothing ||
     movable_at(workbench, at) !== nothing ||
     spot_at(workbench, at) !== nothing ||
-    slot_at(workbench, at) !== nothing ||
-    zoom_action_at(workbench.view, at) !== nothing ||
+    box_at(workbench, at) !== nothing ||
+    zoom_action_at(workbench, at) !== nothing ||
     any(
         area -> contains(area, to_panel(workbench.view, at)),
         (PLAY_BUTTON, RESET_BUTTON, START_OVER_BUTTON, QUESTS_BUTTON),
@@ -17,13 +19,15 @@ const KEY_SCROLL = 12.0
 
 either_down(left, right) = Raylib.is_key_down(left) || Raylib.is_key_down(right)
 
-# The wheel and the arrow keys scroll. With Shift the wheel goes sideways, with Ctrl it zooms.
+# The wheel scrolls what is under the mouse. With Shift it goes sideways, with Ctrl it zooms.
 function handle_scrolling!(workbench::Workbench, at::Point)
     view = workbench.view
     wheel = Raylib.wheel()
     if either_down(Raylib.LEFT_CONTROL, Raylib.RIGHT_CONTROL)
         zoom!(workbench, wheel_zoom(wheel), at)
-        Raylib.is_key_pressed(Int('0')) && fit!(view)
+        Raylib.is_key_pressed(Int('0')) && act!(workbench, SHOW_ALL)
+    elseif has_control(workbench, INVENTORY) && contains(inventory_area(view), at)
+        scroll_inventory!(workbench, -Int(sign(wheel.y)))
     else
         is_shifted = either_down(Raylib.LEFT_SHIFT, Raylib.RIGHT_SHIFT)
         scroll!(view, 1 / view.zoom * wheel_scroll(view, wheel, is_shifted))

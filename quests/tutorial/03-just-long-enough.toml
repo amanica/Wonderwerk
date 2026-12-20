@@ -1,0 +1,65 @@
+title = "Just long enough"
+goal = "Get the ball into the basket on the shelf."
+controls = ["turning", "inventory", "resizing"]
+
+[[hint]]
+until = "resized"
+text = "Point at a plank, then drag a round handle at its end to stretch it."
+
+[[hint]]
+until = "started"
+text = "Press SPACE to play."
+
+[[hint]]
+until = "reset"
+text = "Not there yet? Make it longer or shorter, or try the other plank."
+
+[[fixed]]
+kind = "floor"
+height = 6
+
+[[fixed]]
+kind = "ball"
+at = [110, 540]
+radius = 18
+
+[[fixed]]
+kind = "ramp"
+at = [150, 480]
+angle = -15
+length = 200
+
+# The shelf.
+[[fixed]]
+kind = "ramp"
+at = [770, 168]
+length = 170
+
+[[fixed]]
+kind = "basket"
+at = [770, 180]
+width = 110
+height = 70
+
+[[movable]]
+name = "first plank"
+kind = "ramp"
+at = [291, 415]
+angle = -7.5
+length = 60
+
+[[movable]]
+name = "second plank"
+kind = "ramp"
+at = [605, 324]
+angle = -7.5
+length = 60
+
+[[solution]]
+title = "Stretch the first plank"
+steps = [{ resize = "first plank", length = 320 }]
+
+# The same as dragging its left end.
+[[solution]]
+title = "Stretch the second plank"
+steps = [{ resize = "second plank", length = 360 }, { move = "second plank", to = [456, 344] }]

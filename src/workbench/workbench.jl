@@ -1,3 +1,10 @@
+"The plank whose end is being dragged. `grip` is how far the mouse is from that end, along the plank."
+struct Stretch
+    named::Named
+    is_right::Bool
+    grip::Float64
+end
+
 "Where the player arranges parts, runs the machine and puts everything back."
 mutable struct Workbench
     quest::Quest
@@ -8,7 +15,12 @@ mutable struct Workbench
     is_paused::Bool
     held::Union{Nothing,Named}
     grip::Point
+    # Where the held part was before it was grabbed.
+    origin::Point
     pointed::Union{Nothing,Named}
+    stretch::Union{Nothing,Stretch}
+    # How many boxes of the inventory are scrolled out of sight at the top.
+    skipped_boxes::Int
     progress::Vector{Progress}
 end
 
@@ -21,7 +33,10 @@ Workbench(quest::Quest) = Workbench(
     false,
     nothing,
     Point(0, 0),
+    Point(0, 0),
     nothing,
+    nothing,
+    0,
     Progress[],
 )
 
@@ -36,6 +51,7 @@ Workbench(parts::AbstractVector{<:Part}) = Workbench(
 )
 
 inventory(workbench::Workbench) = workbench.inventory
+has_control(workbench::Workbench, control::Control) = control in workbench.quest.controls
 is_running(workbench::Workbench) = workbench.machine !== nothing
 is_paused(workbench::Workbench) = workbench.is_paused
 

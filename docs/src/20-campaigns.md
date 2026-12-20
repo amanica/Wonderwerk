@@ -8,12 +8,13 @@ Quests are played in order: each one opens once all before it are solved. The tu
 ## Tutorial
 
 Only simple parts. Each quest teaches one thing, with hints that move on once the player has done
-what they say.
+what they say. Controls stay hidden until a quest needs them, so that the screen starts simple.
 
 | Quest | Teaches |
 |---|---|
 | Into the basket | dragging, turning, play and reset |
 | Bridge the gap | taking a part from the inventory |
+| Just long enough | making planks longer and shorter |
 | The long way down | zooming and scrolling, to find two faults that hardly show from afar |
 | later | seesaw, rope, pulley, belt; one at a time |
 
@@ -27,21 +28,24 @@ a complete example.
 |---|---|
 | `title`, `goal` | what the player reads |
 | `world` | width and height of the level; `[900, 600]` if left out |
-| `[[hint]]` | advice, shown until the player has `moved`, `turned`, `taken`, `started`, `reset` or `zoomed` in |
+| `controls` | what the player can do besides dragging and playing: `turning`, `inventory`, `resizing`, `zooming`; all of them if left out |
+| `[[hint]]` | advice, shown until the player has `moved`, `turned`, `taken`, `started`, `reset`, `resized` or `zoomed` in |
 | `[[fixed]]` | parts the player cannot change; planks get bolts |
 | `[[movable]]` | named parts on the board that the player may change, drawn with a blue outline |
 | `[[inventory]]` | named parts the player may add |
-| `[[solution]]` | named steps: `move` and `take` with `to`, `turn` with `clockwise` or `anticlockwise` |
+| `[[solution]]` | named steps: `move` and `take` with `to`, `turn` with `clockwise` or `anticlockwise`, `resize` with the new `length` (the left end stays in place) |
 
 Positions work as in a graph: `[0, 0]` is the bottom left of the world, and `y` points up. Angles are
 in degrees, and positive is anticlockwise, so a ramp that goes down to the right has a negative
-angle. One turn is 7.5 degrees, and a seesaw can start at most three turns from level.
+angle. One turn is 7.5 degrees, and a seesaw can start at most three turns from level. Players make
+planks 40 to 600 long, in steps of 20; a quest may start with another length. Seesaws keep theirs.
 
 ## What makes a quest fair
 
 `problems(quest)` in `src/quests/fairness.jl` checks this, and the tests demand that it finds nothing:
 
 - It does not solve itself.
+- No hint or solution needs a control that the quest hides.
 - It has two solutions that differ in which parts they change, or how. The same part in another
   place does not count.
 - Each solution is carried out with the player's own actions, from the starting position, and works.
