@@ -28,6 +28,8 @@ update() {
 {
     update
     read -ra julia <<< "${JULIA:-julia +1.13}"
+    WONDERWERK_VERSION=$(packaging/version.sh)
+    export WONDERWERK_VERSION
     "${julia[@]}" --startup-file=no --project -e 'using Pkg; Pkg.instantiate(; io=devnull)'
     exec packaging/on-any-card.sh "${julia[@]}" --startup-file=no --project -m Wonderwerk "$@"
 }

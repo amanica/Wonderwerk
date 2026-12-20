@@ -199,6 +199,9 @@ function draw_quest_list(game::Game, mouse::Point)
         end
     end
     draw_bottom_line(hint(game), game.window.x, game.window.y)
+    version = version_text()
+    width = Raylib.text_width(version, 20)
+    Raylib.text(version, game.window.x - width - 16, game.window.y - HINT_HEIGHT + 11, 20, FAINT)
     return nothing
 end
 

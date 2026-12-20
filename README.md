@@ -13,6 +13,9 @@ On the `main` branch this first fetches the newest version, if there is one. Wit
 your own changes are in the way, it plays the version that is there. `WONDERWERK_UPDATE=no bin/play.sh`
 does not look for a newer one.
 
+The main screen shows which version runs: the last commit and its time, with "+ changes" when files
+differ from it.
+
 Parts with a blue outline can be dragged; the others are fixed. Point at one for its round
 buttons, or click or tap it to keep them there until you click beside it. Drag the handles at the ends of a plank to make it longer or shorter. Parts cannot overlap: one that
 is dropped a little into another slides out of it, or else goes back; while it is in the way its

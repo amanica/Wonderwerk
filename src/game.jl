@@ -144,3 +144,13 @@ function hint(game::Game)
     all(game.done) && return "All solved! Click a quest to play it again."
     return "Click a quest to play it."
 end
+
+"""
+    version_text(env=ENV)
+
+Which version this is, as the launch script found it: the last commit and its time. Empty when unknown.
+"""
+function version_text(env::AbstractDict=ENV)
+    found = get(env, "WONDERWERK_VERSION", "")
+    return isempty(found) ? "" : "Version $found"
+end

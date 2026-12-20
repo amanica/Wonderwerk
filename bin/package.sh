@@ -61,8 +61,10 @@ write_launcher() {
 #!/bin/sh
 here=$(dirname "$(readlink -f "$0")")
 export LD_LIBRARY_PATH="$here/lib:$here/lib/julia"
+export WONDERWERK_VERSION="$(cat "$here/lib/version")"
 exec "$here/lib/on-any-card.sh" "$here/lib/wonderwerk" "$@"
 LAUNCHER
+    packaging/version.sh > "$app/lib/version"
     chmod +x "$app/wonderwerk"
     cp packaging/on-any-card.sh "$app/lib/"
     cp packaging/add-to-menu.sh packaging/wonderwerk.svg "$app/"

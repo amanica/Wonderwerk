@@ -240,7 +240,21 @@ function shouldKeepQuestCardsAboveTheBottomLineInTheSmallestWindow()
     return nothing
 end
 
+function shouldShowTheVersionTheLaunchScriptFound()
+    #given
+    found = Dict("WONDERWERK_VERSION" => "3f2a9c1 2026-12-21 10:04")
+    unknown = Dict{String,String}()
+
+    #when
+    shown = (Wonderwerk.version_text(found), Wonderwerk.version_text(unknown))
+
+    #then
+    @test shown == ("Version 3f2a9c1 2026-12-21 10:04", "")
+    return nothing
+end
+
 game_tests = [
+    shouldShowTheVersionTheLaunchScriptFound,
     shouldOnlyHighlightCloseButtonAfterTheLastQuest,
     shouldGoBackToTheQuestsWithTheCloseButton,
     shouldSayWhatToDoInTheQuestList,
