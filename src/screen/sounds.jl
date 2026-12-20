@@ -9,13 +9,24 @@ loudness(sound::Sound, t::Float64) =
     if sound == KNOCK
         fading_tone(t, 190.0, 0.0, 45.0)
     else
-        (fading_tone(t, 523.25, 0.0, 5.0) + fading_tone(t, 659.25, 0.12, 5.0) +
-         fading_tone(t, 783.99, 0.24, 5.0)) / 3
+        fanfare(t)
     end
+
+# Runs up, and ends on a long chord.
+fanfare(t) =
+    (
+        fading_tone(t, 523.25, 0.0, 6.0) +
+        fading_tone(t, 659.25, 0.13, 6.0) +
+        fading_tone(t, 783.99, 0.26, 6.0) +
+        fading_tone(t, 659.25, 0.45, 6.0) +
+        fading_tone(t, 783.99, 0.58, 2.5) +
+        fading_tone(t, 1046.5, 0.58, 2.5) +
+        fading_tone(t, 1318.5, 0.58, 2.5)
+    ) / 4
 
 "The sound as the contents of a WAV file."
 function wav(sound::Sound)
-    seconds = sound == KNOCK ? 0.12 : 0.9
+    seconds = sound == KNOCK ? 0.12 : 2.0
     samples = Int16[
         round(Int16, 20_000 * loudness(sound, i / SAMPLE_RATE)) for i in 0:round(Int, seconds * SAMPLE_RATE)
     ]

@@ -40,7 +40,7 @@ function draw_panel(game::Game, workbench::Workbench, mouse::Point, textures::Te
     draw_reset_button(mouse)
     draw_text_button(QUESTS_BUTTON, "Quests", mouse)
     draw_text_button(START_OVER_BUTTON, "Restart", mouse)
-    can_go_on(game) && draw_text_button(NEXT_BUTTON, "Next", mouse)
+    can_go_on(game) && draw_text_button(NEXT_BUTTON, "Next", mouse, next_button_color(game))
     has_inventory = has_control(workbench, INVENTORY)
     has_inventory && Raylib.text("Inventory", left + 16, 338, 20, DARK)
     has_inventory && isempty(workbench.inventory) && Raylib.text("empty", left + 16, 366, 20, FAINT)
@@ -157,6 +157,7 @@ end
 function draw(game::Game, mouse::Point, textures::Textures)
     workbench = game.workbench
     workbench === nothing ? draw_quest_list(game, mouse) : draw(game, workbench, mouse, textures)
+    draw_confetti(game)
     draw_tooltip(tooltip(game, mouse), mouse, game.window)
     return nothing
 end

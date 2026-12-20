@@ -58,7 +58,133 @@ function shouldExplainWhyQuestIsLocked()
     return nothing
 end
 
+function just_solved_game()
+    game = Game(three_small_quests())
+    solve_small_quest!(game)
+    return game
+end
+
+function shouldThrowConfettiWhenQuestIsSolved()
+    #given
+    game = Game(three_small_quests())
+    @test isempty(confetti(game))
+
+    #when
+    click!(game, middle_of(quest_card(1)))
+
+    #then
+    @test isempty(confetti(game))
+
+    #when
+    solve_small_quest!(game)
+    advance!(game, 0.5)
+    before = [piece.at for piece in confetti(game)]
+    advance!(game, 0.5)
+    after = [piece.at for piece in confetti(game)]
+
+    #then
+    @test length(before) >= 50
+    @test before != after
+    return nothing
+end
+
+function shouldSpreadConfettiOverTheWholeWindow()
+    for width in (1020, 1890)
+        #given
+        game = just_solved_game()
+        resize!(game, width, 1052)
+
+        #when
+        advance!(game, 1.0)
+        across = [piece.at.x for piece in confetti(game)]
+
+        #then
+        @test minimum(across) < 0.2 * width
+        @test maximum(across) > 0.8 * width
+    end
+    return nothing
+end
+
+function shouldStopConfettiAfterSomeSeconds()
+    #given
+    game = just_solved_game()
+
+    #when
+    for _ in 1:100
+        advance!(game, 0.1)
+    end
+
+    #then
+    @test isempty(confetti(game))
+    @test is_next_highlighted(game)
+    return nothing
+end
+
+function shouldStopCelebratingAfterRewindAndCelebrateAgain()
+    #given
+    game = just_solved_game()
+    advance!(game, 0.5)
+
+    #when
+    click!(game, middle_of(RESET_BUTTON))
+    advance!(game, 0.1)
+
+    #then
+    @test isempty(confetti(game))
+    @test !is_next_highlighted(game)
+
+    #when
+    solve_small_quest!(game)
+    advance!(game, 0.5)
+
+    #then
+    @test !isempty(confetti(game))
+    @test is_next_highlighted(game)
+    return nothing
+end
+
+function shouldHighlightNextButtonOnceQuestIsSolved()
+    #given
+    game = Game(three_small_quests())
+    click!(game, middle_of(quest_card(1)))
+    @test !is_next_highlighted(game)
+
+    #when
+    solve_small_quest!(game)
+
+    #then
+    @test is_next_highlighted(game)
+
+    #when
+    click!(game, middle_of(NEXT_BUTTON))
+
+    #then
+    @test !is_next_highlighted(game)
+    @test isempty(confetti(game))
+    return nothing
+end
+
+function shouldCelebrateTheLastQuestWithoutNextButton()
+    #given
+    game = Game(Campaign("Test", [small_quest(; ball_x=100)]))
+
+    #when
+    solve_small_quest!(game)
+    advance!(game, 0.5)
+
+    #then
+    @test !isempty(confetti(game))
+    @test !is_next_highlighted(game)
+    return nothing
+end
+
 game_tests = [
+    shouldThrowConfettiWhenQuestIsSolved,
+    shouldSpreadConfettiOverTheWholeWindow,
+    shouldStopConfettiAfterSomeSeconds,
+    shouldStopCelebratingAfterRewindAndCelebrateAgain,
+    shouldHighlightNextButtonOnceQuestIsSolved,
+    shouldCelebrateTheLastQuestWithoutNextButton,
     shouldOnlyUnlockFirstQuestAtTheStart,
     shouldNotOpenLockedQuest,
     shouldUnlockNextQuestOnceAllBeforeItAreSolved,

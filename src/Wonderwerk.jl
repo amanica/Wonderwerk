@@ -13,7 +13,7 @@ export action_spots, TURN_ANTICLOCKWISE, PUT_BACK, TURN_CLOCKWISE
 export PLAY_BUTTON, RESET_BUTTON, START_OVER_BUTTON, QUESTS_BUTTON, NEXT_BUTTON
 export zoom_button, ZOOM_OUT, SHOW_ALL, ZOOM_IN
 export View, board, panel, to_screen, to_world, scroll!, wheel_scroll, zoom!, fit!, wheel_zoom
-export quest_hash, Game, is_choosing, is_done, is_unlocked, quest_card
+export quest_hash, Game, is_choosing, is_done, is_unlocked, quest_card, confetti, is_next_highlighted
 
 include("native_libraries.jl")
 
@@ -40,6 +40,7 @@ include("workbench/hints.jl")
 include("quests/fairness.jl")
 include("progress.jl")
 include("game.jl")
+include("celebration.jl")
 
 include("screen/raylib.jl")
 include("screen/sounds.jl")
@@ -48,6 +49,7 @@ include("screen/textures.jl")
 include("screen/draw_parts.jl")
 include("screen/draw_actions.jl")
 include("screen/draw_buttons.jl")
+include("screen/draw_celebration.jl")
 include("screen/draw_screens.jl")
 include("screen/input.jl")
 include("screen/window.jl")

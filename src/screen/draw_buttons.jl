@@ -15,15 +15,15 @@ function draw_wrapped(words::String, x, y, width, size, color::Raylib.Color)
     return y + size + 4
 end
 
-function draw_button(area::Area, mouse::Point)
+function draw_button(area::Area, mouse::Point, usual::Raylib.Color=CARD)
     Raylib.box(area.x, area.y, area.width, area.height, DARK)
-    color = contains(area, mouse) ? GLOW : CARD
+    color = contains(area, mouse) ? GLOW : usual
     Raylib.box(area.x + 2, area.y + 2, area.width - 4, area.height - 4, color)
     return nothing
 end
 
-function draw_text_button(area::Area, words::String, mouse::Point)
-    draw_button(area, mouse)
+function draw_text_button(area::Area, words::String, mouse::Point, usual::Raylib.Color=CARD)
+    draw_button(area, mouse, usual)
     x = middle_of(area).x - Raylib.text_width(words, 20) / 2
     Raylib.text(words, x, middle_of(area).y - 9, 20, DARK)
     return nothing

@@ -7,13 +7,15 @@ mutable struct Game
     # Width and height of the window.
     window::Point
     folder::String
+    # Seconds since the quest on the workbench was solved.
+    celebrated::Float64
 end
 
 "    Game(campaign; folder)\n\nRemembers solved quests in `folder`, or not at all if that is empty."
 function Game(campaign::Campaign=first(campaigns()); folder::String="")
     solved = read_solved(folder)
     done = Bool[quest_hash(quest) in solved for quest in campaign.quests]
-    return Game(campaign, 0, nothing, done, Point(USUAL_WIDTH, USUAL_HEIGHT), folder)
+    return Game(campaign, 0, nothing, done, Point(USUAL_WIDTH, USUAL_HEIGHT), folder, 0.0)
 end
 
 quest_card(index::Int) = Area(60, 120 + 92 * (index - 1), 700, 76)
@@ -55,6 +57,12 @@ can_go_on(game::Game) =
     game.current < length(game.campaign.quests) &&
     is_unlocked(game, game.current + 1)
 
+"Whether the player has just solved the quest and can go on to the next one."
+function is_next_highlighted(game::Game)
+    workbench = game.workbench
+    return workbench !== nothing && is_solved(workbench) && can_go_on(game)
+end
+
 function next_quest!(game::Game)
     can_go_on(game) && open_quest!(game, game.current + 1)
     return nothing
@@ -63,7 +71,9 @@ end
 function advance!(game::Game, seconds::Real)
     workbench = game.workbench
     workbench === nothing && return nothing
+    was_solved = is_solved(workbench)
     advance!(workbench, seconds)
+    game.celebrated = was_solved ? game.celebrated + seconds : 0.0
     if is_solved(workbench) && !game.done[game.current]
         game.done[game.current] = true
         save_solved(game.folder, workbench.quest)
