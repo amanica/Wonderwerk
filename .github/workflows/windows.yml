@@ -1,0 +1,39 @@
+# Makes the setup program for Windows and tries it. Download it from the run's page, under Artifacts.
+name: Windows setup
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup-program:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: "1.13"
+      - uses: julia-actions/cache@v3
+        with:
+          delete-old-caches: "false"
+      - run: julia --project=packaging -e 'using Pkg; Pkg.instantiate()'
+        shell: bash
+      - run: julia --project=packaging packaging/package-windows.jl
+      - run: julia --project=packaging packaging/test-windows.jl
+        env:
+          SOFTWARE_DRAWING: "yes"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wonderwerk-windows
+          path: dist/windows/*-setup.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: self-test
+          path: dist/windows/self-test.*

@@ -45,8 +45,14 @@ alike on it, so that it gives nothing away.
 While the machine runs, the view then flies after a ball like a drone: the further the ball is
 from the middle, the harder it speeds up, and it brakes before the end of the world. It
 stays with that ball until it stops, and only then goes to another that still moves, so it does not
-hop about when much happens at once. Scrolling by hand, dragging a scroll bar or using the minimap
+hop about when much happens at once. Scrolling by hand, dragging a scroll bar or empty space, or using the minimap
 stops this until the player presses play again.
+
+## Mouse and touch
+
+raylib reports one finger as a mouse. A press on the board is a tap until it slips more than a few pixels:
+then it becomes a drag of the part or of the view. A tap selects, which keeps the round buttons of a part
+without hovering, and does not rewind the machine.
 
 ## Physics interface
 

@@ -3,7 +3,7 @@ exclude = [
   "@[Cc]ite.*",
   "^https://github.com/.*/releases/tag/v.*$",
   "^https://doi.org/FIXME$",
-  "^https://OWNER.github.io/Wonderwerk.jl/stable/?$",
+  "^https://amanica.github.io/Wonderwerk/stable/?$",
 
   "zenodo.org/badge/DOI/FIXME$"
 ]

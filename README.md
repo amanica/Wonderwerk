@@ -10,7 +10,7 @@ bin/play.sh
 ```
 
 Parts with a blue outline can be dragged; the others are fixed. Point at one for its round
-buttons, and drag the handles at the ends of a plank to make it longer or shorter. Changing a part
+buttons, or click or tap it to keep them there until you click beside it. Drag the handles at the ends of a plank to make it longer or shorter. Changing a part
 rewinds by itself.
 
 When zoomed in, the view follows the ball while playing, until you scroll yourself.
@@ -20,10 +20,10 @@ When zoomed in, the view follows the ball while playing, until you scroll yourse
 | SPACE | play or pause; play again once everything has stopped |
 | R | rewind, keeping your changes |
 | BACKSPACE | start the level over |
-| Q, E | turn the plank under the mouse anticlockwise, clockwise |
-| X | put the part under the mouse in the inventory |
+| Q, E | turn the plank under the mouse, or else the selected one, anticlockwise, clockwise |
+| X | put the part under the mouse, or else the selected one, in the inventory |
 | N, ESC | next quest, choose a quest |
-| mouse wheel, arrow keys | scroll, when the level is larger than the window; Shift and the wheel go sideways. The scroll bars can be dragged too. Over the inventory, the wheel scrolls that |
+| mouse wheel, arrow keys | scroll, when the level is larger than the window; Shift and the wheel go sideways. The scroll bars and the empty space can be dragged too. Over the inventory, the wheel scrolls that |
 | Ctrl and mouse wheel, Ctrl+0 | zoom, show the whole level; also with the buttons at the bottom right. When zoomed in, click or drag on the minimap to look elsewhere, or drag its border to move it |
 
 ### On a computer without Julia
@@ -33,6 +33,14 @@ newer, such as MX Linux 23. Copy that one file to the other computer, make it ex
 it. It unpacks itself into `~/.cache/wonderwerk` the first time.
 
 If it does not work there, add `--self-test`: it then plays by itself and reports what fails.
+
+### On Windows
+
+Not tried on a real Windows computer yet. GitHub makes a setup program for 64-bit Windows 10 or newer
+after each push: open the latest run of "Windows setup" under
+[Actions](https://github.com/amanica/Wonderwerk/actions) and download `wonderwerk-windows`. It
+installs for one user and needs no administrator. Windows may warn about an unknown publisher, because
+the program is not signed.
 
 ## Developing
 
@@ -45,6 +53,8 @@ command to use. The package, `test`, `docs` and `packaging` form one Julia works
 | `bin/play.sh --self-test` | plays in a real window by itself |
 | `bin/package.sh` | makes the single-file game |
 | `bin/test-package.sh` | tries that file in a container without Julia; needs podman |
+| `julia --project=packaging packaging/package-windows.jl` | on Windows: makes the setup program; needs Inno Setup 6 |
+| `julia --project=packaging packaging/test-windows.jl` | on Windows: installs it in a temporary folder and lets it play |
 | `julia +1.13 --project=docs docs/make.jl` | builds the docs |
 
 Solved quests are remembered in `~/.wonderwerk`. Delete that folder to start afresh.

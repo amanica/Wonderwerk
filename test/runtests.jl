@@ -13,6 +13,7 @@ include("workbench/following_tests.jl")
 include("workbench/scroll_bar_tests.jl")
 include("workbench/smooth_scrolling_tests.jl")
 include("workbench/control_tests.jl")
+include("workbench/touch_tests.jl")
 include("quests/quest_tests.jl")
 include("progress_tests.jl")
 include("game_tests.jl")
@@ -31,6 +32,7 @@ const ALL_TESTS = [
     scroll_bar_tests
     smooth_scrolling_tests
     control_tests
+    touch_tests
     quest_tests
     progress_tests
     game_tests

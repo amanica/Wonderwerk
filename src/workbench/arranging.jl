@@ -1,4 +1,4 @@
-# Changing a part rewinds the machine first.
+# Changing a part rewinds the machine first; selecting one does not.
 # Positions are in the world.
 
 const TURN_STEP = deg2rad(7.5)
@@ -24,6 +24,18 @@ function place!(part::Movable, at::Point)
     return nothing
 end
 
+# How far on the screen a finger or a mouse may slip during a tap.
+const TAP_SLACK = 6.0
+
+# Whether the press is still a tap with the mouse at `at` on the screen.
+function is_tap!(workbench::Workbench, at::Point)
+    press = workbench.press
+    press === nothing && return false
+    distance(press, at) <= TAP_SLACK && return true
+    workbench.press = nothing
+    return false
+end
+
 "    grab!(workbench, at)\n\nTake hold of the movable part at `at`, if there is one."
 function grab!(workbench::Workbench, at::Point)
     named = part_at(workbench, at)
@@ -32,7 +44,7 @@ function grab!(workbench::Workbench, at::Point)
     workbench.pointed = nothing
     workbench.grip = middle(shown_part(workbench, named)) - at
     workbench.origin = middle(named.part)
-    rewind!(workbench)
+    workbench.press = to_screen(workbench.view, at)
     return nothing
 end
 
@@ -46,6 +58,7 @@ function Base.take!(workbench::Workbench, index::Int, at::Point)
     push!(workbench.placed, named)
     workbench.held = named
     workbench.pointed = nothing
+    workbench.press = nothing
     workbench.grip = Point(0, 0)
     achieve!(workbench, TAKEN)
     return nothing
@@ -56,15 +69,28 @@ function drag!(workbench::Workbench, to::Point)
     stretch === nothing || return stretch_to!(workbench, stretch, to)
     held = workbench.held
     held === nothing && return nothing
+    is_tap!(workbench, to_screen(workbench.view, to)) && return nothing
     place = to + workbench.grip
     place == middle(held.part) && return nothing
+    rewind!(workbench)
     place!(held.part, place)
     achieve!(workbench, MOVED)
     return nothing
 end
 
-"    release!(workbench)\n\nLet go of the held part. Outside the world it goes back."
+# Selects the tapped part, or nothing after a tap on empty space.
+function finish_tap!(workbench::Workbench)
+    workbench.press === nothing && return nothing
+    workbench.press = nothing
+    workbench.selected = workbench.held
+    workbench.pointed = workbench.held
+    workbench.held = nothing
+    return nothing
+end
+
+"    release!(workbench)\n\nLet go of the held part, or select it after a tap. Outside the world it goes back."
 function release!(workbench::Workbench)
+    finish_tap!(workbench)
     workbench.stretch = nothing
     workbench.tool = NO_TOOL
     held = workbench.held
@@ -86,6 +112,7 @@ end
 
 "    drop!(workbench, at)\n\nLet go of the held part with the mouse at `at` on the screen; the panel takes it back."
 function drop!(workbench::Workbench, at::Point)
+    finish_tap!(workbench)
     workbench.stretch = nothing
     workbench.tool = NO_TOOL
     workbench.held === nothing && return nothing
@@ -102,8 +129,10 @@ function put_back!(workbench::Workbench)
     filter!(other -> other !== named, workbench.placed)
     push!(workbench.inventory, named)
     workbench.held = nothing
+    workbench.press = nothing
     workbench.stretch = nothing
     workbench.pointed = nothing
+    workbench.selected === named && (workbench.selected = nothing)
     return nothing
 end
 

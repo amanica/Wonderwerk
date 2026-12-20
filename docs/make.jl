@@ -61,10 +61,10 @@ end
 makedocs(;
     modules = [Wonderwerk],
     authors = "Marius Kruger",
-    repo = "https://github.com/OWNER/Wonderwerk.jl/blob/{commit}{path}#{line}",
-    sitename = "Wonderwerk.jl",
-    format = Documenter.HTML(; canonical = "https://OWNER.github.io/Wonderwerk.jl"),
+    repo = "https://github.com/amanica/Wonderwerk/blob/{commit}{path}#{line}",
+    sitename = "Wonderwerk",
+    format = Documenter.HTML(; canonical = "https://amanica.github.io/Wonderwerk"),
     pages = list_pages(),
 )
 
-deploydocs(; repo = "github.com/OWNER/Wonderwerk.jl")
+deploydocs(; repo = "github.com/amanica/Wonderwerk")

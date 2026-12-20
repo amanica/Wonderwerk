@@ -5,8 +5,8 @@ struct Stretch
     grip::Float64
 end
 
-# What lies on top of the board to move the view with.
-@enum ViewTool NO_TOOL MAP MAP_EDGE UP_BAR ACROSS_BAR
+# What the view can be moved with.
+@enum ViewTool NO_TOOL MAP MAP_EDGE UP_BAR ACROSS_BAR EMPTY_SPACE
 
 "Where the player arranges parts, runs the machine and puts everything back."
 mutable struct Workbench
@@ -20,7 +20,11 @@ mutable struct Workbench
     grip::Point
     # Where the held part was before it was grabbed.
     origin::Point
+    # The part with the round buttons: the one under the mouse, or else the selected one.
     pointed::Union{Nothing,Named}
+    selected::Union{Nothing,Named}
+    # Where on the screen the board was pressed, until the mouse really moves.
+    press::Union{Nothing,Point}
     stretch::Union{Nothing,Stretch}
     # How many boxes of the inventory are scrolled out of sight at the top.
     skipped_boxes::Int
@@ -48,6 +52,8 @@ Workbench(quest::Quest) = Workbench(
     nothing,
     Point(0, 0),
     Point(0, 0),
+    nothing,
+    nothing,
     nothing,
     nothing,
     0,

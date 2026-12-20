@@ -30,7 +30,7 @@ License: GPL-3.0
 LicenseCopyrightHolders: Marius Kruger
 MarkdownIndentation: 2
 PackageName: Wonderwerk
-PackageOwner: OWNER
+PackageOwner: amanica
 PackageUUID: 05511dfa-3457-4197-b2e7-517ca2e5cc62
 RunJuliaNightlyOnCI: false
 StrategyConfirmIncluded: true

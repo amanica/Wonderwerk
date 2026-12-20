@@ -1,4 +1,4 @@
-# The minimap and the scroll bars lie on top of the board and move the view.
+# The minimap and the scroll bars lie on top of the board and move the view. So does dragging empty space.
 
 "The part of the minimap or the scroll bar that is at `at` on the screen."
 function tool_at(workbench::Workbench, at::Point)
@@ -24,11 +24,19 @@ function grab_tool!(workbench::Workbench, at::Point)
     return nothing
 end
 
+function press_empty_space!(workbench::Workbench, at::Point)
+    workbench.tool = EMPTY_SPACE
+    workbench.press = at
+    # The place in the world to keep under the mouse.
+    workbench.tool_grip = to_world(workbench.view, at)
+    return nothing
+end
+
 """
     explore!(workbench, at)
 
 With the mouse at `at`, use the tool it went down on: look at a place on the minimap, move the map by
-its border, or drag a scroll bar. Does nothing without one.
+its border, drag a scroll bar or drag the empty space. Does nothing without one.
 """
 function explore!(workbench::Workbench, at::Point)
     view, tool = workbench.view, workbench.tool
@@ -38,10 +46,13 @@ function explore!(workbench::Workbench, at::Point)
         view.map_corner = place
         return nothing
     end
+    tool == EMPTY_SPACE && is_tap!(workbench, at) && return nothing
     workbench.is_following = false
     workbench.to_scroll = Point(0, 0)
     if tool == MAP
         look_at_map!(view, at)
+    elseif tool == EMPTY_SPACE
+        scroll!(view, workbench.tool_grip - to_world(view, at))
     elseif tool == UP_BAR
         put_up_bar!(view, place.y)
     else

@@ -29,6 +29,8 @@ function carry_out!(workbench::Workbench, step::Step)
     step.kind == RESIZE && return resize_right_end!(workbench, named, step.length)
     grab!(workbench, middle(named.part))
     workbench.held === named || return false
+    # However small the step is, it is no tap.
+    workbench.press = nothing
     drag!(workbench, step.to)
     release!(workbench)
     return any(other -> other === named, workbench.placed)
