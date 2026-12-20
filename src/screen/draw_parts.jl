@@ -13,10 +13,13 @@ function on_canvas(view::View, part::Movable)
     return shown
 end
 
+is_steel(ramp::Ramp) = ramp.material == STEEL
+is_steel(::Seesaw) = false
+
 function draw_plank(part::Union{Ramp,Seesaw}, is_fixed::Bool, textures::Textures)
     from, to = ends(part)
-    Raylib.line(from, to, THICKNESS, WOOD_EDGE)
-    Raylib.strip(textures.wood, middle(part), part.angle, part.length - 4, THICKNESS)
+    Raylib.line(from, to, THICKNESS, is_steel(part) ? STEEL_EDGE : WOOD_EDGE)
+    Raylib.strip(is_steel(part) ? textures.steel : textures.wood, middle(part), part.angle, part.length - 4, THICKNESS)
     if is_fixed
         inset = 12 * direction(part.angle)
         for bolt in (from + inset, to - inset)
@@ -47,6 +50,17 @@ function draw(ball::Ball, ::Bool, ::Textures)
     return nothing
 end
 
+# The hollow in its face tells a brick from a thick plank.
+function draw(brick::Brick, ::Bool, ::Textures)
+    from, to = ends(brick)
+    along = direction(brick.angle)
+    Raylib.line(from, to, BRICK_HEIGHT, BRICK_EDGE)
+    Raylib.line(from + 2 * along, to - 2 * along, BRICK_HEIGHT - 4, BRICK_RED)
+    Raylib.line(from + 14 * along, to - 14 * along, BRICK_HEIGHT - 24, BRICK_EDGE)
+    Raylib.line(from + 16 * along, to - 16 * along, BRICK_HEIGHT - 28, BRICK_RED)
+    return nothing
+end
+
 function draw(basket::Basket, view::View, solved::Bool)
     for (from, to) in sides(basket)
         Raylib.line(to_canvas(view, from), to_canvas(view, to), THICKNESS, solved ? GREEN : STEEL_EDGE)
@@ -67,9 +81,20 @@ end
 outline(ball::Ball, color::Raylib.Color, width) =
     Raylib.disc(middle(ball), ball.radius + width, color)
 
-function outline(plank::Union{Ramp,Seesaw}, color::Raylib.Color, width)
+function draw(piece::Rubble, view::View)
+    at = to_canvas(view, middle(piece))
+    half = piece.size / 2 * direction(-piece.angle)
+    Raylib.line(at - half, at + half, piece.size, BRICK_EDGE)
+    Raylib.line(at - 0.8 * half, at + 0.8 * half, 0.8 * piece.size, BRICK_RED)
+    return nothing
+end
+
+thickness(::Union{Ramp,Seesaw}) = THICKNESS
+thickness(::Brick) = BRICK_HEIGHT
+
+function outline(plank::Union{Ramp,Seesaw,Brick}, color::Raylib.Color, width)
     from, to = ends(plank)
     along = width * direction(plank.angle)
-    Raylib.line(from - along, to + along, THICKNESS + 2 * width, color)
+    Raylib.line(from - along, to + along, thickness(plank) + 2 * width, color)
     return nothing
 end

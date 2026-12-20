@@ -163,7 +163,8 @@ function is_fixed_at(workbench::Workbench, at::Point)
     fixed, place = workbench.quest.fixed, to_world(workbench.view, at)
     return any(part -> touches(part, place), fixed.balls) ||
            any(part -> touches(part, place), fixed.ramps) ||
-           any(part -> touches(part, place), fixed.seesaws)
+           any(part -> touches(part, place), fixed.seesaws) ||
+           any(part -> touches(part, place), fixed.bricks)
 end
 
 "    tooltip(workbench, at)\n\nA short explanation of what is at `at`, or nothing to say."

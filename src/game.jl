@@ -18,7 +18,7 @@ function Game(campaign::Campaign=first(campaigns()); folder::String="")
     return Game(campaign, 0, nothing, done, Point(USUAL_WIDTH, USUAL_HEIGHT), folder, 0.0)
 end
 
-quest_card(index::Int) = Area(60, 120 + 80 * (index - 1), 700, 68)
+quest_card(index::Int) = Area(60, 84 + 48 * (index - 1), 700, 44)
 
 is_choosing(game::Game) = game.workbench === nothing
 is_done(game::Game, index::Int) = game.done[index]

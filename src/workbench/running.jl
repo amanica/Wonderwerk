@@ -6,6 +6,7 @@ function start!(workbench::Workbench)
     workbench.is_paused = false
     workbench.quiet = LONG_QUIET
     workbench.mouse.has_started = workbench.mouse.is_down
+    workbench.skipped_hints = 0
     workbench.to_scroll = Point(0, 0)
     is_finished(workbench) && (workbench.machine = nothing)
     is_running(workbench) ||
@@ -27,7 +28,12 @@ function stop!(workbench::Workbench)
     return nothing
 end
 
-rewind!(workbench::Workbench) = is_running(workbench) && stop!(workbench)
+# Comes before every change to a part.
+function rewind!(workbench::Workbench)
+    workbench.idle = 0.0
+    is_running(workbench) && stop!(workbench)
+    return nothing
+end
 
 "    start_over!(workbench)\n\nUndo all changes: every part goes back to where the quest has it."
 function start_over!(workbench::Workbench)
@@ -49,7 +55,12 @@ play_or_pause!(workbench::Workbench) =
 
 function advance!(workbench::Workbench, seconds::Real)
     machine = workbench.machine
-    machine === nothing || workbench.is_paused || advance!(machine, seconds)
+    (machine === nothing || workbench.is_paused) && return nothing
+    advance!(machine, seconds)
+    # There is nothing left to point at.
+    let_go(named) = named === nothing || is_broken(workbench, named) ? nothing : named
+    workbench.pointed = let_go(workbench.pointed)
+    workbench.selected = let_go(workbench.selected)
     return nothing
 end
 

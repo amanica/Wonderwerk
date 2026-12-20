@@ -1,10 +1,13 @@
-# A plank becomes longer or shorter when one of its ends is dragged; the other end stays in place.
+# A plank or brick becomes longer or shorter when one of its ends is dragged; the other end stays in place.
 
 const LENGTH_STEP = 20.0
 const SHORTEST = 40.0
 const LONGEST = 600.0
 
-can_resize(::Ramp) = true
+longest(::Ramp) = LONGEST
+longest(::Brick) = BRICK_WIDTH
+
+can_resize(::Union{Ramp,Brick}) = true
 can_resize(::Union{Ball,Seesaw}) = false
 
 const HANDLE_RADIUS = 10.0
@@ -18,7 +21,7 @@ function end_handles(workbench::Workbench)
     (named === nothing || !can_resize(named.part)) && return Point[]
     return end_handles(workbench.view, shown_part(workbench, named))
 end
-function end_handles(view::View, plank::Union{Ramp,Seesaw})
+function end_handles(view::View, plank::Union{Ramp,Seesaw,Brick})
     left, right = ends(plank)
     gap = HANDLE_GAP / view.zoom * direction(plank.angle)
     return [to_screen(view, left - gap), to_screen(view, right + gap)]
@@ -41,6 +44,13 @@ function grab_end!(workbench::Workbench, named::Named, is_right::Bool, at::Point
     return nothing
 end
 
+# The end at `anchor` stays where it is.
+function set_length!(plank::Union{Ramp,Brick}, length::Float64, anchor::Point, outward::Point)
+    plank.length = length
+    place!(plank, anchor + length / 2 * outward)
+    return nothing
+end
+
 function stretch_to!(workbench::Workbench, stretch::Stretch, to::Point)
     plank = stretch.named.part
     left, right = ends(plank)
@@ -48,16 +58,21 @@ function stretch_to!(workbench::Workbench, stretch::Stretch, to::Point)
     outward = (stretch.is_right ? 1 : -1) * direction(plank.angle)
     wanted = dot(to - anchor, outward) - stretch.grip
     wanted ≈ plank.length && return nothing
-    length = clamp(LENGTH_STEP * round(wanted / LENGTH_STEP), SHORTEST, LONGEST)
+    length = clamp(LENGTH_STEP * round(wanted / LENGTH_STEP), SHORTEST, longest(plank))
     # With its middle outside the world, the plank would be out of reach.
     world = workbench.view.world
     is_inside(length) = contains(Area(0, 0, world.x, world.y), anchor + length / 2 * outward)
     while length > SHORTEST && !is_inside(length)
         length -= LENGTH_STEP
     end
-    length == plank.length && return nothing
-    plank.length = length
-    place!(plank, anchor + length / 2 * outward)
+    before = plank.length
+    set_length!(plank, length, anchor, outward)
+    # It stops at whatever is in the way.
+    while length > before && !fits(workbench, stretch.named)
+        length = max(before, length - LENGTH_STEP)
+        set_length!(plank, length, anchor, outward)
+    end
+    length == before && return nothing
     achieve!(workbench, RESIZED)
     return nothing
 end

@@ -5,8 +5,8 @@ it. The files are built into the packaged game, so run `bin/package.sh` before s
 
 | File | Shown on |
 |---|---|
-| `wood.png` | ramps and seesaws |
-| `steel.png` | nothing yet; meant for steel parts, see the plans in [Architecture](10-architecture.md) |
+| `wood.png` | wooden ramps and seesaws |
+| `steel.png` | steel ramps |
 
 ## Changing a plank picture
 

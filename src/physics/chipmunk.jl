@@ -7,12 +7,14 @@ mutable struct ChipmunkWorld <: World
     bodies::Vector{Pointer}
     shapes::Vector{Pointer}
     joints::Vector{Pointer}
+    # The shape of each block, by body number.
+    blocks::Dict{Int,Pointer}
 end
 
 function ChipmunkWorld()
     space = @ccall libchipmunk.cpSpaceNew()::Pointer
     @ccall libchipmunk.cpSpaceSetGravity(space::Pointer, Point(0, -GRAVITY)::Point)::Cvoid
-    world = ChipmunkWorld(space, Pointer[], Pointer[], Pointer[])
+    world = ChipmunkWorld(space, Pointer[], Pointer[], Pointer[], Dict{Int,Pointer}())
     finalizer(free!, world)
     return world
 end
@@ -58,11 +60,12 @@ function add_joint!(world::ChipmunkWorld, joint::Pointer)
     return nothing
 end
 
-function add_surface!(world::ChipmunkWorld, from::Point, to::Point)
+function add_surface!(world::ChipmunkWorld, from::Point, to::Point, is_hard::Bool=true)
     shape = @ccall libchipmunk.cpSegmentShapeNew(
         ground(world)::Pointer, from::Point, to::Point, (THICKNESS / 2)::Cdouble
     )::Pointer
     add_shape!(world, shape, 0.8, 0.4)
+    set_hard!(shape, is_hard)
     return nothing
 end
 
@@ -113,6 +116,35 @@ function add_plank!(world::ChipmunkWorld, at::Point, angle::Real, length::Real)
     return lastindex(world.bodies)
 end
 
+function add_brick!(
+    world::ChipmunkWorld, at::Point, angle::Real, width::Real, height::Real, grip::Real
+)
+    # As heavy for its size as a ball.
+    mass = width * height / (100 * pi)
+    moment = @ccall libchipmunk.cpMomentForBox(
+        mass::Cdouble, width::Cdouble, height::Cdouble
+    )::Cdouble
+    body = add_body!(world, at, angle, mass, moment)
+    shape = @ccall libchipmunk.cpBoxShapeNew(
+        body::Pointer, width::Cdouble, height::Cdouble, 0.0::Cdouble
+    )::Pointer
+    add_shape!(world, shape, grip, 0.1)
+    set_hard!(shape, true)
+    world.blocks[length(world.bodies)] = shape
+    return length(world.bodies)
+end
+
+# Both stay in the lists, because memory is only freed together with the world.
+function remove_brick!(world::ChipmunkWorld, body::Int)
+    shape = pop!(world.blocks, body)
+    @ccall libchipmunk.cpSpaceRemoveShape(world.space::Pointer, shape::Pointer)::Cvoid
+    @ccall libchipmunk.cpSpaceRemoveBody(world.space::Pointer, world.bodies[body]::Pointer)::Cvoid
+    return nothing
+end
+
+set_velocity!(world::ChipmunkWorld, body::Int, velocity::Point) =
+    @ccall libchipmunk.cpBodySetVelocity(world.bodies[body]::Pointer, velocity::Point)::Cvoid
+
 step!(world::ChipmunkWorld) =
     @ccall libchipmunk.cpSpaceStep(world.space::Pointer, STEP::Cdouble)::Cvoid
 
@@ -122,3 +154,35 @@ angle(world::ChipmunkWorld, body::Int) =
     @ccall libchipmunk.cpBodyGetAngle(world.bodies[body]::Pointer)::Cdouble
 velocity(world::ChipmunkWorld, body::Int) =
     @ccall libchipmunk.cpBodyGetVelocity(world.bodies[body]::Pointer)::Point
+
+# Chipmunk keeps a number with each shape, meant for what kind of thing it is.
+const SOFT = 0
+const HARD = 1
+
+set_hard!(shape::Pointer, is_hard::Bool) = @ccall libchipmunk.cpShapeSetCollisionType(
+    shape::Pointer, (is_hard ? HARD : SOFT)::Csize_t
+)::Cvoid
+is_hard(shape::Pointer) =
+    (@ccall libchipmunk.cpShapeGetCollisionType(shape::Pointer)::Csize_t) == HARD
+
+function note_contacts(::Pointer, arbiter::Pointer, list::Pointer)
+    found = unsafe_pointer_to_objref(list)::Vector{Contact}
+    own, other = Ref{Pointer}(), Ref{Pointer}()
+    @ccall libchipmunk.cpArbiterGetShapes(
+        arbiter::Pointer, own::Ref{Pointer}, other::Ref{Pointer}
+    )::Cvoid
+    for index in 0:((@ccall libchipmunk.cpArbiterGetCount(arbiter::Pointer)::Cint) - 1)
+        at = @ccall libchipmunk.cpArbiterGetPointA(arbiter::Pointer, index::Cint)::Point
+        push!(found, Contact(at, is_hard(other[])))
+    end
+    return nothing
+end
+
+function contacts(world::ChipmunkWorld, body::Int)
+    found = Contact[]
+    note = @cfunction(note_contacts, Cvoid, (Pointer, Pointer, Pointer))
+    GC.@preserve found @ccall libchipmunk.cpBodyEachArbiter(
+        world.bodies[body]::Pointer, note::Pointer, pointer_from_objref(found)::Pointer
+    )::Cvoid
+    return found
+end

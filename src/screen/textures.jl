@@ -7,8 +7,10 @@ function read_picture(name::String)
 end
 
 const WOOD_PICTURE = read_picture("wood.png")
+const STEEL_PICTURE = read_picture("steel.png")
 
 struct Textures
     wood::Raylib.Texture
+    steel::Raylib.Texture
 end
-Textures() = Textures(Raylib.load_texture(WOOD_PICTURE))
+Textures() = Textures(Raylib.load_texture(WOOD_PICTURE), Raylib.load_texture(STEEL_PICTURE))

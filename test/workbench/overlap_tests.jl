@@ -1,0 +1,158 @@
+using Wonderwerk: ends
+
+# A loose brick stands beside a fixed one, with a plank above and a floor below.
+function crowded_board()
+    return Workbench([
+        Floor(6),
+        Basket(700, 12, 130, 70),
+        Brick(300, 26, 0),
+        Brick(600, 400, 0),
+        Ramp(200, 300, 0, 200),
+    ])
+end
+
+# Drags the brick at (600, 400), and tells where it ends up.
+function brick_dropped_at(to; workbench=crowded_board())
+    grab!(workbench, Point(600, 400))
+    drag!(workbench, to)
+    release!(workbench)
+    brick = visible_parts(workbench).bricks[2]
+    return Point(brick.x, brick.y)
+end
+
+function shouldSlideDroppedPartOutOfAnother()
+    for (to, place) in (
+        # Beside the other brick, 10 too far to the left.
+        (Point(370, 26), Point(380, 26)),
+        # On top of it, 10 too low.
+        (Point(300, 56), Point(300, 66)),
+        # Half in the floor.
+        (Point(450, 16), Point(450, 26)),
+        # Into a fixed side of the basket, which reaches from 629 to 641.
+        (Point(599, 60), Point(589, 60)),
+    )
+        #when
+        found = brick_dropped_at(to)
+
+        #then
+        @test distance(found, place) < 1
+    end
+    return nothing
+end
+
+function shouldLeavePartWhereItFits()
+    for to in (Point(380, 26), Point(300, 66), Point(200, 326), Point(450, 200))
+        @test brick_dropped_at(to) == to
+    end
+    return nothing
+end
+
+function shouldGoBackWhenThereIsNoRoomNearby()
+    @test brick_dropped_at(Point(300, 26)) == Point(600, 400)
+    return nothing
+end
+
+function shouldGoBackToTheInventoryWhenThereIsNoRoomNearby()
+    #given
+    workbench = Workbench(brick_quest())
+
+    #when
+    take!(workbench, 1, Point(300, 400))
+    release!(workbench)
+
+    #then
+    @test length(visible_parts(workbench).bricks) == 1
+    @test length(inventory(workbench)) == 1
+    return nothing
+end
+
+# The plank would swing into the brick beside it.
+function shouldNotTurnPartIntoAnother()
+    #given
+    workbench = Workbench([Ramp(300, 300, 0, 200), Brick(300, 340, 0)])
+
+    #when
+    turn!(workbench, Point(230, 300), 6)
+
+    #then
+    @test only(visible_parts(workbench).ramps).angle == 0
+    return nothing
+end
+
+function shouldNotStretchPlankIntoAnother()
+    #given
+    workbench = Workbench([Ramp(300, 300, 0, 200), Brick(500, 300, 0)])
+    hover!(workbench, to_screen(workbench.view, Point(300, 300)))
+    handle = end_handles(workbench)[2]
+
+    #when
+    click!(workbench, handle)
+    drag!(workbench, to_world(workbench.view, handle) + Point(150, 0))
+    release!(workbench)
+
+    #then
+    ramp = only(visible_parts(workbench).ramps)
+    @test 200 <= ramp.length
+    @test last(ends(ramp)).x + THICKNESS / 2 <= 460
+    return nothing
+end
+
+# Its corner would dip into the floor, so it rises a little.
+function shouldLiftBrickThatIsTurnedOnTheFloor()
+    #given
+    workbench = Workbench([Floor(6), Brick(300, 26, 0)])
+
+    #when
+    turn!(workbench, Point(300, 26), 2)
+
+    #then
+    brick = only(visible_parts(workbench).bricks)
+    @test abs(brick.angle) ≈ pi / 2
+    @test brick.x ≈ 300 atol = 1
+    @test 46 - 1 <= brick.y < 60
+    return nothing
+end
+
+function shouldTellWhileHeldPartOverlapsAnother()
+    #given
+    workbench = crowded_board()
+    tells() = Wonderwerk.overlaps(workbench)
+    before = tells()
+    grab!(workbench, Point(600, 400))
+
+    for (to, expected) in (
+        (Point(450, 200), false),
+        # Into the other brick, the floor, the plank and a side of the basket.
+        (Point(370, 26), true),
+        (Point(450, 16), true),
+        (Point(200, 310), true),
+        (Point(599, 60), true),
+        # Just beside the other brick.
+        (Point(380, 26), false),
+    )
+        #when
+        drag!(workbench, to)
+
+        #then
+        @test tells() == expected
+    end
+
+    #when
+    release!(workbench)
+
+    #then
+    @test !before
+    @test !tells()
+    return nothing
+end
+
+overlap_tests = [
+    shouldTellWhileHeldPartOverlapsAnother,
+    shouldLiftBrickThatIsTurnedOnTheFloor,
+    shouldSlideDroppedPartOutOfAnother,
+    shouldLeavePartWhereItFits,
+    shouldGoBackWhenThereIsNoRoomNearby,
+    shouldGoBackToTheInventoryWhenThereIsNoRoomNearby,
+    shouldNotTurnPartIntoAnother,
+    shouldNotStretchPlankIntoAnother,
+]

@@ -251,7 +251,108 @@ function shouldFinishEveryQuestEventually()
     return nothing
 end
 
+quest_with_ramp_of(line) = read_quest("""
+    title = "T"
+    goal = "G"
+    [[fixed]]
+    kind = "ramp"
+    at = [300, 400]
+    length = 200
+    $line
+    """)
+
+function shouldReadMaterialOfRamp()
+    #given
+    material(line) = only(quest_with_ramp_of(line).fixed.ramps).material
+
+    #then
+    @test material("") == WOOD
+    @test material("material = \"wood\"") == WOOD
+    @test material("material = \"steel\"") == STEEL
+    @test_throws "unknown material" material("material = \"cheese\"")
+    return nothing
+end
+
+# Who solved a quest before there was steel keeps it solved.
+function shouldOnlyChangeHashForSteel()
+    #given
+    wooden, steel = quest_with_ramp_of(""), quest_with_ramp_of("material = \"steel\"")
+
+    #then
+    @test quest_hash(wooden) == "7f9840877b1f1ee1"
+    @test quest_hash(steel) != quest_hash(wooden)
+    return nothing
+end
+
+function shouldKeepWhatAnEarlierQuestUnlocked()
+    #given
+    turning, speeding, resizing = Wonderwerk.TURNING, Wonderwerk.SPEEDING, Wonderwerk.RESIZING
+    quests = [Quest("$k", "G"; controls=[turning]) for k in 1:4]
+    unlocks = [Wonderwerk.Control[], [speeding], [resizing, turning], Wonderwerk.Control[]]
+
+    #when
+    unlocked = Wonderwerk.with_unlocks(quests, unlocks)
+
+    #then
+    @test [Set(quest.controls) for quest in unlocked] == [
+        Set([turning]),
+        Set([turning, speeding]),
+        Set([turning, speeding, resizing]),
+        Set([turning, speeding, resizing]),
+    ]
+    @test all(allunique(quest.controls) for quest in unlocked)
+    return nothing
+end
+
+# Otherwise the player gets a part that cannot be put back where it was.
+function shouldRejectQuestThatStartsWithOverlappingParts()
+    #given
+    quest = Quest("T", "G"; fixed=[Floor(6)], movable=["brick" => Brick(300, 16, 0)])
+
+    #then
+    @test mentions(problems(quest), "overlap")
+    return nothing
+end
+
+# A campaign of three quests, of which the second can also be zoomed.
+function campaign_with(unlocks)
+    return mktempdir() do folder
+        write(joinpath(folder, "campaign.toml"), "title = \"C\"\n[unlocks]\n" * unlocks)
+        for (name, more) in ("a" => "", "b" => "controls = [\"zooming\"]\n", "c" => "")
+            write(joinpath(folder, name * ".toml"), "title = \"$name\"\ngoal = \"G\"\n" * more)
+        end
+        Wonderwerk.read_campaign(folder)
+    end
+end
+
+function shouldUnlockWhatTheCampaignFileSays()
+    #given
+    unlocks = "a = [\"turning\"]\nc = [\"inventory\", \"speeding\"]\n"
+
+    #when
+    campaign = campaign_with(unlocks)
+
+    #then
+    @test [Set(quest.controls) for quest in campaign.quests] == [
+        Set([Wonderwerk.TURNING]),
+        Set([Wonderwerk.TURNING, Wonderwerk.ZOOMING]),
+        Set([Wonderwerk.TURNING, Wonderwerk.INVENTORY, Wonderwerk.SPEEDING]),
+    ]
+    return nothing
+end
+
+function shouldRejectCampaignThatUnlocksForAnUnknownQuest()
+    @test_throws "no quest" campaign_with("typo = [\"turning\"]\n")
+    return nothing
+end
+
 quest_tests = [
+    shouldUnlockWhatTheCampaignFileSays,
+    shouldRejectCampaignThatUnlocksForAnUnknownQuest,
+    shouldKeepWhatAnEarlierQuestUnlocked,
+    shouldRejectQuestThatStartsWithOverlappingParts,
+    shouldReadMaterialOfRamp,
+    shouldOnlyChangeHashForSteel,
     shouldFinishEveryQuestEventually,
     shouldExplainZoomingInQuestWithLargeWorld,
     shouldOpenQuestThatFillsTheWindow,

@@ -24,15 +24,15 @@ function draw_put_back(at::Point, color::Raylib.Color)
     return nothing
 end
 
-# The turned plank is shown faintly while the mouse is on a turn button.
+# The turned part is shown faintly while the mouse is on a turn button.
 draw_preview(::Ball, ::View, ::PartAction) = nothing
-function draw_preview(plank::Union{Ramp,Seesaw}, view::View, action::PartAction)
+function draw_preview(plank::Union{Ramp,Seesaw,Brick}, view::View, action::PartAction)
     action == PUT_BACK && return nothing
     preview = copy(plank)
     preview.angle = turned(plank, action == TURN_CLOCKWISE ? 1 : -1)
     from, to = ends(preview)
     start_canvas(view)
-    Raylib.line(to_canvas(view, from), to_canvas(view, to), THICKNESS, GHOST)
+    Raylib.line(to_canvas(view, from), to_canvas(view, to), thickness(plank), GHOST)
     end_canvas()
     return nothing
 end

@@ -1,5 +1,5 @@
 "The parts a player can move."
-const Movable = Union{Ball,Ramp,Seesaw}
+const Movable = Union{Ball,Ramp,Seesaw,Brick}
 
 "A movable part and the name by which a quest's solutions refer to it."
 struct Named

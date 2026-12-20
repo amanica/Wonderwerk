@@ -18,8 +18,9 @@ function read_part(d)
     angle = deg2rad(get(d, "angle", 0))
     kind == "floor" && return Floor(d["height"])
     kind == "ball" && return Ball(x, y, d["radius"])
-    kind == "ramp" && return Ramp(x, y, angle, d["length"])
+    kind == "ramp" && return Ramp(x, y, angle, d["length"], read_word(Material, get(d, "material", "wood")))
     kind == "seesaw" && return Seesaw(x, y, angle, d["length"])
+    kind == "brick" && return Brick(x, y, angle, get(d, "length", BRICK_WIDTH))
     kind == "basket" && return Basket(x, y, d["width"], d["height"])
     return error("unknown kind of part: \"$kind\"")
 end
@@ -47,21 +48,36 @@ function read_quest(text::String)
         inventory=named("inventory"),
         controls=haskey(d, "controls") ? Control[read_word(Control, c) for c in d["controls"]] :
                  collect(instances(Control)),
-        hints=Hint[Hint(read_word(Progress, h["until"]), h["text"]) for h in list("hint")],
+        hints=Hint[Hint(read_word(Progress, get(h, "until", "moved")), h["text"]) for h in list("hint")],
         solutions=Solution[Solution(s["title"], read_step.(s["steps"])) for s in list("solution")],
     )
 end
 
+"    with_unlocks(quests, unlocks)\n\nThe quests, each also with the controls that it or an earlier one unlocks."
+function with_unlocks(quests::Vector{Quest}, unlocks::Vector{Vector{Control}})
+    unlocked = Control[]
+    return map(quests, unlocks) do q, more
+        unlocked = union(unlocked, more)
+        controls = union(q.controls, unlocked)
+        Quest(
+            q.title, q.goal, q.world, q.fixed, q.movable, q.inventory, controls, q.hints, q.solutions
+        )
+    end
+end
+
 function read_campaign(folder::String)
     include_dependency(folder)
-    quests = Quest[]
+    quests, unlocks = Quest[], Vector{Control}[]
     for file in sort(readdir(folder))
         path = joinpath(folder, file)
         include_dependency(path)
         file == "campaign.toml" && continue
-        push!(quests, read_quest(read(path, String)))
+        text = read(path, String)
+        push!(quests, read_quest(text))
+        words = get(TOML.parse(text), "unlocks", String[])
+        push!(unlocks, Control[read_word(Control, word) for word in words])
     end
-    return Campaign(TOML.parsefile(joinpath(folder, "campaign.toml"))["title"], quests)
+    return Campaign(TOML.parsefile(joinpath(folder, "campaign.toml"))["title"], with_unlocks(quests, unlocks))
 end
 
 const CAMPAIGNS = [read_campaign(joinpath(@__DIR__, "..", "..", "quests", name)) for name in ("tutorial",)]

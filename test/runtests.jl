@@ -4,6 +4,8 @@ using Wonderwerk
 include("physics/physics_tests.jl")
 include("machine/machine_tests.jl")
 include("machine/basket_tests.jl")
+include("machine/brick_tests.jl")
+include("machine/rubble_tests.jl")
 include("workbench/arranging_tests.jl")
 include("workbench/inventory_tests.jl")
 include("workbench/resizing_tests.jl")
@@ -16,6 +18,8 @@ include("workbench/control_tests.jl")
 include("workbench/touch_tests.jl")
 include("workbench/speed_tests.jl")
 include("workbench/hint_tests.jl")
+include("workbench/brick_handling_tests.jl")
+include("workbench/overlap_tests.jl")
 include("quests/quest_tests.jl")
 include("progress_tests.jl")
 include("game_tests.jl")
@@ -25,6 +29,8 @@ const ALL_TESTS = [
     physics_tests
     machine_tests
     basket_tests
+    brick_tests
+    rubble_tests
     arranging_tests
     inventory_tests
     resizing_tests
@@ -37,6 +43,8 @@ const ALL_TESTS = [
     touch_tests
     speed_tests
     hint_tests
+    brick_handling_tests
+    overlap_tests
     quest_tests
     progress_tests
     game_tests

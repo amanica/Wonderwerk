@@ -221,7 +221,7 @@ end
 # The engine would push a seesaw back that starts past its limit.
 function shouldNotTurnSeesawFurtherThanItCanTip()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench([Seesaw(480, 300, 0, 240)])
     seesaw, at = first_seesaw_and_its_middle(workbench)
 
     #when

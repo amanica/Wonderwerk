@@ -1,0 +1,89 @@
+title = "Drop a brick"
+goal = "Get the ball over the wall and into the basket."
+controls = ["turning", "inventory"]
+
+[[hint]]
+until = "taken"
+text = "Drag a brick or a ramp from the inventory on the right."
+
+[[hint]]
+until = "turned"
+text = "Click a part, then a round arrow to turn it. Bricks turn too."
+
+[[hint]]
+until = "started"
+text = "Press SPACE to play. A brick falls like a ball, but does not roll."
+
+[[hint]]
+until = "reset"
+text = "What lands on one end of a seesaw throws up what lies on the other."
+
+[[fixed]]
+kind = "floor"
+height = 6
+
+[[fixed]]
+kind = "seesaw"
+at = [300, 110]
+angle = -22.5
+length = 240
+
+# The ball to throw.
+[[fixed]]
+kind = "ball"
+at = [409, 85]
+radius = 12
+
+# Keeps that ball on the seesaw. It leans the way the ball goes, so that it does not stop it.
+[[fixed]]
+kind = "ramp"
+at = [425, 77]
+angle = 67.5
+length = 30
+
+# The wall.
+[[fixed]]
+kind = "ramp"
+at = [570, 85]
+angle = 90
+length = 170
+
+# The roof, so that the ball cannot fall straight into the basket.
+[[fixed]]
+kind = "ramp"
+at = [810, 190]
+length = 180
+
+[[fixed]]
+kind = "basket"
+at = [800, 12]
+width = 110
+height = 50
+
+[[inventory]]
+name = "brick"
+kind = "brick"
+
+[[inventory]]
+name = "ramp"
+kind = "ramp"
+length = 180
+
+[[solution]]
+title = "Flat brick"
+steps = [
+    { take = "brick", to = [220, 320] },
+    { take = "ramp", to = [650, 450] },
+    { turn = "ramp", clockwise = 3 },
+    { move = "ramp", to = [670, 130] },
+]
+
+[[solution]]
+title = "Upright brick"
+steps = [
+    { take = "brick", to = [230, 300] },
+    { turn = "brick", clockwise = 2 },
+    { take = "ramp", to = [650, 450] },
+    { turn = "ramp", clockwise = 3 },
+    { move = "ramp", to = [640, 150] },
+]

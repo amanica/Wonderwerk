@@ -1,6 +1,7 @@
 # Inventory pictures look the same for every part of a kind.
 picture(::Ball, at::Point) = Ball(at.x, at.y, 18)
-picture(::Ramp, at::Point) = Ramp(at.x, at.y, 0, 126)
+picture(brick::Brick, at::Point) = Brick(at.x, at.y, 0, brick.length)
+picture(ramp::Ramp, at::Point) = Ramp(at.x, at.y, 0, 126, ramp.material)
 picture(::Seesaw, at::Point) = Seesaw(at.x, at.y - 12, 0, 126)
 
 function draw_inventory(workbench::Workbench, mouse::Point, textures::Textures)
@@ -82,7 +83,9 @@ function draw(game::Game, workbench::Workbench, mouse::Point, textures::Textures
     end
     shown(named) = on_canvas(view, shown_part(workbench, named))
     if !can_pause(workbench)
-        foreach(named -> outline(shown(named), OUTLINE, 3), workbench.placed)
+        for named in workbench.placed
+            is_broken(workbench, named) || outline(shown(named), OUTLINE, 3)
+        end
     end
     highlighted = workbench.held === nothing ? workbench.pointed : workbench.held
     highlighted === nothing || outline(shown(highlighted), MOVABLE, 5)
@@ -92,6 +95,10 @@ function draw(game::Game, workbench::Workbench, mouse::Point, textures::Textures
     for (index, seesaw) in enumerate(parts.seesaws)
         draw(on_canvas(view, seesaw), index <= length(fixed.seesaws), textures)
     end
+    for brick in parts.bricks
+        draw(on_canvas(view, brick), false, textures)
+    end
+    foreach(piece -> draw(piece, view), rubble(workbench))
     for ball in parts.balls
         draw(on_canvas(view, ball), true, textures)
     end
@@ -136,7 +143,7 @@ end
 
 function draw_quest_list(game::Game, mouse::Point)
     Raylib.text("Wonderwerk", 60, 30, 40, DARK)
-    Raylib.text(game.campaign.title, 60, 82, 20, FAINT)
+    Raylib.text(game.campaign.title, 80 + Raylib.text_width("Wonderwerk", 40), 46, 20, FAINT)
     for (index, quest) in enumerate(game.campaign.quests)
         card = quest_card(index)
         is_open = is_unlocked(game, index)
@@ -144,12 +151,12 @@ function draw_quest_list(game::Game, mouse::Point)
             draw_button(card, mouse)
         else
             Raylib.box(card.x, card.y, card.width, card.height, PANEL)
-            draw_padlock(Point(card.x + card.width - 32, card.y + 42))
+            draw_padlock(Point(card.x + card.width - 32, card.y + 28))
         end
-        Raylib.text(quest.title, card.x + 20, card.y + 14, 20, is_open ? DARK : FAINT)
-        Raylib.text(quest.goal, card.x + 20, card.y + 42, 20, FAINT)
+        Raylib.text(quest.title, card.x + 20, card.y + 2, 20, is_open ? DARK : FAINT)
+        Raylib.text(quest.goal, card.x + 20, card.y + 23, 20, FAINT)
         if is_done(game, index)
-            at = Point(card.x + card.width - 44, card.y + 40)
+            at = Point(card.x + card.width - 44, card.y + 24)
             Raylib.line(at, at + Point(8, 10), 5.0, GREEN)
             Raylib.line(at + Point(8, 10), at + Point(26, -14), 5.0, GREEN)
         end

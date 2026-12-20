@@ -14,10 +14,11 @@ end
 
 const BOX_SPACE = 68.0
 
-# The order of the boxes.
-kind_number(::Ramp) = 1
-kind_number(::Seesaw) = 2
-kind_number(::Ball) = 3
+# The order of the boxes. Bricks of each length have their own, right after the whole ones.
+kind_number(ramp::Ramp) = is_hard(ramp.material) ? 5.0 : 1.0
+kind_number(::Seesaw) = 2.0
+kind_number(::Ball) = 3.0
+kind_number(brick::Brick) = 5.0 - brick.length / BRICK_WIDTH
 
 "Where the inventory is on the screen. It always ends above the zoom buttons."
 function inventory_area(view::View)
@@ -30,7 +31,7 @@ boxes_that_fit(view::View) =
     max(1, floor(Int, (inventory_area(view).height + BOX_SPACE - inventory_slot(1).height) / BOX_SPACE))
 
 kinds_in(inventory::Vector{Named}) =
-    [kind for kind in 1:3 if any(named -> kind_number(named.part) == kind, inventory)]
+    sort!(unique(Float64[kind_number(named.part) for named in inventory]))
 
 most_skipped(workbench::Workbench) =
     max(0, length(kinds_in(workbench.inventory)) - boxes_that_fit(workbench.view))

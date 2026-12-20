@@ -108,6 +108,20 @@ function shouldShowEachKindOnceWithItsNumber()
     return nothing
 end
 
+function shouldShowHalfBricksApartFromWholeOnes()
+    #given
+    half() = Brick(0, 0, 0, 40)
+    inventory = ["a" => Brick(0, 0, 0), "b" => half(), "c" => Brick(0, 0, 0), "d" => half()]
+    workbench = Workbench(Quest("T", "G"; fixed=[Floor(6)], inventory))
+
+    #when
+    boxes = shown_boxes(workbench)
+
+    #then
+    @test [(box.part.length, box.count) for box in boxes] == [(80, 2), (40, 2)]
+    return nothing
+end
+
 function shouldTakeOneOfItsKindAtATime()
     #given
     workbench = Workbench(quest_with_many_spares())
@@ -224,6 +238,7 @@ end
 
 inventory_tests = [
     shouldShowEachKindOnceWithItsNumber,
+    shouldShowHalfBricksApartFromWholeOnes,
     shouldTakeOneOfItsKindAtATime,
     shouldGiveBackThePartThatWasPutAwayLast,
     shouldKeepInventoryAboveTheZoomButtons,

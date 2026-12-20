@@ -8,8 +8,9 @@ Quests are played in order: each one opens once all before it are solved. The tu
 ## Tutorial
 
 Only simple parts. Each quest teaches one thing, with hints that move on once the player has done
-what they say. Controls stay hidden until a quest needs them, so that the screen starts simple.
-The slider for the speed comes with The long way down, and every quest after that keeps it.
+what they say. Without input for ten seconds the next hint shows instead. Controls stay hidden until a quest needs them, so that the screen starts simple.
+A quest can unlock a control for itself and every quest after it, as The long way down does for the speed
+slider. Making bricks shorter is kept for a later quest.
 
 | Quest | Teaches |
 |---|---|
@@ -18,7 +19,23 @@ The slider for the speed comes with The long way down, and every quest after tha
 | Just long enough | making planks longer and shorter |
 | Up it goes | the seesaw: a heavy ball lands on it and throws a light one onto a shelf |
 | The long way down | zooming, scrolling and making time go faster, to find two faults that hardly show from afar |
+| Drop a brick | bricks: one dropped on a seesaw throws a ball over a wall, and a ramp brings it to the basket |
+| Build a tower | stacking bricks to fill a gap |
+| Too big | hard and soft: a brick only breaks when it falls far onto steel or another brick; its rubble pours through a funnel that stops a whole one |
+| Hold together | half bricks, and covering the gaps between bricks: a tower of a whole and a half brick per layer |
 | later | rope, pulley, belt; one at a time |
+
+### Why a narrow post teaches interleaving
+
+Bricks in a wall should cover the gaps of the layer below. In "Hold together" each layer of the tower is a whole
+and a half brick, and the post under it is narrower than that. Gap on gap makes two separate columns that both
+hang over the edge, so they split apart. Swapping whole and half in each layer ties them together. The ball
+starts far away, so that a loose tower has fallen before it arrives. Ideas that were simulated and dropped:
+
+- **The same tower on flat ground:** gap on gap stands just as well, even 9 layers high under a heavy ball.
+- **Wind:** two bricks wide, interleaving only helps clearly from 7 layers on; one and a half wide, from 9.
+- **A heavy ball that rolls into a wall, or drops on it:** loose towers are as strong as an interleaved wall.
+- **Mortar:** if it also sticks to the brick beside, it takes the difference away.
 
 ## Quest files
 
@@ -31,6 +48,7 @@ a complete example.
 | `title`, `goal` | what the player reads |
 | `world` | width and height of the level; `[900, 600]` if left out |
 | `controls` | what the player can do besides dragging and playing: `turning`, `inventory`, `resizing`, `zooming`, `speeding`; all of them if left out |
+| `unlocks` | controls for this quest and all later ones in the campaign |
 | `[[hint]]` | advice, shown until the player has `moved`, `turned`, `taken`, `started`, `reset`, `resized`, `selected` a part, `zoomed` in or `sped_up` |
 | `[[fixed]]` | parts the player cannot change; planks get bolts |
 | `[[movable]]` | named parts on the board that the player may change, drawn with a blue outline |
@@ -39,14 +57,20 @@ a complete example.
 
 Positions work as in a graph: `[0, 0]` is the bottom left of the world, and `y` points up. Angles are
 in degrees, and positive is anticlockwise, so a ramp that goes down to the right has a negative
-angle. One turn is 7.5 degrees, and a seesaw can start at most three turns from level. Players make
+angle. One turn is 7.5 degrees, or 45 for a brick, and a seesaw can start at most three turns from level. Players make
 planks 40 to 600 long, in steps of 20; a quest may start with another length. Seesaws keep theirs.
+A ramp is wood, or steel with `material = "steel"`. Bricks are 80 by 40, and
+can be made shorter: 60 or 40; one that nothing holds up falls once the machine runs.
+A brick that falls more than 300 in one go onto something hard breaks into rubble. Steel, bricks, baskets
+and the floor are hard; wood, seesaws and balls are not.
+When it lands with the middle third of its length on an edge, 150 is enough.
 
 ## What makes a quest fair
 
 `problems(quest)` in `src/quests/fairness.jl` checks this, and the tests demand that it finds nothing:
 
 - It does not solve itself.
+- No movable part overlaps another part at the start.
 - No hint or solution needs a control that the quest hides.
 - It has two solutions that differ in which parts they change, or how. The same part in another
   place does not count.

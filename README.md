@@ -1,7 +1,7 @@
 # Wonderwerk
 
-A free puzzle game about building contraptions from balls, ramps, seesaws, ropes and belts.
-Written in Julia. Early days: there is a tutorial with four quests.
+A free puzzle game about building contraptions from balls, ramps, seesaws, bricks, ropes and belts.
+Written in Julia. Early days: there is a tutorial.
 
 ## Playing
 
@@ -9,8 +9,13 @@ Written in Julia. Early days: there is a tutorial with four quests.
 bin/play.sh
 ```
 
+On the `main` branch this first fetches the newest version, if there is one. Without a network, or when
+your own changes are in the way, it plays the version that is there. `WONDERWERK_UPDATE=no bin/play.sh`
+does not look for a newer one.
+
 Parts with a blue outline can be dragged; the others are fixed. Point at one for its round
-buttons, or click or tap it to keep them there until you click beside it. Drag the handles at the ends of a plank to make it longer or shorter. Changing a part
+buttons, or click or tap it to keep them there until you click beside it. Drag the handles at the ends of a plank to make it longer or shorter. Parts cannot overlap: one that
+is dropped a little into another slides out of it, or else goes back. Changing a part
 rewinds by itself.
 
 With a finger, buttons and handles react to a wider area around them.
@@ -23,7 +28,7 @@ goes on after a second without input. In large levels a slider makes time go up 
 | SPACE | play or pause; play again once everything has stopped |
 | R | rewind, keeping your changes |
 | BACKSPACE | start the level over |
-| Q, E | turn the plank under the mouse, or else the selected one, anticlockwise, clockwise |
+| Q, E | turn the plank or brick under the mouse, or else the selected one, anticlockwise, clockwise |
 | X | put the part under the mouse, or else the selected one, in the inventory |
 | N, ESC | next quest, back to the quests |
 | mouse wheel, arrow keys | scroll, when the level is larger than the window; Shift and the wheel go sideways. The scroll bars and the empty space can be dragged too. Over the inventory, the wheel scrolls that |

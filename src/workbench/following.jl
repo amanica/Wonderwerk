@@ -105,7 +105,9 @@ end
 "    follow!(workbench, seconds)\n\nLet the view glide on after the wheel, or fly after a ball if the level does not fit."
 function follow!(workbench::Workbench, seconds::Real)
     # In real time, however fast the machine runs.
-    workbench.quiet += seconds / speed(workbench)
+    waited = seconds / speed(workbench)
+    wait_for_hint!(workbench, waited)
+    workbench.quiet += waited
     # Otherwise the board would slip away under the finger.
     workbench.press === nothing || return nothing
     glide_on!(workbench, seconds)

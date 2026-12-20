@@ -33,7 +33,9 @@ function carry_out!(workbench::Workbench, step::Step)
     workbench.press = nothing
     drag!(workbench, step.to)
     release!(workbench)
-    return any(other -> other === named, workbench.placed)
+    # Without room there it went back.
+    is_there = distance(middle(named.part), step.to) <= LONGEST_SLIDE
+    return is_there && any(other -> other === named, workbench.placed)
 end
 
 carry_out!(workbench::Workbench, solution::Solution) =
@@ -55,6 +57,7 @@ function solves_when_off(quest::Quest, solution::Solution, name::String, off::Po
     carry_out!(workbench, solution) || return false
     part = workbench.placed[find(workbench.placed, name)].part
     place!(part, middle(part) + off)
+    slide_to_fit!(workbench, workbench.placed[find(workbench.placed, name)]) || return false
     return solves!(workbench)
 end
 
@@ -94,6 +97,10 @@ function problems(quest::Quest)
     for hint in quest.hints
         can_achieve(quest, hint.until) ||
             push!(found, "the hint \"$(hint.text)\" is about a control that the player does not have")
+    end
+    at_start = Workbench(quest)
+    for named in at_start.placed
+        fits(at_start, named) || push!(found, "\"$(named.name)\" overlaps another part at the start")
     end
     solves!(Workbench(quest)) && push!(found, "it solves itself")
     for solution in quest.solutions

@@ -22,6 +22,10 @@ function draw_minimap(workbench::Workbench, mouse::Point)
         from, to = ends(seesaw)
         Raylib.line(place(from), place(to), 1.5, WOOD_EDGE)
     end
+    for brick in parts.bricks
+        from, to = ends(brick)
+        Raylib.line(place(from), place(to), 3.0, BRICK_RED)
+    end
     for ball in parts.balls
         Raylib.disc(place(middle(ball)), 2.5, RED)
     end

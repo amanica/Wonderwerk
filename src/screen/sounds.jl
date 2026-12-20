@@ -11,6 +11,9 @@ loudness(sound::Sound, t::Float64) =
     elseif sound == CLACK
         # Higher and shorter than a knock, like two pieces of wood.
         (fading_tone(t, 620.0, 0.0, 70.0) + fading_tone(t, 1480.0, 0.0, 110.0)) / 2
+    elseif sound == CRUMBLE
+        # A few dull knocks that tumble over each other.
+        sum(k -> fading_tone(t, 260.0 - 35.0 * k, 0.05 * k, 30.0), 0:4) / 2
     else
         fanfare(t)
     end
@@ -29,7 +32,7 @@ fanfare(t) =
 
 "The sound as the contents of a WAV file."
 function wav(sound::Sound)
-    seconds = sound == CHIME ? 2.0 : 0.12
+    seconds = sound == CHIME ? 2.0 : sound == CRUMBLE ? 0.4 : 0.12
     samples = Int16[
         round(Int16, 20_000 * loudness(sound, i / SAMPLE_RATE)) for i in 0:round(Int, seconds * SAMPLE_RATE)
     ]

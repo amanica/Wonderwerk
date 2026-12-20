@@ -3,7 +3,8 @@ goal = "Get the ball all the way down into the basket."
 # Wide enough for the ball to land inside after a wrong turn.
 world = [3000, 6100]
 # No resizing: a longer peg would solve it without looking closely.
-controls = ["turning", "inventory", "zooming", "speeding"]
+controls = ["turning", "inventory", "zooming"]
+unlocks = ["speeding"]
 
 [[hint]]
 until = "started"
@@ -94,14 +95,14 @@ length = 600
 [[movable]]
 name = "peg"
 kind = "ramp"
-at = [1895, 3486]
+at = [1891.5, 3499]
 angle = 105
-length = 18
+length = 2
 
 [[solution]]
 title = "Take the peg away"
 steps = [{ turn = "ramp 5", clockwise = 1 }, { move = "peg", to = [1500, 3050] }]
 
 [[solution]]
-title = "Bury the peg"
-steps = [{ turn = "ramp 5", clockwise = 1 }, { turn = "ramp 4", anticlockwise = 1 }]
+title = "Lower the ramp under the peg"
+steps = [{ turn = "ramp 5", clockwise = 1 }, { move = "ramp 4", to = [1760, 3350] }]

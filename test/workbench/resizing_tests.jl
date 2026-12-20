@@ -74,7 +74,7 @@ end
 # Steps make it easy to get the same length twice.
 function shouldResizeInStepsAndWithinLimits()
     #given
-    workbench = resizable_workbench()
+    workbench = Workbench([Ramp(400, 300, 0, 200)])
 
     #when
     drag_right_end!(workbench, Point(33, 0))

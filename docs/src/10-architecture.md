@@ -57,6 +57,13 @@ raylib reports one finger as a mouse. A press on the board is a tap until it sli
 then it becomes a drag of the part or of the view. A tap selects, which keeps the round buttons of a part
 without hovering, and does not rewind the machine.
 
+## No overlapping parts
+
+`machine/outlines.jl` describes where each part is solid, and `workbench/fitting.jl` uses that when the player lets
+go of a part, turns it or drags its end. A dropped part slides up to 30 pixels to the nearest place where it fits;
+otherwise it goes back. A turned brick may rise that far too, because one that lies on something cannot turn
+without it. The physics engine is not asked, as nothing moves yet.
+
 ## Physics interface
 
 The interface uses the game's terms and plain numbers; no pointers or engine types cross it.
@@ -99,9 +106,7 @@ to be added to `numbers` in `progress.jl`; doing that for an existing kind chang
 
 ## Later
 
-- **Materials:** every plank is wood for now. A second material comes once it behaves differently, with
-  its own weight, bounce and grip, so that what a part looks like tells the player what it does.
-- **Brick:** a heavy block that hardly bounces, to push, drop or stack. It needs loose boxes in the
-  physics interface.
+- **Materials:** steel is hard and wood is not, which only matters to a falling brick. They could also get
+  their own weight, bounce and grip, so that what a part looks like tells the player what it does.
 - **Level editor:** the workbench with every part movable, saving the same quest files. It needs a
   quest reader in the packaged game, which now reads quests only while it is compiled.

@@ -25,9 +25,11 @@ end
 # The first number tells the kinds apart.
 numbers(f::Floor) = (1.0, f.height)
 numbers(b::Ball) = (2.0, b.x, b.y, b.radius, b.angle)
-numbers(r::Ramp) = (3.0, r.x, r.y, r.angle, r.length)
+numbers(r::Ramp) = (is_hard(r.material) ? 7.0 : 3.0, r.x, r.y, r.angle, r.length)
 numbers(s::Seesaw) = (4.0, s.x, s.y, s.angle, s.length)
 numbers(b::Basket) = (5.0, b.x, b.y, b.width, b.height)
+# A whole brick has the same numbers as before bricks could be shorter.
+numbers(b::Brick) = (6.0 + (1 - b.length / BRICK_WIDTH), b.x, b.y, b.angle)
 
 mix_parts(hash::UInt64, parts) = foldl((h, part) -> mix(h, numbers(part)), parts; init=hash)
 
@@ -48,6 +50,7 @@ function quest_hash(quest::Quest)
     hash = mix_parts(hash, fixed.ramps)
     hash = mix_parts(hash, fixed.seesaws)
     hash = mix_parts(hash, fixed.baskets)
+    hash = mix_parts(hash, fixed.bricks)
     hash = mix_named(hash, quest.movable)
     hash = mix_named(hash, quest.inventory)
     return string(hash; base=16, pad=16)

@@ -1,0 +1,60 @@
+# Parts cannot overlap. One that is dropped a little into another slides out of it.
+
+# Less than anyone can see.
+const OVERLAP_SLACK = 0.5
+const LONGEST_SLIDE = 30.0
+# Sliding out of one part may push it into the next, and so on.
+const SLIDES = 12
+
+# Everything that `named` may not overlap, as arranged.
+function obstacles(workbench::Workbench, named::Named)
+    fixed = workbench.quest.fixed
+    found = Outline[]
+    foreach(part -> append!(found, outlines(part)), fixed.floors)
+    foreach(part -> append!(found, outlines(part)), fixed.balls)
+    foreach(part -> append!(found, outlines(part)), fixed.ramps)
+    foreach(part -> append!(found, outlines(part)), fixed.seesaws)
+    foreach(part -> append!(found, outlines(part)), fixed.bricks)
+    foreach(part -> append!(found, outlines(part)), fixed.baskets)
+    for other in workbench.placed
+        other === named || append!(found, outlines(other.part))
+    end
+    return found
+end
+
+# The way out of what `part` overlaps most; nothing when it fits.
+function deepest_way_out(part::Movable, others::Vector{Outline})
+    deepest, way = OVERLAP_SLACK, nothing
+    for own in outlines(part), other in others
+        out = way_out(own, other)
+        out === nothing && continue
+        depth = distance(out, Point(0, 0))
+        depth > deepest && ((deepest, way) = (depth, out))
+    end
+    return way
+end
+
+"    overlaps(workbench)
+
+Whether the held part is in the way of another part."
+overlaps(::Workbench) = false
+
+fits(workbench::Workbench, named::Named) =
+    deepest_way_out(named.part, obstacles(workbench, named)) === nothing
+
+# Slides a part to the nearest place where it fits. Returns false, and leaves it, if that is too far.
+function slide_to_fit!(workbench::Workbench, named::Named)
+    part, others = named.part, obstacles(workbench, named)
+    from, world = middle(part), workbench.view.world
+    for _ in 1:SLIDES
+        way = deepest_way_out(part, others)
+        if way === nothing
+            contains(Area(0, 0, world.x, world.y), middle(part)) && return true
+            break
+        end
+        place!(part, middle(part) + way)
+        distance(middle(part), from) > LONGEST_SLIDE && break
+    end
+    place!(part, from)
+    return false
+end

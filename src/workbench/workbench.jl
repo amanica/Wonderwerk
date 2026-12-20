@@ -36,6 +36,8 @@ mutable struct Workbench
     grip::Point
     # Where the held part was before it was grabbed.
     origin::Point
+    # Whether it comes from the inventory.
+    is_new::Bool
     # The part with the round buttons: the one under the mouse, or else the selected one.
     pointed::Union{Nothing,Named}
     selected::Union{Nothing,Named}
@@ -59,6 +61,9 @@ mutable struct Workbench
     progress::Vector{Progress}
     mouse::Mouse
     speed::Int
+    # How many seconds the player has needed no hint, and how many hints were passed over since.
+    idle::Float64
+    skipped_hints::Int
 end
 
 Workbench(quest::Quest) = Workbench(
@@ -71,6 +76,7 @@ Workbench(quest::Quest) = Workbench(
     nothing,
     Point(0, 0),
     Point(0, 0),
+    false,
     nothing,
     nothing,
     nothing,
@@ -86,6 +92,8 @@ Workbench(quest::Quest) = Workbench(
     Progress[],
     Mouse(),
     1,
+    0,
+    0,
 )
 
 # Without a quest, every part that can move may be moved.
@@ -103,16 +111,26 @@ has_control(workbench::Workbench, control::Control) = control in workbench.quest
 is_running(workbench::Workbench) = workbench.machine !== nothing
 is_paused(workbench::Workbench) = workbench.is_paused
 
-"    is_finished(workbench)\n\nWhether everything has stopped. A ball that has left the world does not count."
+"    is_finished(workbench)\n\nWhether everything has stopped. What has left the world does not count."
 function is_finished(workbench::Workbench)
     machine = workbench.machine
     machine === nothing && return false
     width = workbench.quest.world.x
-    has_left(ball) = ball.x < -ball.radius || ball.x > width + ball.radius
-    return are_seesaws_still(machine) && all(
-        index -> is_ball_still(machine, index) || has_left(machine.parts.balls[index]),
-        eachindex(machine.parts.balls),
-    )
+    has_left(x, reach) = x < -reach || x > width + reach
+    balls, bricks, pieces = machine.parts.balls, machine.parts.bricks, machine.rubble
+    return are_seesaws_still(machine) &&
+           all(
+               k -> is_ball_still(machine, k) || has_left(balls[k].x, balls[k].radius),
+               eachindex(balls),
+           ) &&
+           all(
+               k -> is_brick_still(machine, k) || has_left(bricks[k].x, BRICK_WIDTH),
+               eachindex(bricks),
+           ) &&
+           all(
+               k -> is_rubble_still(machine, k) || has_left(pieces[k].x, pieces[k].size),
+               eachindex(pieces),
+           )
 end
 
 "Whether the machine is moving, so that the play button pauses it."
@@ -125,7 +143,12 @@ function visible_parts(workbench::Workbench)
     machine === nothing || return machine.parts
     fixed = workbench.quest.fixed
     parts = Layout(
-        fixed.floors, copy(fixed.balls), copy(fixed.ramps), copy(fixed.seesaws), fixed.baskets
+        fixed.floors,
+        copy(fixed.balls),
+        copy(fixed.ramps),
+        copy(fixed.seesaws),
+        copy(fixed.bricks),
+        fixed.baskets,
     )
     for named in workbench.placed
         add!(parts, named.part)
@@ -136,6 +159,7 @@ end
 add!(parts::Layout, ball::Ball) = push!(parts.balls, ball)
 add!(parts::Layout, ramp::Ramp) = push!(parts.ramps, ramp)
 add!(parts::Layout, seesaw::Seesaw) = push!(parts.seesaws, seesaw)
+add!(parts::Layout, brick::Brick) = push!(parts.bricks, brick)
 
 # A placed part as the player sees it: while running, the copy in the machine.
 function shown_part(workbench::Workbench, named::Named)
@@ -149,6 +173,27 @@ shown_part(shown::Layout, workbench::Workbench, named::Named, ::Ramp) =
     shown.ramps[length(workbench.quest.fixed.ramps) + rank(workbench, named, Ramp)]
 shown_part(shown::Layout, workbench::Workbench, named::Named, ::Seesaw) =
     shown.seesaws[length(workbench.quest.fixed.seesaws) + rank(workbench, named, Seesaw)]
+function shown_part(shown::Layout, workbench::Workbench, named::Named, ::Brick)
+    index = whole_brick(workbench, named)
+    return index === nothing ? named.part : shown.bricks[index]
+end
+
+# Where a placed brick is among the whole ones in the machine, or nothing if it broke.
+function whole_brick(workbench::Workbench, named::Named)
+    machine = workbench.machine
+    machine === nothing && return nothing
+    number = length(workbench.quest.fixed.bricks) + rank(workbench, named, Brick)
+    return findfirst(==(number), machine.brick_numbers)
+end
+
+is_broken(workbench::Workbench, named::Named) =
+    is_running(workbench) && named.part isa Brick && whole_brick(workbench, named) === nothing
+
+"    rubble(workbench)\n\nThe pieces of broken bricks; none while arranging."
+function rubble(workbench::Workbench)
+    machine = workbench.machine
+    return machine === nothing ? Rubble[] : rubble(machine)
+end
 
 # How many placed parts of this kind there are, up to and including `named`.
 function rank(workbench::Workbench, named::Named, ::Type{T}) where {T<:Part}

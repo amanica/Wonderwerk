@@ -1,0 +1,121 @@
+title = "Branching out"
+goal = "Help the ball over a tower and into the basket."
+controls = ["turning", "inventory"]
+
+[[hint]]
+until = "taken"
+text = "The tower starts thin, in the shaft, and has to be wide at the top."
+
+[[hint]]
+until = "started"
+text = "New: half bricks. They fit where a whole one is too long."
+
+[[hint]]
+until = "reset"
+text = "Does it split apart? Look where the gaps between the bricks are."
+
+[[fixed]]
+kind = "floor"
+height = 6
+
+# The shaft, so that the tower starts one brick wide.
+[[fixed]]
+kind = "ramp"
+at = [380.0, 55.0]
+angle = 90.0
+length = 110.0
+
+[[fixed]]
+kind = "ramp"
+at = [480.0, 55.0]
+angle = 90.0
+length = 110.0
+
+# The way to the tower, and the way on.
+[[fixed]]
+kind = "ramp"
+at = [196.0, 257.5]
+angle = -18.0
+length = 294.4
+
+[[fixed]]
+kind = "ramp"
+at = [619.0, 184.0]
+angle = -4.81
+length = 190.7
+
+[[fixed]]
+kind = "ball"
+at = [86.0, 328.2]
+radius = 15
+
+[[fixed]]
+kind = "basket"
+at = [789.0, 96.0]
+width = 120
+height = 60
+
+[[inventory]]
+name = "brick 1"
+kind = "brick"
+
+[[inventory]]
+name = "brick 2"
+kind = "brick"
+
+[[inventory]]
+name = "brick 3"
+kind = "brick"
+
+[[inventory]]
+name = "brick 4"
+kind = "brick"
+
+[[inventory]]
+name = "brick 5"
+kind = "brick"
+
+[[inventory]]
+name = "brick 6"
+kind = "brick"
+
+[[inventory]]
+name = "brick 7"
+kind = "brick"
+
+[[inventory]]
+name = "half 1"
+kind = "brick"
+length = 40
+
+[[inventory]]
+name = "half 2"
+kind = "brick"
+length = 40
+
+[[solution]]
+title = "Pillar of flat bricks"
+steps = [
+    { take = "brick 1", to = [430.0, 26.0] },
+    { take = "brick 2", to = [430.0, 67.0] },
+    { take = "brick 3", to = [430.0, 108.0] },
+    { take = "brick 4", to = [389.0, 149.0] },
+    { take = "brick 5", to = [471.0, 149.0] },
+    { take = "brick 6", to = [430.0, 190.0] },
+    { take = "half 1", to = [369.0, 190.0] },
+    { take = "half 2", to = [491.0, 190.0] },
+]
+
+[[solution]]
+title = "Upright brick in the pillar"
+steps = [
+    { take = "brick 1", to = [680.0, 480.0] },
+    { turn = "brick 1", clockwise = 2 },
+    { move = "brick 1", to = [430.0, 47.0] },
+    { take = "brick 2", to = [430.0, 108.0] },
+    { take = "brick 3", to = [389.0, 149.0] },
+    { take = "brick 4", to = [471.0, 149.0] },
+    { take = "brick 5", to = [430.0, 190.0] },
+    { take = "half 1", to = [369.0, 190.0] },
+    { take = "half 2", to = [491.0, 190.0] },
+]

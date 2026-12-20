@@ -1,0 +1,130 @@
+title = "Hold together"
+goal = "Help the ball over a tower and into the basket."
+controls = ["turning", "inventory"]
+
+[[hint]]
+until = "taken"
+text = "Build a tower on the post: a whole and a half brick in each layer."
+
+[[hint]]
+until = "started"
+text = "Make it as high as the ramps. Press SPACE to see whether it stands."
+
+[[hint]]
+until = "reset"
+text = "Does it split apart? Look where the gaps between the bricks are."
+
+[[fixed]]
+kind = "floor"
+height = 6
+
+# The post, narrower than one brick.
+[[fixed]]
+kind = "ramp"
+at = [460.0, 120.0]
+angle = 0.0
+length = 40.0
+
+[[fixed]]
+kind = "ramp"
+at = [460.0, 57.0]
+angle = 90.0
+length = 114.0
+
+# The way to the tower, and the way on.
+[[fixed]]
+kind = "ramp"
+at = [193.0, 367.9]
+angle = -10.0
+length = 355.4
+
+[[fixed]]
+kind = "ramp"
+at = [627.0, 309.0]
+angle = -6.09
+length = 150.9
+
+[[fixed]]
+kind = "ball"
+at = [48.0, 420.4]
+radius = 18
+
+[[fixed]]
+kind = "basket"
+at = [777.0, 206.0]
+width = 120
+height = 60
+
+[[inventory]]
+name = "brick 1"
+kind = "brick"
+
+[[inventory]]
+name = "brick 2"
+kind = "brick"
+
+[[inventory]]
+name = "brick 3"
+kind = "brick"
+
+[[inventory]]
+name = "brick 4"
+kind = "brick"
+
+[[inventory]]
+name = "brick 5"
+kind = "brick"
+
+[[inventory]]
+name = "half 1"
+kind = "brick"
+length = 40
+
+[[inventory]]
+name = "half 2"
+kind = "brick"
+length = 40
+
+[[inventory]]
+name = "half 3"
+kind = "brick"
+length = 40
+
+[[inventory]]
+name = "half 4"
+kind = "brick"
+length = 40
+
+[[inventory]]
+name = "half 5"
+kind = "brick"
+length = 40
+
+[[solution]]
+title = "Whole and half in every layer"
+steps = [
+    { take = "brick 1", to = [439.5, 146.0] },
+    { take = "half 1", to = [500.5, 146.0] },
+    { take = "half 2", to = [419.5, 187.0] },
+    { take = "brick 2", to = [480.5, 187.0] },
+    { take = "brick 3", to = [439.5, 228.0] },
+    { take = "half 3", to = [500.5, 228.0] },
+    { take = "half 4", to = [419.5, 269.0] },
+    { take = "brick 4", to = [480.5, 269.0] },
+    { take = "brick 5", to = [439.5, 310.0] },
+    { take = "half 5", to = [500.5, 310.0] },
+]
+
+[[solution]]
+title = "One brick at the bottom"
+steps = [
+    { take = "brick 1", to = [460.0, 146.0] },
+    { take = "brick 2", to = [439.5, 187.0] },
+    { take = "half 1", to = [500.5, 187.0] },
+    { take = "half 2", to = [419.5, 228.0] },
+    { take = "brick 3", to = [480.5, 228.0] },
+    { take = "brick 4", to = [439.5, 269.0] },
+    { take = "half 3", to = [500.5, 269.0] },
+    { take = "half 4", to = [419.5, 310.0] },
+    { take = "brick 5", to = [480.5, 310.0] },
+]

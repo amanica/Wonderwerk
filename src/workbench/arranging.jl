@@ -2,6 +2,8 @@
 # Positions are in the world.
 
 const TURN_STEP = deg2rad(7.5)
+# Large, because a brick is mostly wanted flat or upright.
+const BRICK_TURN = deg2rad(45)
 # The most clicks a seesaw can start from level; it cannot tip further than PLANK_TILT.
 const SEESAW_TURNS = floor(Int, PLANK_TILT / TURN_STEP)
 
@@ -13,9 +15,17 @@ function touches(plank::Union{Ramp,Seesaw}, at::Point)
     return distance(at, middle(plank) + reach * along) < THICKNESS
 end
 
+function touches(brick::Brick, at::Point)
+    along = direction(brick.angle)
+    off = at - middle(brick)
+    return abs(dot(off, along)) < brick.length / 2 + 4 &&
+           abs(dot(off, Point(-along.y, along.x))) < BRICK_HEIGHT / 2 + 4
+end
+
 # The part that was placed last lies on top.
 function part_at(workbench::Workbench, at::Point)
-    index = findlast(named -> touches(shown_part(workbench, named), at), workbench.placed)
+    is_here(named) = !is_broken(workbench, named) && touches(shown_part(workbench, named), at)
+    index = findlast(is_here, workbench.placed)
     return index === nothing ? nothing : workbench.placed[index]
 end
 
@@ -44,6 +54,7 @@ function grab!(workbench::Workbench, at::Point)
     workbench.pointed = nothing
     workbench.grip = middle(shown_part(workbench, named)) - at
     workbench.origin = middle(named.part)
+    workbench.is_new = false
     workbench.press = to_screen(workbench.view, at)
     return nothing
 end
@@ -60,6 +71,7 @@ function Base.take!(workbench::Workbench, index::Int, at::Point)
     workbench.pointed = nothing
     workbench.press = nothing
     workbench.grip = Point(0, 0)
+    workbench.is_new = true
     achieve!(workbench, TAKEN)
     return nothing
 end
@@ -89,7 +101,7 @@ function finish_tap!(workbench::Workbench)
     return nothing
 end
 
-"    release!(workbench)\n\nLet go of the held part, or select it after a tap. Outside the world it goes back."
+"    release!(workbench)\n\nLet go of the held part, or select it after a tap. Where there is no room it goes back."
 function release!(workbench::Workbench)
     finish_tap!(workbench)
     workbench.stretch = nothing
@@ -97,7 +109,13 @@ function release!(workbench::Workbench)
     held = workbench.held
     held === nothing && return nothing
     world = workbench.view.world
-    contains(Area(0, 0, world.x, world.y), middle(held.part)) ? (workbench.held = nothing) : send_back!(workbench)
+    contains(Area(0, 0, world.x, world.y), middle(held.part)) || return send_back!(workbench)
+    has_stayed = !workbench.is_new && middle(held.part) == workbench.origin
+    if !has_stayed && !slide_to_fit!(workbench, held)
+        workbench.is_new && return put_back!(workbench)
+        place!(held.part, workbench.origin)
+    end
+    workbench.held = nothing
     return nothing
 end
 
@@ -145,6 +163,7 @@ function turn!(workbench::Workbench, at::Point, turns::Int)
 end
 
 turned(ball::Ball, turns::Int) = ball.angle
+turned(brick::Brick, turns::Int) = brick.angle - turns * BRICK_TURN
 turned(ramp::Ramp, turns::Int) = ramp.angle - turns * TURN_STEP
 turned(seesaw::Seesaw, turns::Int) =
     clamp(seesaw.angle - turns * TURN_STEP, -SEESAW_TURNS * TURN_STEP, SEESAW_TURNS * TURN_STEP)
@@ -156,7 +175,12 @@ function turn!(workbench::Workbench, named::Named, turns::Int)
     angle = turned(part, turns)
     angle ≈ part.angle && return false
     rewind!(workbench)
-    part.angle = angle
+    before, part.angle = part.angle, angle
+    # A brick that lies on something has to rise to turn at all.
+    if !(part isa Brick ? slide_to_fit!(workbench, named) : fits(workbench, named))
+        part.angle = before
+        return false
+    end
     achieve!(workbench, TURNED)
     return true
 end

@@ -162,7 +162,27 @@ function shouldWaitAsLongAtFullSpeed()
     return nothing
 end
 
+function shouldKeepHintWithoutAnEndUntilTheQuestIsSolved()
+    #given
+    hints = """
+        [[hint]]
+        text = "Stay"
+        [[hint]]
+        until = "moved"
+        text = "Move"
+        """
+    workbench = Workbench(quest_with(""; extra=hints))
+
+    #when
+    foreach(done -> Wonderwerk.achieve!(workbench, done), instances(Wonderwerk.Progress))
+
+    #then
+    @test hint(workbench) == "Stay"
+    return nothing
+end
+
 hint_tests = [
+    shouldKeepHintWithoutAnEndUntilTheQuestIsSolved,
     shouldShowAnotherHintAfterAWhileWithoutInput,
     shouldKeepTheOtherHintWhenTheMouseMovesAgain,
     shouldNotSwitchHintsWhileThePlayerIsBusy,

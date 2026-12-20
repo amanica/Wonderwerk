@@ -1,5 +1,5 @@
 "What happened that can be heard."
-@enum Sound KNOCK CHIME CLACK
+@enum Sound KNOCK CHIME CLACK CRUMBLE
 
 "Parts, sorted by kind. `Layout(parts)` copies them."
 struct Layout
@@ -7,6 +7,7 @@ struct Layout
     balls::Vector{Ball}
     ramps::Vector{Ramp}
     seesaws::Vector{Seesaw}
+    bricks::Vector{Brick}
     baskets::Vector{Basket}
 end
 
@@ -15,11 +16,18 @@ Layout(parts::AbstractVector{<:Part}) = Layout(
     Ball[copy(p) for p in parts if p isa Ball],
     Ramp[copy(p) for p in parts if p isa Ramp],
     Seesaw[copy(p) for p in parts if p isa Seesaw],
+    Brick[copy(p) for p in parts if p isa Brick],
     Basket[p for p in parts if p isa Basket],
 )
 
-Base.copy(l::Layout) =
-    Layout(copy(l.floors), copy.(l.balls), copy.(l.ramps), copy.(l.seesaws), copy(l.baskets))
+Base.copy(l::Layout) = Layout(
+    copy(l.floors),
+    copy.(l.balls),
+    copy.(l.ramps),
+    copy.(l.seesaws),
+    copy.(l.bricks),
+    copy(l.baskets),
+)
 
 "A contraption: the parts and where they are now."
 mutable struct Machine{W<:World}
@@ -27,9 +35,17 @@ mutable struct Machine{W<:World}
     parts::Layout
     ball_bodies::Vector{Int}
     seesaw_bodies::Vector{Int}
-    # The step in which each ball and each seesaw last moved.
+    brick_bodies::Vector{Int}
+    # Which brick of the original parts each whole brick is, and from how high it falls.
+    brick_numbers::Vector{Int}
+    fell_from::Vector{Float64}
+    rubble::Vector{Rubble}
+    rubble_bodies::Vector{Int}
+    # The step in which each ball, seesaw, brick and piece of rubble last moved.
     balls_moved::Vector{Int}
     seesaws_moved::Vector{Int}
+    bricks_moved::Vector{Int}
+    rubble_moved::Vector{Int}
     elapsed::Float64
     steps::Int
     solved::Bool
@@ -47,20 +63,31 @@ function Machine(parts::Layout, world::World)
         add_surface!(world, Point(-FLOOR_REACH, y), Point(FLOOR_REACH, y))
     end
     for ramp in parts.ramps
-        add_surface!(world, ends(ramp)...)
+        add_surface!(world, ends(ramp)..., is_hard(ramp.material))
     end
     for basket in parts.baskets, (from, to) in sides(basket)
         add_surface!(world, from, to)
     end
     ball_bodies = Int[add_ball!(world, middle(b), b.angle, b.radius) for b in parts.balls]
     seesaw_bodies = Int[add_plank!(world, middle(s), s.angle, s.length) for s in parts.seesaws]
+    brick_bodies = Int[
+        add_brick!(world, middle(b), b.angle, b.length, BRICK_HEIGHT, BRICK_GRIP) for
+        b in parts.bricks
+    ]
     return Machine(
         world,
         parts,
         ball_bodies,
         seesaw_bodies,
+        brick_bodies,
+        collect(eachindex(brick_bodies)),
+        Float64[b.y for b in parts.bricks],
+        Rubble[],
+        Int[],
         zeros(Int, length(ball_bodies)),
         zeros(Int, length(seesaw_bodies)),
+        zeros(Int, length(brick_bodies)),
+        Int[],
         0.0,
         0,
         false,
@@ -68,7 +95,6 @@ function Machine(parts::Layout, world::World)
     )
 end
 
-const FLOOR_REACH = 10_000.0
 # A change of speed within one step that is clearly a hit and not gravity.
 const KNOCK_SPEED = 90.0
 # A seesaw that reaches its stop slower than this, in radians per second, makes no sound.
@@ -88,6 +114,12 @@ has_moved(from::Point, to::Point) = distance(from, to) > STILL_SPEED * STEP
 
 is_ball_still(machine::Machine, index::Int) =
     machine.steps - machine.balls_moved[index] >= STILL_STEPS
+is_brick_still(machine::Machine, index::Int) =
+    machine.steps - machine.bricks_moved[index] >= STILL_STEPS
+are_bricks_still(machine::Machine) =
+    all(index -> is_brick_still(machine, index), eachindex(machine.parts.bricks))
+is_rubble_still(machine::Machine, index::Int) =
+    machine.steps - machine.rubble_moved[index] >= STILL_STEPS
 # Also takes half a second when there is no seesaw.
 are_seesaws_still(machine::Machine) =
     machine.steps >= STILL_STEPS &&
@@ -96,7 +128,9 @@ are_seesaws_still(machine::Machine) =
 "    is_at_rest(machine)\n\nWhether nothing has moved for half a second."
 is_at_rest(machine::Machine) =
     are_seesaws_still(machine) &&
-    all(index -> is_ball_still(machine, index), eachindex(machine.parts.balls))
+    all(index -> is_ball_still(machine, index), eachindex(machine.parts.balls)) &&
+    are_bricks_still(machine) &&
+    all(index -> is_rubble_still(machine, index), eachindex(machine.rubble))
 
 "    advance!(machine, seconds)\n\nLet `machine` run for `seconds`."
 function advance!(machine::Machine, seconds::Real)
@@ -111,7 +145,8 @@ end
 
 function step!(machine::Machine)
     world = machine.world
-    before = Point[velocity(world, body) for body in machine.ball_bodies]
+    loose = vcat(machine.ball_bodies, machine.brick_bodies)
+    before = Point[velocity(world, body) for body in loose]
     step!(world)
     machine.steps += 1
     for (index, ball) in enumerate(machine.parts.balls)
@@ -125,13 +160,97 @@ function step!(machine::Machine)
         has_moved(old, last(ends(seesaw))) && (machine.seesaws_moved[index] = machine.steps)
         hits_stop(old_angle, seesaw.angle) && push!(machine.sounds, CLACK)
     end
-    for (body, old) in zip(machine.ball_bodies, before)
+    for (index, brick) in enumerate(machine.parts.bricks)
+        old, old_end = middle(brick), last(ends(brick))
+        follow!(brick, world, machine.brick_bodies[index])
+        moved = has_moved(old, middle(brick)) || has_moved(old_end, last(ends(brick)))
+        moved && (machine.bricks_moved[index] = machine.steps)
+    end
+    for (index, piece) in enumerate(machine.rubble)
+        old = middle(piece)
+        follow!(piece, world, machine.rubble_bodies[index])
+        has_moved(old, middle(piece)) && (machine.rubble_moved[index] = machine.steps)
+    end
+    for (body, old) in zip(loose, before)
         distance(velocity(world, body), old) > KNOCK_SPEED && push!(machine.sounds, KNOCK)
     end
+    break_bricks!(machine, before[(length(machine.ball_bodies) + 1):end])
     if !machine.solved && any(holds(b, ball) for b in machine.parts.baskets, ball in machine.parts.balls)
         machine.solved = true
         push!(machine.sounds, CHIME)
     end
+    return nothing
+end
+
+# A brick that falls further than this, in pixels, breaks when it lands on something hard.
+const BREAKING_FALL = 300.0
+# The same when all the force comes to one place halfway along the brick.
+const BREAKING_FALL_ON_EDGE = 150.0
+# Small enough to pour through an opening that stops a whole brick.
+const PIECE_ROWS = 3
+const PIECE_SIZE = BRICK_HEIGHT / PIECE_ROWS
+const BRICK_GRIP = 0.8
+# Lets rubble pour instead of getting stuck.
+const RUBBLE_GRIP = 0.2
+# How fast pieces fly apart, per second, for each pixel from the middle of the brick.
+const SCATTER = 2.0
+# Anything but gravity changes the speed of a brick by more than this in a step.
+const TOUCH_SPEED = 1.0
+
+# `before` holds the velocity of each brick before the last step.
+function break_bricks!(machine::Machine, before::Vector{Point})
+    fall_by_gravity = Point(0, -GRAVITY * STEP)
+    for index in reverse(eachindex(machine.parts.bricks))
+        height = machine.parts.bricks[index].y
+        now = velocity(machine.world, machine.brick_bodies[index])
+        is_touched = distance(now, before[index] + fall_by_gravity) > TOUCH_SPEED
+        if is_touched && breaks(machine, index, machine.fell_from[index] - height)
+            break_brick!(machine, index)
+        else
+            highest = is_touched ? height : max(height, machine.fell_from[index])
+            machine.fell_from[index] = highest
+        end
+    end
+    return nothing
+end
+
+function breaks(machine::Machine, index::Int, fall::Float64)
+    fall > BREAKING_FALL_ON_EDGE || return false
+    touched = contacts(machine.world, machine.brick_bodies[index])
+    any(contact -> contact.is_hard, touched) || return false
+    return fall > BREAKING_FALL || is_hit_halfway(machine.parts.bricks[index], touched)
+end
+
+# Whether everything that the brick touches is at the middle third of its length.
+function is_hit_halfway(brick::Brick, touched::Vector{Contact})
+    from_middle(contact) = abs(dot(contact.at - middle(brick), direction(brick.angle)))
+    return all(contact -> from_middle(contact) < brick.length / 6, touched)
+end
+
+function break_brick!(machine::Machine, index::Int)
+    world, brick, body = machine.world, machine.parts.bricks[index], machine.brick_bodies[index]
+    speed = velocity(world, body)
+    remove_brick!(world, body)
+    for list in (machine.brick_bodies, machine.brick_numbers, machine.bricks_moved)
+        deleteat!(list, index)
+    end
+    deleteat!(machine.parts.bricks, index)
+    deleteat!(machine.fell_from, index)
+    along = direction(brick.angle)
+    up = Point(-along.y, along.x)
+    # They fill the brick exactly, so that none starts inside something else.
+    columns = round(Int, brick.length / PIECE_SIZE)
+    for column in 1:columns, row in 1:PIECE_ROWS
+        from_left, from_bottom = (column - 0.5) * PIECE_SIZE, (row - 0.5) * PIECE_SIZE
+        off = (from_left - columns * PIECE_SIZE / 2) * along + (from_bottom - BRICK_HEIGHT / 2) * up
+        at = middle(brick) + off
+        piece = add_brick!(world, at, brick.angle, PIECE_SIZE, PIECE_SIZE, RUBBLE_GRIP)
+        set_velocity!(world, piece, speed + SCATTER * off)
+        push!(machine.rubble, Rubble(at.x, at.y, brick.angle, PIECE_SIZE))
+        push!(machine.rubble_bodies, piece)
+        push!(machine.rubble_moved, machine.steps)
+    end
+    push!(machine.sounds, CRUMBLE)
     return nothing
 end
 
@@ -146,6 +265,12 @@ balls(machine::Machine) = machine.parts.balls
 
 "    seesaws(machine)\n\nThe seesaws in `machine`, as they are now."
 seesaws(machine::Machine) = machine.parts.seesaws
+
+"    bricks(machine)\n\nThe bricks in `machine` that are whole, where they are now."
+bricks(machine::Machine) = machine.parts.bricks
+
+"    rubble(machine)\n\nThe pieces of the bricks that broke, where they are now."
+rubble(machine::Machine) = machine.rubble
 
 "    is_solved(machine)\n\nWhether a ball has been in a basket."
 is_solved(machine::Machine) = machine.solved
