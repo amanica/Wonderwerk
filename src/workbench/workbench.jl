@@ -39,6 +39,22 @@ inventory(workbench::Workbench) = workbench.inventory
 is_running(workbench::Workbench) = workbench.machine !== nothing
 is_paused(workbench::Workbench) = workbench.is_paused
 
+"    is_finished(workbench)\n\nWhether everything has stopped. A ball that has left the world may roll on forever."
+function is_finished(workbench::Workbench)
+    machine = workbench.machine
+    machine === nothing && return false
+    width = workbench.quest.world.x
+    has_left(ball) = ball.x < -ball.radius || ball.x > width + ball.radius
+    return are_seesaws_still(machine) && all(
+        index -> is_ball_still(machine, index) || has_left(machine.parts.balls[index]),
+        eachindex(machine.parts.balls),
+    )
+end
+
+"Whether the machine is moving, so that the play button pauses it."
+can_pause(workbench::Workbench) =
+    is_running(workbench) && !is_paused(workbench) && !is_finished(workbench)
+
 "    visible_parts(workbench)\n\nThe moving parts while running, otherwise the parts as arranged. Fixed parts come first."
 function visible_parts(workbench::Workbench)
     machine = workbench.machine
@@ -56,3 +72,26 @@ end
 add!(parts::Layout, ball::Ball) = push!(parts.balls, ball)
 add!(parts::Layout, ramp::Ramp) = push!(parts.ramps, ramp)
 add!(parts::Layout, seesaw::Seesaw) = push!(parts.seesaws, seesaw)
+
+# A placed part as the player sees it: while running, the copy in the machine.
+function shown_part(workbench::Workbench, named::Named)
+    machine = workbench.machine
+    machine === nothing && return named.part
+    return shown_part(machine.parts, workbench, named, named.part)
+end
+shown_part(shown::Layout, workbench::Workbench, named::Named, ::Ball) =
+    shown.balls[length(workbench.quest.fixed.balls) + rank(workbench, named, Ball)]
+shown_part(shown::Layout, workbench::Workbench, named::Named, ::Ramp) =
+    shown.ramps[length(workbench.quest.fixed.ramps) + rank(workbench, named, Ramp)]
+shown_part(shown::Layout, workbench::Workbench, named::Named, ::Seesaw) =
+    shown.seesaws[length(workbench.quest.fixed.seesaws) + rank(workbench, named, Seesaw)]
+
+# How many placed parts of this kind there are, up to and including `named`.
+function rank(workbench::Workbench, named::Named, ::Type{T}) where {T<:Part}
+    found = 0
+    for other in workbench.placed
+        other.part isa T && (found += 1)
+        other === named && break
+    end
+    return found
+end

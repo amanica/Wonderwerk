@@ -15,7 +15,7 @@ text = "Press SPACE to see what happens."
 
 [[hint]]
 until = "reset"
-text = "Press R to rewind, then try something else."
+text = "Press R to rewind, or just drag a part."
 
 [[fixed]]
 kind = "floor"

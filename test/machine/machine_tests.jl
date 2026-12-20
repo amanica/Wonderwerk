@@ -98,7 +98,37 @@ function shouldFallTowardsFloorAtZero()
     return nothing
 end
 
+function shouldBeAtRestOnceBallLiesStill()
+    #given
+    machine = Machine([Floor(0), Ball(100, 300, 18)])
+
+    #when
+    advance!(machine, 6.0)
+
+    #then
+    @test is_at_rest(machine)
+    return nothing
+end
+
+# A ball hangs still for a moment when it is let go.
+function shouldNotBeAtRestBeforeBallHasFallen()
+    #given
+    machine = Machine([Floor(0), Ball(100, 300, 18)])
+
+    #then
+    @test !is_at_rest(machine)
+
+    #when
+    advance!(machine, 0.3)
+
+    #then
+    @test !is_at_rest(machine)
+    return nothing
+end
+
 machine_tests = [
+    shouldBeAtRestOnceBallLiesStill,
+    shouldNotBeAtRestBeforeBallHasFallen,
     shouldFallTowardsFloorAtZero,
     shouldDropBallOntoFloorAndComeToRest,
     shouldRollBallDownRamp,

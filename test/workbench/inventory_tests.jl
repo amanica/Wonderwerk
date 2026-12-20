@@ -32,7 +32,7 @@ function shouldPutHeldPartBackInInventory()
     return nothing
 end
 
-function shouldNotTakePartsWhileRunning()
+function shouldRewindWhenPartIsTakenWhileRunning()
     #given
     workbench = Workbench(quest_with_one_spare_ramp())
     start!(workbench)
@@ -41,7 +41,8 @@ function shouldNotTakePartsWhileRunning()
     take!(workbench, 1, Point(100, 500))
 
     #then
-    @test length(inventory(workbench)) == 1
+    @test !is_running(workbench)
+    @test isempty(inventory(workbench))
     return nothing
 end
 
@@ -80,6 +81,6 @@ inventory_tests = [
     shouldPutPartBackWhenDroppedOutsideTheBoard,
     shouldTakePartFromInventoryAndDragIt,
     shouldPutHeldPartBackInInventory,
-    shouldNotTakePartsWhileRunning,
+    shouldRewindWhenPartIsTakenWhileRunning,
     shouldNotMoveFixedParts,
 ]

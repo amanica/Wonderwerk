@@ -1,6 +1,6 @@
 # Checks that a quest is fair. Solutions are carried out with the player's own actions.
 
-const SOLVING_SECONDS = 12.0
+const SOLVING_SECONDS = 60.0
 const LOOK_SECONDS = 0.25
 
 "The least distance, in pixels, that every part of a solution may be off."
@@ -38,10 +38,11 @@ carry_out!(workbench::Workbench, solution::Solution) =
 
 function solves!(workbench::Workbench)
     start!(workbench)
-    # Most solutions need only a few seconds, so look often and stop early.
+    # Most runs take only a few seconds, so look often and stop early.
     for _ in 1:round(Int, SOLVING_SECONDS / LOOK_SECONDS)
         advance!(workbench, LOOK_SECONDS)
         is_solved(workbench) && return true
+        is_finished(workbench) && return false
     end
     return false
 end

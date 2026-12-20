@@ -32,12 +32,12 @@ end
 function draw_play_button(workbench::Workbench, mouse::Point)
     draw_button(PLAY_BUTTON, mouse)
     at = middle_of(PLAY_BUTTON)
-    if is_running(workbench) && !is_paused(workbench)
-        Raylib.box(at.x - 11, at.y - 12, 8, 24, DARK)
-        Raylib.box(at.x + 3, at.y - 12, 8, 24, DARK)
+    if can_pause(workbench)
+        Raylib.box(at.x - 19, at.y - 21, 14, 42, DARK)
+        Raylib.box(at.x + 5, at.y - 21, 14, 42, DARK)
     else
-        for k in 0:20
-            Raylib.box(at.x - 9 + k, at.y - 12 + 0.6k, 1, 24 - 1.2k, GREEN)
+        for k in 0:38
+            Raylib.box(at.x - 17 + k, at.y - 22 + 0.58k, 1, 44 - 1.16k, GREEN)
         end
     end
     return nothing
@@ -57,8 +57,25 @@ function draw_tooltip(words::String, mouse::Point, window::Point)
     isempty(words) && return nothing
     width = Raylib.text_width(words, 20) + 16
     x = clamp(mouse.x + 14, 0, window.x - width)
-    y = clamp(mouse.y + 22, 0, window.y - 28)
+    # Above the mouse near the bottom, so that it does not hide what it explains.
+    y = mouse.y + 50 > window.y ? mouse.y - 52 : mouse.y + 22
     Raylib.box(x, y, width, 28, DARK)
     Raylib.text(words, x + 8, y + 5, 20, CARD)
+    return nothing
+end
+
+function draw_zoom_buttons(view::View, mouse::Point)
+    for action in (ZOOM_OUT, SHOW_ALL, ZOOM_IN)
+        area = zoom_button(view, action)
+        draw_button(area, mouse)
+        at = middle_of(area)
+        if action == SHOW_ALL
+            Raylib.box(at.x - 14, at.y - 10, 28, 20, DARK)
+            Raylib.box(at.x - 11, at.y - 7, 22, 14, contains(area, mouse) ? GLOW : CARD)
+        else
+            Raylib.box(at.x - 10, at.y - 2, 20, 4, DARK)
+            action == ZOOM_IN && Raylib.box(at.x - 2, at.y - 10, 4, 20, DARK)
+        end
+    end
     return nothing
 end

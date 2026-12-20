@@ -1,11 +1,13 @@
-is_clickable(game::Game, at::Point) = any(
-    area -> contains(area, at), [quest_card(i) for i in eachindex(game.campaign.quests)]
-)
+function is_clickable(game::Game, at::Point)
+    index = card_at(game, at)
+    return index !== nothing && is_unlocked(game, index)
+end
 is_clickable(workbench::Workbench, at::Point) =
     workbench.held !== nothing ||
     movable_at(workbench, at) !== nothing ||
     spot_at(workbench, at) !== nothing ||
     slot_at(workbench, at) !== nothing ||
+    zoom_action_at(workbench.view, at) !== nothing ||
     any(
         area -> contains(area, to_panel(workbench.view, at)),
         (PLAY_BUTTON, RESET_BUTTON, START_OVER_BUTTON, QUESTS_BUTTON),

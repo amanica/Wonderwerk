@@ -3,7 +3,7 @@
 A campaign is a series of quests with a theme and its own parts. A quest is one puzzle: a goal, some
 parts that are fixed in place, and an inventory of parts the player may add.
 
-The tutorial comes first. The other themes are ideas, not decisions.
+Quests are played in order: each one opens once all before it are solved. The tutorial comes first. The other themes are ideas, not decisions.
 
 ## Tutorial
 
@@ -14,6 +14,7 @@ what they say.
 |---|---|
 | Into the basket | dragging, turning, play and reset |
 | Bridge the gap | taking a part from the inventory |
+| The long way down | zooming and scrolling, to find two faults that hardly show from afar |
 | later | seesaw, rope, pulley, belt; one at a time |
 
 ## Quest files
@@ -26,7 +27,7 @@ a complete example.
 |---|---|
 | `title`, `goal` | what the player reads |
 | `world` | width and height of the level; `[900, 600]` if left out |
-| `[[hint]]` | advice, shown until the player has `moved`, `turned`, `taken`, `started` or `reset` |
+| `[[hint]]` | advice, shown until the player has `moved`, `turned`, `taken`, `started`, `reset` or `zoomed` in |
 | `[[fixed]]` | parts the player cannot change; planks get bolts |
 | `[[movable]]` | named parts on the board that the player may change, drawn with a blue outline |
 | `[[inventory]]` | named parts the player may add |

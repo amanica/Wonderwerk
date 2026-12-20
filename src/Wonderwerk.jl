@@ -2,16 +2,17 @@ module Wonderwerk
 
 export Point, middle_of
 export Part, Floor, Ball, Ramp, Seesaw, Basket, Machine
-export advance!, balls, seesaws, is_solved, take_sounds!
+export advance!, balls, seesaws, is_solved, is_at_rest, take_sounds!
 export Sound, KNOCK, CHIME
 export Quest, Campaign, Hint, Solution, Step, MOVE, TURN, TAKE
 export campaigns, read_quest, problems, wiggle_room
-export Workbench, start_over!, start!, pause!, stop!, is_running, is_paused, visible_parts, inventory
+export Workbench, start_over!, start!, pause!, stop!, is_running, is_paused, is_finished, visible_parts, inventory
 export grab!, drag!, release!, turn!, put_back!, hover!, click!, tooltip, hint
 export action_spots, TURN_ANTICLOCKWISE, PUT_BACK, TURN_CLOCKWISE
 export PLAY_BUTTON, RESET_BUTTON, START_OVER_BUTTON, QUESTS_BUTTON, NEXT_BUTTON
+export zoom_button, ZOOM_OUT, SHOW_ALL, ZOOM_IN
 export View, board, panel, to_screen, to_world, scroll!, wheel_scroll, zoom!, fit!, wheel_zoom
-export Game, is_choosing, is_done, quest_card
+export quest_hash, Game, is_choosing, is_done, is_unlocked, quest_card
 
 include("native_libraries.jl")
 
@@ -34,6 +35,7 @@ include("workbench/pointing.jl")
 include("workbench/hints.jl")
 
 include("quests/fairness.jl")
+include("progress.jl")
 include("game.jl")
 
 include("screen/raylib.jl")

@@ -1,0 +1,100 @@
+title = "The long way down"
+goal = "Get the ball all the way down into the basket."
+world = [1800, 6100]
+
+[[hint]]
+until = "started"
+text = "Press SPACE to see what happens."
+
+[[hint]]
+until = "zoomed"
+text = "Hold Ctrl in while scrolling to zoom."
+
+[[hint]]
+until = "turned"
+text = "Scroll to look around. Hold Shift in while scrolling to go sideways."
+
+[[hint]]
+until = "reset"
+text = "Press R to rewind, or just drag a part."
+
+[[fixed]]
+kind = "floor"
+height = 6
+
+[[fixed]]
+kind = "ball"
+at = [350, 5968]
+radius = 18
+
+[[fixed]]
+kind = "basket"
+at = [1390, 12]
+width = 150
+height = 90
+
+[[movable]]
+name = "ramp 1"
+kind = "ramp"
+at = [580, 5850]
+angle = -15
+length = 600
+
+[[movable]]
+name = "ramp 2"
+kind = "ramp"
+at = [1220, 5050]
+angle = 15
+length = 600
+
+[[movable]]
+name = "ramp 3"
+kind = "ramp"
+at = [580, 4250]
+angle = -15
+length = 600
+
+[[movable]]
+name = "ramp 4"
+kind = "ramp"
+at = [1220, 3450]
+angle = 15
+length = 600
+
+# Tilted a little less than the others.
+[[movable]]
+name = "ramp 5"
+kind = "ramp"
+at = [580, 2650]
+angle = -11
+length = 600
+
+[[movable]]
+name = "ramp 6"
+kind = "ramp"
+at = [1220, 1850]
+angle = 15
+length = 600
+
+[[movable]]
+name = "ramp 7"
+kind = "ramp"
+at = [580, 1050]
+angle = -15
+length = 600
+
+# Stands on ramp 4 and stops the ball. Hard to see until the player zooms in.
+[[movable]]
+name = "peg"
+kind = "ramp"
+at = [1384, 3494]
+angle = 105
+length = 18
+
+[[solution]]
+title = "Take the peg away"
+steps = [{ turn = "ramp 5", clockwise = 1 }, { move = "peg", to = [900, 3050] }]
+
+[[solution]]
+title = "Bury the peg"
+steps = [{ turn = "ramp 5", clockwise = 1 }, { turn = "ramp 4", anticlockwise = 1 }]

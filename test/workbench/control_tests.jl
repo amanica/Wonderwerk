@@ -1,4 +1,5 @@
 first_quest() = first(first(campaigns()).quests)
+bridge_quest() = only(q for q in first(campaigns()).quests if q.title == "Bridge the gap")
 
 function shouldHoldStillWhilePaused()
     #given
@@ -95,7 +96,7 @@ end
 
 function shouldStopGivingAdviceOnceSolved()
     #given
-    workbench = Workbench(last(first(campaigns()).quests))
+    workbench = Workbench(bridge_quest())
     take!(workbench, 1, Point(320, 380))
     start!(workbench)
     @test !isempty(hint(workbench))
@@ -231,7 +232,7 @@ end
 
 function shouldStartLevelOverWithEverythingWhereItBegan()
     #given
-    quest = last(first(campaigns()).quests)
+    quest = bridge_quest()
     workbench = Workbench(quest)
     take!(workbench, 1, Point(320, 380))
     release!(workbench)
@@ -305,7 +306,279 @@ function shouldMoveOnFromZoomHintOnceZoomedIn()
     return nothing
 end
 
+falling_ball_quest() = Quest("T", "G"; fixed=[Floor(6), Ball(300, 400, 18)])
+
+function shouldOfferToPlayAgainOnceEverythingHasStopped()
+    #given
+    workbench = Workbench(falling_ball_quest())
+    start!(workbench)
+
+    #when
+    advance!(workbench, 6.0)
+
+    #then
+    @test is_finished(workbench)
+    @test tooltip(workbench, middle_of(PLAY_BUTTON)) == "Play again (SPACE)"
+    return nothing
+end
+
+function shouldPlayFromTheBeginningOnceEverythingHasStopped()
+    #given
+    workbench = Workbench(falling_ball_quest())
+    start!(workbench)
+    advance!(workbench, 6.0)
+
+    #when
+    click!(workbench, middle_of(PLAY_BUTTON))
+
+    #then
+    @test is_running(workbench)
+    @test !is_paused(workbench)
+    @test first(visible_parts(workbench).balls).y == 400
+    return nothing
+end
+
+# Nothing slows a ball that rolls away over the endless floor.
+function shouldFinishWhenBallRollsOutOfTheWorld()
+    #given
+    quest = Quest("T", "G"; fixed=[Floor(6), Ball(700, 300, 18), Ramp(750, 200, -0.3, 200)])
+    workbench = Workbench(quest)
+    start!(workbench)
+
+    #when
+    advance!(workbench, 8.0)
+
+    #then
+    @test first(visible_parts(workbench).balls).x > quest.world.x
+    @test is_finished(workbench)
+    return nothing
+end
+
+function stopped_workbench(quest)
+    workbench = Workbench(quest)
+    start!(workbench)
+    advance!(workbench, 15.0)
+    @test is_finished(workbench)
+    return workbench
+end
+
+function shouldRewindWhenPartIsDraggedAfterEverythingHasStopped()
+    #given
+    workbench = stopped_workbench(first_quest())
+
+    #when
+    click!(workbench, to_screen(workbench.view, Point(230, 380)))
+    drag!(workbench, Point(250, 400))
+
+    #then
+    @test !is_running(workbench)
+    @test first(visible_parts(workbench).ramps).x ≈ 250
+    @test first(visible_parts(workbench).balls).x == 110
+    return nothing
+end
+
+function shouldRewindWhenPartIsTakenAfterEverythingHasStopped()
+    #given
+    workbench = stopped_workbench(bridge_quest())
+
+    #when
+    click!(workbench, middle_of(Wonderwerk.inventory_slot(1)))
+
+    #then
+    @test !is_running(workbench)
+    @test length(inventory(workbench)) == 1
+    return nothing
+end
+
+function shouldRewindWhenPartIsTurnedAfterEverythingHasStopped()
+    #given
+    workbench = stopped_workbench(first_quest())
+
+    #when
+    hover!(workbench, to_screen(workbench.view, Point(230, 380)))
+
+    #then
+    @test length(action_spots(workbench)) == 3
+    @test is_running(workbench)
+
+    #when
+    isempty(action_spots(workbench)) || click!(workbench, spot_of(workbench, TURN_CLOCKWISE))
+
+    #then
+    @test !is_running(workbench)
+    @test first(visible_parts(workbench).ramps).angle ≈ deg2rad(-22.5)
+    return nothing
+end
+
+function shouldGrabSeesawWhereItCameToRest()
+    #given
+    quest = Quest(
+        "T", "G"; fixed=[Floor(6), Ball(380, 400, 18)], movable=["s" => Seesaw(300, 300, 0, 240)]
+    )
+    workbench = stopped_workbench(quest)
+    seesaw = first(visible_parts(workbench).seesaws)
+    @test abs(seesaw.angle) > 0.2
+    seen = Point(300, 300) + 110 * Point(cos(seesaw.angle), sin(seesaw.angle))
+
+    #when
+    click!(workbench, to_screen(workbench.view, seen))
+    drag!(workbench, seen + Point(50, 0))
+
+    #then
+    @test !is_running(workbench)
+    @test first(visible_parts(workbench).seesaws).x ≈ 350
+    return nothing
+end
+
+function shouldNotRewindWhenClickingBesideTheParts()
+    #given
+    workbench = stopped_workbench(first_quest())
+
+    #when
+    click!(workbench, to_screen(workbench.view, Point(800, 500)))
+
+    #then
+    @test is_running(workbench)
+    return nothing
+end
+
+other_buttons() =
+    [RESET_BUTTON, QUESTS_BUTTON, START_OVER_BUTTON, NEXT_BUTTON, Wonderwerk.inventory_slot(1)]
+
+function shouldMakePlayButtonTheBiggest()
+    #given
+    size(button) = button.width * button.height
+
+    #when
+    biggest_other = maximum(size, other_buttons())
+
+    #then
+    @test size(PLAY_BUTTON) > biggest_other
+    return nothing
+end
+
+function shouldNotLetButtonsOverlap()
+    #given
+    buttons = [PLAY_BUTTON; other_buttons()]
+    overlap(a, b) =
+        a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+
+    #when
+    overlapping = [(a, b) for a in buttons for b in buttons if a != b && overlap(a, b)]
+
+    #then
+    @test isempty(overlapping)
+    return nothing
+end
+
+zoom_actions() = (ZOOM_OUT, SHOW_ALL, ZOOM_IN)
+zoom_spot(workbench, action) = middle_of(zoom_button(workbench.view, action))
+
+function tower_workbench()
+    quest = Quest("T", "G"; world=Point(1800, 6100), fixed=[Floor(6), Ball(900, 6000, 18)])
+    workbench = Workbench(quest)
+    fit!(workbench.view)
+    return workbench
+end
+
+# The width on the screen of 100 pixels in the world.
+shown_size(view) = to_screen(view, Point(100, 0)).x - to_screen(view, Point(0, 0)).x
+
+function shouldKeepZoomButtonsAtTheBottomRight()
+    #given
+    workbench = tower_workbench()
+
+    for (width, height) in ((1020, 560), (1890, 1052))
+        #when
+        resize!(workbench.view, width, height)
+        buttons = [zoom_button(workbench.view, action) for action in zoom_actions()]
+
+        #then
+        @test all(b -> b.x >= panel(workbench.view).x && b.x + b.width <= width, buttons)
+        @test all(b -> height - 60 <= b.y && b.y + b.height <= height, buttons)
+        @test buttons[1].x < buttons[2].x < buttons[3].x
+    end
+    return nothing
+end
+
+function shouldZoomAroundTheMiddleWithTheButtons()
+    #given
+    workbench = tower_workbench()
+    center = middle_of(board(workbench.view))
+    place, size = to_world(workbench.view, center), shown_size(workbench.view)
+
+    #when
+    click!(workbench, zoom_spot(workbench, ZOOM_IN))
+
+    #then
+    @test shown_size(workbench.view) > 1.3 * size
+    @test distance(to_world(workbench.view, center), place) < 1e-6
+
+    #when
+    click!(workbench, zoom_spot(workbench, ZOOM_OUT))
+
+    #then
+    @test shown_size(workbench.view) ≈ size
+    return nothing
+end
+
+function shouldShowTheWholeLevelWithTheButton()
+    #given
+    workbench = tower_workbench()
+    size = shown_size(workbench.view)
+    zoom!(workbench, 5, Point(300, 100))
+
+    #when
+    click!(workbench, zoom_spot(workbench, SHOW_ALL))
+
+    #then
+    @test shown_size(workbench.view) ≈ size
+    return nothing
+end
+
+function shouldExplainTheZoomButtons()
+    #given
+    workbench = tower_workbench()
+
+    #then
+    @test [tooltip(workbench, zoom_spot(workbench, action)) for action in zoom_actions()] == [
+        "Zoom out (Ctrl + wheel down)", "Show the whole level (Ctrl + 0)", "Zoom in (Ctrl + wheel up)"
+    ]
+    return nothing
+end
+
+function shouldZoomWithTheButtonsWhileRunning()
+    #given
+    workbench = tower_workbench()
+    size = shown_size(workbench.view)
+    start!(workbench)
+    advance!(workbench, 0.5)
+
+    #when
+    click!(workbench, zoom_spot(workbench, ZOOM_IN))
+
+    #then
+    @test is_running(workbench)
+    @test shown_size(workbench.view) > size
+    return nothing
+end
+
 control_tests = [
+    shouldKeepZoomButtonsAtTheBottomRight,
+    shouldZoomAroundTheMiddleWithTheButtons,
+    shouldShowTheWholeLevelWithTheButton,
+    shouldExplainTheZoomButtons,
+    shouldZoomWithTheButtonsWhileRunning,
+    shouldMakePlayButtonTheBiggest,
+    shouldNotLetButtonsOverlap,
+    shouldRewindWhenPartIsDraggedAfterEverythingHasStopped,
+    shouldRewindWhenPartIsTakenAfterEverythingHasStopped,
+    shouldRewindWhenPartIsTurnedAfterEverythingHasStopped,
+    shouldGrabSeesawWhereItCameToRest,
+    shouldNotRewindWhenClickingBesideTheParts,
+    shouldOfferToPlayAgainOnceEverythingHasStopped,
+    shouldPlayFromTheBeginningOnceEverythingHasStopped,
+    shouldFinishWhenBallRollsOutOfTheWorld,
     shouldMoveOnFromZoomHintOnceZoomedIn,
     shouldKeepActionButtonsReachableWhenZoomedIn,
     shouldOfferTurningForSeesaw,

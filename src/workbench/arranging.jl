@@ -1,4 +1,5 @@
-# These do nothing while the machine runs. Positions are in the world.
+# Changing a part rewinds the machine first.
+# Positions are in the world.
 
 const TURN_STEP = deg2rad(7.5)
 # The most clicks a seesaw can start from level; it cannot tip further than PLANK_TILT.
@@ -14,8 +15,7 @@ end
 
 # The part that was placed last lies on top.
 function part_at(workbench::Workbench, at::Point)
-    is_running(workbench) && return nothing
-    index = findlast(named -> touches(named.part, at), workbench.placed)
+    index = findlast(named -> touches(shown_part(workbench, named), at), workbench.placed)
     return index === nothing ? nothing : workbench.placed[index]
 end
 
@@ -30,14 +30,15 @@ function grab!(workbench::Workbench, at::Point)
     named === nothing && return nothing
     workbench.held = named
     workbench.pointed = nothing
-    workbench.grip = middle(named.part) - at
+    workbench.grip = middle(shown_part(workbench, named)) - at
+    rewind!(workbench)
     return nothing
 end
 
 "    take!(workbench, index, at)\n\nTake a part from the inventory and hold it at `at`."
 function Base.take!(workbench::Workbench, index::Int, at::Point)
-    is_running(workbench) && return nothing
     index in eachindex(workbench.inventory) || return nothing
+    rewind!(workbench)
     named = popat!(workbench.inventory, index)
     place!(named.part, at)
     push!(workbench.placed, named)
@@ -77,7 +78,8 @@ end
 "    put_back!(workbench)\n\nPut the held part, or else the part under the mouse, in the inventory."
 function put_back!(workbench::Workbench)
     named = workbench.held === nothing ? workbench.pointed : workbench.held
-    (named === nothing || is_running(workbench)) && return nothing
+    named === nothing && return nothing
+    rewind!(workbench)
     filter!(other -> other !== named, workbench.placed)
     push!(workbench.inventory, named)
     workbench.held = nothing
@@ -102,6 +104,7 @@ function turn!(workbench::Workbench, named::Named, turns::Int)
     part = named.part
     angle = turned(part, turns)
     angle ≈ part.angle && return false
+    rewind!(workbench)
     part.angle = angle
     achieve!(workbench, TURNED)
     return true

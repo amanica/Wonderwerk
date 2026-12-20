@@ -1,7 +1,7 @@
 # Wonderwerk
 
 A free puzzle game about building contraptions from balls, ramps, seesaws, ropes and belts.
-Written in Julia. Early days: there is a tutorial with two quests.
+Written in Julia. Early days: there is a tutorial with three quests.
 
 ## Playing
 
@@ -9,18 +9,19 @@ Written in Julia. Early days: there is a tutorial with two quests.
 bin/play.sh
 ```
 
-Parts with a blue outline can be dragged; the others are fixed. Point at one for its round buttons.
+Parts with a blue outline can be dragged; the others are fixed. Point at one for its round
+buttons. Changing a part rewinds by itself.
 
 | Key | Does |
 |---|---|
-| SPACE | play or pause |
+| SPACE | play or pause; play again once everything has stopped |
 | R | rewind, keeping your changes |
 | BACKSPACE | start the level over |
 | Q, E | turn the plank under the mouse anticlockwise, clockwise |
 | X | put the part under the mouse in the inventory |
 | N, ESC | next quest, choose a quest |
 | mouse wheel, arrow keys | scroll, when the level is larger than the window; Shift and the wheel go sideways |
-| Ctrl and mouse wheel, Ctrl+0 | zoom, back to normal size |
+| Ctrl and mouse wheel, Ctrl+0 | zoom, show the whole level; also with the buttons at the bottom right |
 
 ### On a computer without Julia
 
@@ -42,6 +43,8 @@ command to use. The package, `test`, `docs` and `packaging` form one Julia works
 | `bin/package.sh` | makes the single-file game |
 | `bin/test-package.sh` | tries that file in a container without Julia; needs podman |
 | `julia +1.13 --project=docs docs/make.jl` | builds the docs |
+
+Solved quests are remembered in `~/.wonderwerk`. Delete that folder to start afresh.
 
 To change how things look, see [Pictures](docs/src/40-pictures.md).
 

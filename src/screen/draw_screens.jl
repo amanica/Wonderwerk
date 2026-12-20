@@ -23,9 +23,9 @@ function draw_panel(game::Game, workbench::Workbench, mouse::Point, textures::Te
     draw_reset_button(mouse)
     draw_text_button(QUESTS_BUTTON, "Quests", mouse)
     draw_text_button(START_OVER_BUTTON, "Restart", mouse)
-    can_go_on(game) && draw_text_button(NEXT_BUTTON, "Next quest", mouse)
-    Raylib.text("Inventory", left + 16, 332, 20, DARK)
-    isempty(workbench.inventory) && Raylib.text("empty", left + 16, 360, 20, FAINT)
+    can_go_on(game) && draw_text_button(NEXT_BUTTON, "Next", mouse)
+    Raylib.text("Inventory", left + 16, 338, 20, DARK)
+    isempty(workbench.inventory) && Raylib.text("empty", left + 16, 366, 20, FAINT)
     for (index, named) in enumerate(workbench.inventory)
         slot = inventory_slot(index)
         draw_button(slot, mouse)
@@ -71,11 +71,12 @@ function draw(game::Game, workbench::Workbench, mouse::Point, textures::Textures
     for basket in parts.baskets
         draw(basket, view, is_solved(workbench))
     end
-    if !is_running(workbench)
-        foreach(named -> outline(on_canvas(view, named.part), OUTLINE, 3), workbench.placed)
+    shown(named) = on_canvas(view, shown_part(workbench, named))
+    if !can_pause(workbench)
+        foreach(named -> outline(shown(named), OUTLINE, 3), workbench.placed)
     end
     highlighted = workbench.held === nothing ? workbench.pointed : workbench.held
-    highlighted === nothing || outline(on_canvas(view, highlighted.part), GLOW, 5)
+    highlighted === nothing || outline(shown(highlighted), GLOW, 5)
     for (index, ramp) in enumerate(parts.ramps)
         draw(on_canvas(view, ramp), index <= length(fixed.ramps), textures)
     end
@@ -92,6 +93,7 @@ function draw(game::Game, workbench::Workbench, mouse::Point, textures::Textures
     Raylib.box(0, area.height, area.width, HINT_HEIGHT, CARD)
     Raylib.text(hint(workbench), 16, area.height + 11, 20, DARK)
     draw_panel(game, workbench, mouse, textures)
+    draw_zoom_buttons(view, mouse)
     draw_held(workbench, textures)
     return nothing
 end
@@ -106,13 +108,28 @@ function draw_held(workbench::Workbench, textures::Textures)
     return nothing
 end
 
+function draw_padlock(at::Point)
+    Raylib.line(at + Point(-8, 0), at + Point(-8, -14), 4.0, FAINT)
+    Raylib.line(at + Point(8, 0), at + Point(8, -14), 4.0, FAINT)
+    Raylib.line(at + Point(-10, -14), at + Point(10, -14), 4.0, FAINT)
+    Raylib.box(at.x - 13, at.y - 4, 26, 20, FAINT)
+    Raylib.disc(at + Point(0, 6), 3.0, PANEL)
+    return nothing
+end
+
 function draw_quest_list(game::Game, mouse::Point)
     Raylib.text("Wonderwerk", 60, 30, 40, DARK)
     Raylib.text(game.campaign.title, 60, 82, 20, FAINT)
     for (index, quest) in enumerate(game.campaign.quests)
         card = quest_card(index)
-        draw_button(card, mouse)
-        Raylib.text(quest.title, card.x + 20, card.y + 14, 20, DARK)
+        is_open = is_unlocked(game, index)
+        if is_open
+            draw_button(card, mouse)
+        else
+            Raylib.box(card.x, card.y, card.width, card.height, PANEL)
+            draw_padlock(Point(card.x + card.width - 32, card.y + 42))
+        end
+        Raylib.text(quest.title, card.x + 20, card.y + 14, 20, is_open ? DARK : FAINT)
         Raylib.text(quest.goal, card.x + 20, card.y + 42, 20, FAINT)
         if is_done(game, index)
             at = Point(card.x + card.width - 44, card.y + 40)

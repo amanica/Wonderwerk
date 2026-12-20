@@ -249,7 +249,23 @@ function shouldOpenQuestThatFillsTheWindow()
     return nothing
 end
 
+function shouldFinishEveryQuestEventually()
+    #given
+    for quest in quests_of_every_campaign()
+        workbench = Workbench(quest)
+        start!(workbench)
+
+        #when
+        advance!(workbench, 40.0)
+
+        #then
+        @test (quest.title => is_finished(workbench)) == (quest.title => true)
+    end
+    return nothing
+end
+
 quest_tests = [
+    shouldFinishEveryQuestEventually,
     shouldExplainZoomingInQuestWithLargeWorld,
     shouldOpenQuestThatFillsTheWindow,
     shouldReadSizeOfTheWorld,

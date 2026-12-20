@@ -32,7 +32,8 @@ end
 function self_test(picture::String)
     open_window("Wonderwerk self-test")
     report("window", Raylib.is_window_ready()) || return false
-    game = Game()
+    folder = joinpath(tempdir(), string("wonderwerk-self-test-", getpid()))
+    game = Game(; folder)
     speaker = Speaker()
     textures = Textures()
     quest = first(game.campaign.quests)
@@ -51,11 +52,14 @@ function self_test(picture::String)
     dragged =
         workbench !== nothing &&
         any(n -> n.name == step.part && distance(middle(n.part), step.to) < 2, workbench.placed)
+    remembered = quest_hash(quest) in read_solved(folder)
+    rm(folder; recursive=true, force=true)
     has_sound = Raylib.has_sound()
     Raylib.close_window()
     results = (
         report("mouse", dragged),
         report("quest solved", is_done(game, 1)),
+        report("progress saved", remembered),
         isempty(picture) || report("picture", saved),
         has_sound ? report("sound", heard) : report("sound device", false),
     )

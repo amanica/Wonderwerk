@@ -6,17 +6,27 @@ mutable struct Game
     done::Vector{Bool}
     # Width and height of the window.
     window::Point
+    folder::String
 end
 
-function Game()
-    campaign = first(campaigns())
-    return Game(campaign, 0, nothing, fill(false, length(campaign.quests)), Point(USUAL_WIDTH, USUAL_HEIGHT))
+"    Game(campaign; folder)\n\nRemembers solved quests in `folder`, or not at all if that is empty."
+function Game(campaign::Campaign=first(campaigns()); folder::String="")
+    solved = read_solved(folder)
+    done = Bool[quest_hash(quest) in solved for quest in campaign.quests]
+    return Game(campaign, 0, nothing, done, Point(USUAL_WIDTH, USUAL_HEIGHT), folder)
 end
 
 quest_card(index::Int) = Area(60, 120 + 92 * (index - 1), 700, 76)
 
 is_choosing(game::Game) = game.workbench === nothing
 is_done(game::Game, index::Int) = game.done[index]
+
+"A quest opens once all before it are solved. A solved one stays open if an earlier one changes."
+is_unlocked(game::Game, index::Int) = game.done[index] || all(game.done[1:(index - 1)])
+
+# The quest whose card is at `at`, or nothing.
+card_at(game::Game, at::Point) =
+    findfirst(index -> contains(quest_card(index), at), eachindex(game.campaign.quests))
 
 function open_quest!(game::Game, index::Int)
     game.current = index
@@ -40,7 +50,10 @@ function choose_quest!(game::Game)
 end
 
 can_go_on(game::Game) =
-    !is_choosing(game) && game.done[game.current] && game.current < length(game.campaign.quests)
+    !is_choosing(game) &&
+    game.done[game.current] &&
+    game.current < length(game.campaign.quests) &&
+    is_unlocked(game, game.current + 1)
 
 function next_quest!(game::Game)
     can_go_on(game) && open_quest!(game, game.current + 1)
@@ -51,16 +64,18 @@ function advance!(game::Game, seconds::Real)
     workbench = game.workbench
     workbench === nothing && return nothing
     advance!(workbench, seconds)
-    is_solved(workbench) && (game.done[game.current] = true)
+    if is_solved(workbench) && !game.done[game.current]
+        game.done[game.current] = true
+        save_solved(game.folder, workbench.quest)
+    end
     return nothing
 end
 
 function click!(game::Game, at::Point)
     workbench = game.workbench
     if workbench === nothing
-        for index in eachindex(game.campaign.quests)
-            contains(quest_card(index), at) && return open_quest!(game, index)
-        end
+        index = card_at(game, at)
+        index !== nothing && is_unlocked(game, index) && open_quest!(game, index)
     elseif contains(QUESTS_BUTTON, to_panel(workbench.view, at))
         choose_quest!(game)
     elseif can_go_on(game) && contains(NEXT_BUTTON, to_panel(workbench.view, at))
@@ -73,7 +88,11 @@ end
 
 function tooltip(game::Game, at::Point)
     workbench = game.workbench
-    workbench === nothing && return ""
+    if workbench === nothing
+        index = card_at(game, at)
+        is_open = index === nothing || is_unlocked(game, index)
+        return is_open ? "" : "First solve the quests above"
+    end
     contains(QUESTS_BUTTON, to_panel(workbench.view, at)) && return "Choose a quest (ESC)"
     can_go_on(game) && contains(NEXT_BUTTON, to_panel(workbench.view, at)) && return "Next quest (N)"
     return tooltip(workbench, at)

@@ -11,7 +11,7 @@ text = "Press SPACE to play."
 
 [[hint]]
 until = "reset"
-text = "Not right yet? Press R to rewind, then move the part or try the other."
+text = "Not right yet? Move the part or try the other."
 
 [[fixed]]
 kind = "floor"

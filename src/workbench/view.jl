@@ -67,8 +67,9 @@ function scroll!(view::View, by::Point)
     to = view.corner + by
     spare = view.world - 1 / view.zoom * room(view)
     bottom = lowest(view)
-    # A world that fits stands in the middle, at the bottom.
-    x = can_scroll_across(view) ? clamp(to.x, 0, spare.x) : spare.x / 2
+    # A world that fits stands in the middle, at the bottom, but never behind a scroll bar.
+    centered = (view.world.x - board(view).width / view.zoom) / 2
+    x = can_scroll_across(view) ? clamp(to.x, 0, spare.x) : max(centered, spare.x)
     y = can_scroll_up(view) ? clamp(to.y, bottom, bottom + spare.y) : bottom
     view.corner = Point(x, y)
     return nothing
@@ -101,7 +102,7 @@ function zoom!(view::View, factor::Real, at::Point)
 end
 
 "    wheel_zoom(wheel)\n\nHow much larger a turn of the mouse wheel makes everything."
-wheel_zoom(wheel::Point) = 1.1^wheel.y
+wheel_zoom(wheel::Point) = 1.2^wheel.y
 
 const WHEEL_SCROLL = 60.0
 
@@ -120,5 +121,19 @@ function Base.resize!(view::View, width::Real, height::Real)
     view.zoom = max(view.zoom, least_zoom(view))
     # Stay at the floor if it was in sight.
     scroll!(view, Point(0, was_lowest ? lowest(view) - view.corner.y : 0))
+    return nothing
+end
+
+# In the order in which their buttons stand.
+@enum ZoomAction ZOOM_OUT SHOW_ALL ZOOM_IN
+
+"Where a zoom button is on the screen: at the bottom of the panel, whatever the window's size."
+zoom_button(view::View, action::ZoomAction) =
+    Area(panel(view).x + 16 + 66 * Int(action), view.height - 48, 56, 36)
+
+function zoom_action_at(view::View, at::Point)
+    for action in (ZOOM_OUT, SHOW_ALL, ZOOM_IN)
+        contains(zoom_button(view, action), at) && return action
+    end
     return nothing
 end

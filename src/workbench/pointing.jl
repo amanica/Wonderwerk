@@ -13,9 +13,9 @@ const SPOT_RADIUS = 16.0
 "    action_spots(workbench)\n\nThe round buttons of the part under the mouse."
 function action_spots(workbench::Workbench)
     named = workbench.pointed
-    (named === nothing || is_running(workbench)) && return ActionSpot[]
+    named === nothing && return ActionSpot[]
     shown = board(workbench.view)
-    at = to_screen(workbench.view, middle(named.part))
+    at = to_screen(workbench.view, middle(shown_part(workbench, named)))
     center = Point(clamp(at.x, 70, shown.width - 70), clamp(at.y, 0, shown.height))
     # Above the part, unless it is too close to the top.
     side = center.y > 100 ? -1 : 1
@@ -38,7 +38,7 @@ end
 # The buttons stay while the mouse is near them or the part, so that it can get to them.
 const REACH_OF_SPOTS = 95.0
 is_near_spots(workbench::Workbench, named::Named, at::Point) =
-    distance(to_screen(workbench.view, middle(named.part)), at) <= REACH_OF_SPOTS ||
+    distance(to_screen(workbench.view, middle(shown_part(workbench, named))), at) <= REACH_OF_SPOTS ||
     any(spot -> distance(spot.at, at) <= REACH_OF_SPOTS / 2, action_spots(workbench))
 
 function movable_at(workbench::Workbench, at::Point)
@@ -48,7 +48,7 @@ end
 
 "    hover!(workbench, at)\n\nTell the workbench where the mouse is."
 function hover!(workbench::Workbench, at::Point)
-    if is_running(workbench) || workbench.held !== nothing
+    if workbench.held !== nothing
         workbench.pointed = nothing
         return nothing
     end
@@ -76,7 +76,10 @@ function click!(workbench::Workbench, at::Point)
     hover!(workbench, at)
     spot = spot_at(workbench, at)
     in_panel = to_panel(workbench.view, at)
-    if spot !== nothing
+    zoom_action = zoom_action_at(workbench.view, at)
+    if zoom_action !== nothing
+        act!(workbench, zoom_action)
+    elseif spot !== nothing
         act!(workbench, spot.action)
     elseif contains(PLAY_BUTTON, in_panel)
         play_or_pause!(workbench)
@@ -108,9 +111,14 @@ end
 
 "    tooltip(workbench, at)\n\nA short explanation of what is at `at`, or nothing to say."
 function tooltip(workbench::Workbench, at::Point)
+    zoom_action = zoom_action_at(workbench.view, at)
+    zoom_action == ZOOM_OUT && return "Zoom out (Ctrl + wheel down)"
+    zoom_action == SHOW_ALL && return "Show the whole level (Ctrl + 0)"
+    zoom_action == ZOOM_IN && return "Zoom in (Ctrl + wheel up)"
     in_panel = to_panel(workbench.view, at)
     if contains(PLAY_BUTTON, in_panel)
-        return is_running(workbench) && !is_paused(workbench) ? "Pause (SPACE)" : "Play (SPACE)"
+        can_pause(workbench) && return "Pause (SPACE)"
+        return is_finished(workbench) ? "Play again (SPACE)" : "Play (SPACE)"
     end
     contains(RESET_BUTTON, in_panel) && return "Rewind, keep my changes (R)"
     contains(START_OVER_BUTTON, in_panel) && return "Start level over (BACKSPACE)"
@@ -129,5 +137,18 @@ function zoom!(workbench::Workbench, factor::Real, at::Point)
     before = workbench.view.zoom
     zoom!(workbench.view, factor, at)
     workbench.view.zoom > before && achieve!(workbench, ZOOMED)
+    return nothing
+end
+
+# As much as two notches of the wheel.
+const BUTTON_ZOOM = wheel_zoom(Point(0, 2))
+
+function act!(workbench::Workbench, action::ZoomAction)
+    middle_of_board = middle_of(board(workbench.view))
+    if action == SHOW_ALL
+        fit!(workbench.view)
+    else
+        zoom!(workbench, action == ZOOM_IN ? BUTTON_ZOOM : 1 / BUTTON_ZOOM, middle_of_board)
+    end
     return nothing
 end

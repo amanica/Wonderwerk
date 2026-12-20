@@ -8,6 +8,8 @@ include("workbench/arranging_tests.jl")
 include("workbench/inventory_tests.jl")
 include("workbench/control_tests.jl")
 include("quests/quest_tests.jl")
+include("progress_tests.jl")
+include("game_tests.jl")
 include("workbench/view_tests.jl")
 
 const ALL_TESTS = [
@@ -18,6 +20,8 @@ const ALL_TESTS = [
     inventory_tests
     control_tests
     quest_tests
+    progress_tests
+    game_tests
     view_tests
 ]
 

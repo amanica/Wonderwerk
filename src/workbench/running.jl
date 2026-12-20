@@ -1,8 +1,9 @@
-"    start!(workbench)\n\nRun the machine, or let it continue after a pause."
+"    start!(workbench)\n\nRun the machine, or let it continue after a pause. Once everything has stopped, run it again."
 function start!(workbench::Workbench)
     release!(workbench)
     workbench.pointed = nothing
     workbench.is_paused = false
+    is_finished(workbench) && (workbench.machine = nothing)
     is_running(workbench) ||
         (workbench.machine = Machine(copy(visible_parts(workbench)), ChipmunkWorld()))
     achieve!(workbench, STARTED)
@@ -22,6 +23,8 @@ function stop!(workbench::Workbench)
     return nothing
 end
 
+rewind!(workbench::Workbench) = is_running(workbench) && stop!(workbench)
+
 "    start_over!(workbench)\n\nUndo all changes: every part goes back to where the quest has it."
 function start_over!(workbench::Workbench)
     stop!(workbench)
@@ -33,7 +36,7 @@ function start_over!(workbench::Workbench)
 end
 
 play_or_pause!(workbench::Workbench) =
-    is_running(workbench) && !is_paused(workbench) ? pause!(workbench) : start!(workbench)
+    can_pause(workbench) ? pause!(workbench) : start!(workbench)
 
 function advance!(workbench::Workbench, seconds::Real)
     machine = workbench.machine

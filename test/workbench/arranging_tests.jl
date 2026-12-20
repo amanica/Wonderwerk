@@ -73,19 +73,67 @@ function shouldPutPartsBackAfterStopping()
     return nothing
 end
 
-function shouldNotChangePartsWhileRunning()
+function shouldRewindWhenPartIsMovedWhileRunning()
     #given
     workbench = Workbench(first_puzzle())
     start!(workbench)
+    advance!(workbench, 1.0)
 
     #when
     grab!(workbench, Point(230, 380))
     drag!(workbench, Point(300, 300))
+
+    #then
+    @test !is_running(workbench)
+    @test first_ramp(workbench).x == 300
+    @test first(visible_parts(workbench).balls).x == 110
+    return nothing
+end
+
+function shouldRewindWhenPartIsMovedWhilePaused()
+    #given
+    workbench = Workbench(first_puzzle())
+    start!(workbench)
+    advance!(workbench, 1.0)
+    pause!(workbench)
+
+    #when
+    grab!(workbench, Point(230, 380))
+    drag!(workbench, Point(300, 300))
+
+    #then
+    @test !is_running(workbench)
+    @test !is_paused(workbench)
+    @test first_ramp(workbench).x == 300
+    return nothing
+end
+
+function shouldRewindWhenPartIsTurnedWhileRunning()
+    #given
+    workbench = Workbench(first_puzzle())
+    start!(workbench)
+    advance!(workbench, 1.0)
+
+    #when
     turn!(workbench, Point(230, 380), 1)
 
     #then
-    @test first_ramp(workbench).x == 230
-    @test first_ramp(workbench).angle == -0.3
+    @test !is_running(workbench)
+    @test first_ramp(workbench).angle ≈ -0.3 - deg2rad(7.5)
+    return nothing
+end
+
+function shouldKeepRunningWhenNoPartIsGrabbed()
+    #given
+    workbench = Workbench(first_puzzle())
+    start!(workbench)
+    advance!(workbench, 1.0)
+
+    #when
+    grab!(workbench, Point(800, 500))
+
+    #then
+    @test is_running(workbench)
     return nothing
 end
 
@@ -111,6 +159,9 @@ arranging_tests = [
     shouldNotGrabEmptySpace,
     shouldTurnRampBothWays,
     shouldPutPartsBackAfterStopping,
-    shouldNotChangePartsWhileRunning,
+    shouldRewindWhenPartIsMovedWhileRunning,
+    shouldRewindWhenPartIsMovedWhilePaused,
+    shouldRewindWhenPartIsTurnedWhileRunning,
+    shouldKeepRunningWhenNoPartIsGrabbed,
     shouldSolveFirstPuzzleByDraggingTheRamp,
 ]

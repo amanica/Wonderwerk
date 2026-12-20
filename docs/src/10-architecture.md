@@ -23,6 +23,7 @@ Chipmunk adapter   (later perhaps: Box2D, or our own engine in Julia)
 | `machine/` | the parts and the running machine |
 | `quests/` | quests, reading them from `quests/`, and checking that they are fair |
 | `workbench/` | arranging parts, buttons, hints, playing and pausing |
+| `progress.jl` | remembering which quests are solved |
 | `game.jl` | choosing a quest and going to the next |
 | `screen/` | raylib, drawing, sounds, mouse and keys; only `raylib.jl` calls raylib |
 | `self_test.jl`, `command.jl` | the unattended check and the command line |
@@ -33,8 +34,8 @@ The folders in `test` match those in `src`.
 
 Everything in the game is in world positions, where `y` points up. Only `workbench/view.jl` knows
 which part of the world is on the screen, and converts positions for drawing and for the mouse. The
-window can be resized, and the world can be scrolled and zoomed. The panel, the text and the round
-buttons keep their size. Around a world that is smaller than the window, the background and the
+window can be resized, and the world can be scrolled and zoomed. A level opens with all of it in
+view, as large as possible. The panel, the text and the round buttons keep their size. Around a world that is smaller than the window, the background and the
 floor simply go on; the edge shows only while a part is held.
 
 ## Physics interface
@@ -66,14 +67,22 @@ name.
 Chipmunk has straight ropes, conveyor belts and geared wheels. Ropes over pulleys are ours. Ropes
 made of links stretch badly under heavy loads, so they are for light things and decoration.
 
+## Remembering solved quests
+
+`~/.wonderwerk/solved` has a line for each solved quest: a hash, and the title for people to read. The
+hash covers the size of the world and all parts with their positions, and no words. So a quest has to
+be solved again only if the puzzle itself changed. A new kind of part, or a new property of one, has
+to be added to `numbers` in `progress.jl`; doing that for an existing kind changes the hashes.
+
 ## Later
 
-- **Remembering solved quests:** in `~/.wonderwerk`, by a hash of each quest. The hash covers what
-  affects solving, such as parts, positions and the goal, and not titles or hints. A quest has to be
-  played again only if its hash changed.
 - **Materials:** every plank is wood for now. A second material comes once it behaves differently, with
   its own weight, bounce and grip, so that what a part looks like tells the player what it does.
 - **Brick:** a heavy block that hardly bounces, to push, drop or stack. It needs loose boxes in the
   physics interface.
+- **Minimap:** a small picture of the whole level that shows which part is in view, and goes there when
+  clicked. Only when the level does not fit.
+- **Following the ball:** when zoomed in, the view could follow what moves. Which part to follow is
+  unclear when much happens at once, so try it with one ball first, and let the player switch it off.
 - **Level editor:** the workbench with every part movable, saving the same quest files. It needs a
   quest reader in the packaged game, which now reads quests only while it is compiled.

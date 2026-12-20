@@ -27,6 +27,9 @@ mutable struct Machine{W<:World}
     parts::Layout
     ball_bodies::Vector{Int}
     seesaw_bodies::Vector{Int}
+    # The step in which each ball and each seesaw last moved.
+    balls_moved::Vector{Int}
+    seesaws_moved::Vector{Int}
     elapsed::Float64
     steps::Int
     solved::Bool
@@ -51,12 +54,42 @@ function Machine(parts::Layout, world::World)
     end
     ball_bodies = Int[add_ball!(world, middle(b), b.angle, b.radius) for b in parts.balls]
     seesaw_bodies = Int[add_plank!(world, middle(s), s.angle, s.length) for s in parts.seesaws]
-    return Machine(world, parts, ball_bodies, seesaw_bodies, 0.0, 0, false, Sound[])
+    return Machine(
+        world,
+        parts,
+        ball_bodies,
+        seesaw_bodies,
+        zeros(Int, length(ball_bodies)),
+        zeros(Int, length(seesaw_bodies)),
+        0.0,
+        0,
+        false,
+        Sound[],
+    )
 end
 
 const FLOOR_REACH = 10_000.0
 # A change of speed within one step that is clearly a hit and not gravity.
 const KNOCK_SPEED = 90.0
+
+# Slower than this, in pixels per second, counts as standing still.
+const STILL_SPEED = 3.0
+# Longer than a ball hangs in the air when it is let go or turns back.
+const STILL_STEPS = round(Int, 0.5 / STEP)
+
+has_moved(from::Point, to::Point) = distance(from, to) > STILL_SPEED * STEP
+
+is_ball_still(machine::Machine, index::Int) =
+    machine.steps - machine.balls_moved[index] >= STILL_STEPS
+# Also takes half a second when there is no seesaw.
+are_seesaws_still(machine::Machine) =
+    machine.steps >= STILL_STEPS &&
+    all(moved -> machine.steps - moved >= STILL_STEPS, machine.seesaws_moved)
+
+"    is_at_rest(machine)\n\nWhether nothing has moved for half a second."
+is_at_rest(machine::Machine) =
+    are_seesaws_still(machine) &&
+    all(index -> is_ball_still(machine, index), eachindex(machine.parts.balls))
 
 "    advance!(machine, seconds)\n\nLet `machine` run for `seconds`."
 function advance!(machine::Machine, seconds::Real)
@@ -74,11 +107,15 @@ function step!(machine::Machine)
     before = Point[velocity(world, body) for body in machine.ball_bodies]
     step!(world)
     machine.steps += 1
-    for (ball, body) in zip(machine.parts.balls, machine.ball_bodies)
-        follow!(ball, world, body)
+    for (index, ball) in enumerate(machine.parts.balls)
+        old = middle(ball)
+        follow!(ball, world, machine.ball_bodies[index])
+        has_moved(old, middle(ball)) && (machine.balls_moved[index] = machine.steps)
     end
-    for (seesaw, body) in zip(machine.parts.seesaws, machine.seesaw_bodies)
-        follow!(seesaw, world, body)
+    for (index, seesaw) in enumerate(machine.parts.seesaws)
+        old = last(ends(seesaw))
+        follow!(seesaw, world, machine.seesaw_bodies[index])
+        has_moved(old, last(ends(seesaw))) && (machine.seesaws_moved[index] = machine.steps)
     end
     for (body, old) in zip(machine.ball_bodies, before)
         distance(velocity(world, body), old) > KNOCK_SPEED && push!(machine.sounds, KNOCK)
