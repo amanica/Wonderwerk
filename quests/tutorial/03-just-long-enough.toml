@@ -1,6 +1,10 @@
 title = "Just long enough"
 goal = "Get the ball into the basket on the shelf."
-controls = ["turning", "inventory", "resizing"]
+controls = ["resizing"]
+
+[bonus]
+goal = "Get the ball to touch the crown on its way."
+crown = [460, 300]
 
 [[hint]]
 until = "selected"
@@ -61,9 +65,13 @@ length = 60
 
 [[solution]]
 title = "Stretch the first plank"
-steps = [{ resize = "first plank", length = 340 }]
+steps = [
+    { resize = "first plank", length = 340 },
+]
 
-# The same as dragging its left end.
 [[solution]]
-title = "Stretch the second plank"
-steps = [{ resize = "second plank", length = 360 }, { move = "second plank", to = [456, 344] }]
+title = "Touch the crown"
+steps = [
+    { resize = "second plank", length = 360 },
+    { move = "second plank", to = [468.7, 297] },
+]

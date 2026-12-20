@@ -15,18 +15,19 @@ does not look for a newer one.
 
 Parts with a blue outline can be dragged; the others are fixed. Point at one for its round
 buttons, or click or tap it to keep them there until you click beside it. Drag the handles at the ends of a plank to make it longer or shorter. Parts cannot overlap: one that
-is dropped a little into another slides out of it, or else goes back. Changing a part
+is dropped a little into another slides out of it, or else goes back; while it is in the way its
+outline is red, and so is a turn arrow when the part would run into another. A faint crown in a level is a bonus: get a ball to touch it on its way. A crown that is filled means the bonus goal is met so far. Changing a part
 rewinds by itself.
 
 With a finger, buttons and handles react to a wider area around them.
 
-When zoomed in, the view follows the ball while playing. It waits while you use the mouse or scroll, and
-goes on after a second without input. In large levels a slider makes time go up to eight times faster.
+When zoomed in, the view follows the ball while playing. It starts at once when you press play, waits while
+you use the mouse or scroll, and goes on after a second without input. In large levels a slider makes time go up to eight times faster.
 
 | Key | Does |
 |---|---|
 | SPACE | play or pause; play again once everything has stopped |
-| R | rewind, keeping your changes |
+| R, or tap the background | rewind, keeping your changes; right after starting over, R or the rewind button brings your build back |
 | BACKSPACE | start the level over |
 | Q, E | turn the plank or brick under the mouse, or else the selected one, anticlockwise, clockwise |
 | X | put the part under the mouse, or else the selected one, in the inventory |
@@ -44,7 +45,10 @@ If it does not work there, add `--self-test`: it then plays by itself and report
 
 The game draws with OpenGL 3.3. If the graphics card is too old for that, it first prints some GLFW
 warnings and then starts again by itself, drawing on the processor. That needs Mesa, which nearly every
-Linux desktop has.
+Linux desktop has. It remembers that, and from then on starts that way straight away.
+
+To add Wonderwerk to the menu, with an icon, run the file once with `--install`. It then starts that
+file, so keep it where it is. From a checkout, `bin/install.sh` does the same for `bin/play.sh`.
 
 ### On Windows
 

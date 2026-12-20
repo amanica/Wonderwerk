@@ -1,6 +1,9 @@
 title = "Hold together"
 goal = "Help the ball over a tower and into the basket."
-controls = ["turning", "inventory"]
+
+[bonus]
+goal = "Use only nine bricks."
+most_parts = 9
 
 [[hint]]
 until = "taken"

@@ -361,7 +361,51 @@ function shouldFollowAtOnceWhenPlayIsClicked()
     return nothing
 end
 
+# A hand that clicks moves the mouse a little; that is no wish to look elsewhere either.
+function shouldFollowAtOnceWhenTheMouseTremblesOnThePlayButton()
+    #given
+    workbench = zoomed_in(tall_quest())
+    corner = workbench.view.corner
+    at = middle_of(PLAY_BUTTON)
+    Wonderwerk.sense_finger!(workbench, at, false)
+
+    #when
+    Wonderwerk.sense_finger!(workbench, at + Point(1, 0), true)
+    click!(workbench, at + Point(1, 0))
+    for (frame, is_down) in enumerate((true, true, false, false, false, false, false, false))
+        Wonderwerk.sense_finger!(workbench, at + Point(isodd(frame) ? 3 : -2, frame), is_down)
+        watch!(workbench, FRAME)
+    end
+
+    #then
+    @test workbench.view.corner != corner
+    return nothing
+end
+
+# Only the button itself is spared.
+function shouldWaitWhenTheMouseMovesAwayFromThePlayButton()
+    #given
+    workbench = zoomed_in(tall_quest())
+    at = middle_of(PLAY_BUTTON)
+    Wonderwerk.sense_finger!(workbench, at, true)
+    click!(workbench, at)
+    Wonderwerk.sense_finger!(workbench, at, false)
+    corner = workbench.view.corner
+
+    #when
+    for frame in 1:8
+        Wonderwerk.sense_finger!(workbench, at - Point(200 + 40 * frame, 0), false)
+        watch!(workbench, FRAME)
+    end
+
+    #then
+    @test workbench.view.corner == corner
+    return nothing
+end
+
 following_tests = [
+    shouldFollowAtOnceWhenTheMouseTremblesOnThePlayButton,
+    shouldWaitWhenTheMouseMovesAwayFromThePlayButton,
     shouldFollowAtOnceWhenPlayIsClicked,
     shouldFollowAgainAfterASecondWithoutInput,
     shouldStartFollowingAgainSlowly,

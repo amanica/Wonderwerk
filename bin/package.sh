@@ -65,6 +65,7 @@ exec "$here/lib/on-any-card.sh" "$here/lib/wonderwerk" "$@"
 LAUNCHER
     chmod +x "$app/wonderwerk"
     cp packaging/on-any-card.sh "$app/lib/"
+    cp packaging/add-to-menu.sh packaging/wonderwerk.svg "$app/"
 }
 
 # The unpacking script with the packed game right behind it.

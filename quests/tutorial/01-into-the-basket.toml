@@ -1,6 +1,9 @@
 title = "Into the basket"
 goal = "Get a ball into the basket. Hints are at the bottom."
-controls = ["turning"]
+
+[bonus]
+goal = "Get the ball to touch the crown on its way."
+crown = [60, 100]
 
 [[hint]]
 until = "selected"
@@ -50,9 +53,13 @@ angle = -15
 length = 300
 
 [[solution]]
-title = "Lower ramp"
-steps = [{ move = "ramp", to = [220, 230] }]
+title = "Touch the crown"
+steps = [
+    { move = "ramp", to = [224, 232.6] },
+]
 
 [[solution]]
 title = "Flatter ramp"
-steps = [{ turn = "ramp", anticlockwise = 1 }]
+steps = [
+    { turn = "ramp", anticlockwise = 1 },
+]

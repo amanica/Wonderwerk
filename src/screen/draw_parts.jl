@@ -61,6 +61,20 @@ function draw(brick::Brick, ::Bool, ::Textures)
     return nothing
 end
 
+# On the screen, where y points down. Filled once it is earned.
+function draw_crown(at::Point, size, color::Raylib.Color, is_filled::Bool, width=2.0)
+    corners = [Point(x, y) for (x, y) in ((-1, 0.6), (1, 0.6), (1, -0.55), (0.5, 0), (0, -0.75), (-0.5, 0), (-1, -0.55))]
+    point(k) = at + size * corners[mod1(k, length(corners))]
+    for k in eachindex(corners)
+        Raylib.line(point(k), point(k + 1), width, color)
+    end
+    if is_filled
+        Raylib.line(at + size * Point(-1, 0.3), at + size * Point(1, 0.3), 0.6 * size, color)
+        foreach(k -> Raylib.line(at + size * Point(0, 0.3), point(k), 0.35 * size, color), 3:7)
+    end
+    return nothing
+end
+
 function draw(basket::Basket, view::View, solved::Bool)
     for (from, to) in sides(basket)
         Raylib.line(to_canvas(view, from), to_canvas(view, to), THICKNESS, solved ? GREEN : STEEL_EDGE)

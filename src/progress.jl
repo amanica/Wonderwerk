@@ -56,33 +56,52 @@ function quest_hash(quest::Quest)
     return string(hash; base=16, pad=16)
 end
 
-solved_file(folder::String) = joinpath(folder, "solved")
+"    bonus_hash(quest)\n\nChanges with the puzzle and with the bonus goal, but not with its words."
+function bonus_hash(quest::Quest)
+    bonus = quest.bonus
+    hash = parse(UInt64, quest_hash(quest); base=16)
+    hash = mix(hash, Float64(min(bonus.most_parts, 1_000_000)))
+    crown = something(bonus.crown, Point(-1, -1))
+    hash = mix(hash, (crown.x, crown.y))
+    # Bonus goals from before bricks counted keep their hash.
+    bonus.broken_bricks > 0 && (hash = mix(hash, Float64(bonus.broken_bricks)))
+    return string(hash; base=16, pad=16)
+end
 
-"The hashes of the quests that were solved before. Each line has one, and the title for people."
-function read_solved(folder::String)
+# Each line has a hash, and the title for people.
+function read_hashes(folder::String, name::String)
     hashes = String[]
     isempty(folder) && return hashes
     try
-        isfile(solved_file(folder)) || return hashes
-        for line in eachline(solved_file(folder))
+        file = joinpath(folder, name)
+        isfile(file) || return hashes
+        for line in eachline(file)
             push!(hashes, String(first(split(line, ' '))))
         end
     catch
-        println(Core.stdout, "Could not read which quests are solved.")
+        println(Core.stdout, "Could not read which quests are $name.")
     end
     return hashes
 end
 
 # The game goes on when this fails, for example because the disk is full.
-function save_solved(folder::String, quest::Quest)
+function save_hash(folder::String, name::String, hash::String, quest::Quest)
     isempty(folder) && return nothing
     try
         mkpath(folder)
-        file = open(solved_file(folder), "a")
-        write(file, string(quest_hash(quest), " ", quest.title, "\n"))
+        file = open(joinpath(folder, name), "a")
+        write(file, string(hash, " ", quest.title, "\n"))
         close(file)
     catch
-        println(Core.stdout, "Could not save that this quest is solved.")
+        println(Core.stdout, "Could not save that this quest is $name.")
     end
     return nothing
 end
+
+"The hashes of the quests that were solved before."
+read_solved(folder::String) = read_hashes(folder, "solved")
+save_solved(folder::String, quest::Quest) = save_hash(folder, "solved", quest_hash(quest), quest)
+
+"The bonus hashes of the quests whose bonus goal was met before."
+read_crowned(folder::String) = read_hashes(folder, "crowned")
+save_crown(folder::String, quest::Quest) = save_hash(folder, "crowned", bonus_hash(quest), quest)

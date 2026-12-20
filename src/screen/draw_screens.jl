@@ -32,7 +32,13 @@ function draw_panel(game::Game, workbench::Workbench, mouse::Point, textures::Te
     quest = workbench.quest
     below = draw_wrapped(quest.title, left + 16, 14, 156, 20, DARK)
     if is_solved(workbench)
-        draw_wrapped("It works! Well done.", left + 16, below + 10, 188, 20, GREEN)
+        below = draw_wrapped("It works! Well done.", left + 16, below + 10, 188, 20, GREEN)
+        bonus = quest.bonus
+        if has_earned_bonus(workbench)
+            draw_wrapped("And the bonus!", left + 16, below, 188, 20, GREEN)
+        elseif bonus !== nothing
+            draw_wrapped("Bonus: $(bonus_goal(bonus))", left + 16, below, 188, 20, FAINT)
+        end
     else
         Raylib.text("Goal", left + 16, below + 8, 10, FAINT)
         draw_wrapped(quest.goal, left + 16, below + 22, 188, 20, DARK)
@@ -46,6 +52,10 @@ function draw_panel(game::Game, workbench::Workbench, mouse::Point, textures::Te
     has_inventory = has_control(workbench, INVENTORY)
     has_inventory && Raylib.text("Inventory", left + 16, 338, 20, DARK)
     has_inventory && isempty(workbench.inventory) && Raylib.text("empty", left + 16, 366, 20, FAINT)
+    lit = inventory_crown(workbench)
+    if has_inventory && lit !== nothing
+        draw_crown(middle_of(INVENTORY_CROWN), CROWN_SIZE, lit ? GLOW : CROWN_FAINT, lit)
+    end
     Raylib.end_shift()
     return nothing
 end
@@ -88,7 +98,9 @@ function draw(game::Game, workbench::Workbench, mouse::Point, textures::Textures
         end
     end
     highlighted = workbench.held === nothing ? workbench.pointed : workbench.held
-    highlighted === nothing || outline(shown(highlighted), MOVABLE, 5)
+    is_in_the_way = workbench.held !== nothing && overlaps(workbench)
+    highlighted === nothing || outline(shown(highlighted), is_in_the_way ? RED : MOVABLE, 5)
+    draw_bonus_crown(workbench)
     for (index, ramp) in enumerate(parts.ramps)
         draw(on_canvas(view, ramp), index <= length(fixed.ramps), textures)
     end
@@ -106,12 +118,32 @@ function draw(game::Game, workbench::Workbench, mouse::Point, textures::Textures
     draw_spots(workbench, mouse)
     draw_scroll_bars(workbench, mouse)
     draw_minimap(workbench, mouse)
+    draw_broken_count(workbench)
     area = board(view)
     draw_bottom_line(hint(workbench), area.width, view.height)
     draw_panel(game, workbench, mouse, textures)
     has_control(workbench, INVENTORY) && draw_inventory(workbench, mouse, textures)
     has_control(workbench, ZOOMING) && draw_zoom_buttons(view, mouse)
     draw_held(workbench, textures)
+    return nothing
+end
+
+function draw_bonus_crown(workbench::Workbench)
+    crown = bonus_crown(workbench.quest.bonus)
+    crown === nothing && return nothing
+    machine = workbench.machine
+    touched = machine !== nothing && machine.has_touched_crown
+    draw_crown(to_canvas(workbench.view, crown), CROWN_SIZE, touched ? GLOW : CROWN_FAINT, touched)
+    return nothing
+end
+
+function draw_broken_count(workbench::Workbench)
+    broken = broken_count(workbench)
+    broken === nothing && return nothing
+    Raylib.text("Broken: $broken", Int(BROKEN_COUNT.x), Int(BROKEN_COUNT.y) + 2, 20, DARK)
+    lit = broken_crown(workbench)
+    lit === nothing && return nothing
+    draw_crown(middle_of(BROKEN_CROWN), CROWN_SIZE, lit ? GLOW : CROWN_FAINT, lit)
     return nothing
 end
 
@@ -155,6 +187,11 @@ function draw_quest_list(game::Game, mouse::Point)
         end
         Raylib.text(quest.title, card.x + 20, card.y + 2, 20, is_open ? DARK : FAINT)
         Raylib.text(quest.goal, card.x + 20, card.y + 23, 20, FAINT)
+        bonus = quest.bonus
+        if is_open && bonus !== nothing
+            crowns = crown_area(card)
+            draw_crown(middle_of(crowns), CROWN_SIZE, has_crown(game, index) ? GLOW : CROWN_FAINT, has_crown(game, index))
+        end
         if is_done(game, index)
             at = Point(card.x + card.width - 44, card.y + 24)
             Raylib.line(at, at + Point(8, 10), 5.0, GREEN)
@@ -169,6 +206,8 @@ function draw(game::Game, mouse::Point, textures::Textures)
     workbench = game.workbench
     workbench === nothing ? draw_quest_list(game, mouse) : draw(game, workbench, mouse, textures)
     draw_confetti(game)
+    size = crown_burst(game)
+    size > 0 && draw_crown(0.5 * game.window, size, GLOW, false, clamp(size / 30, 4.0, 16.0))
     draw_tooltip(tooltip(game, mouse), mouse, game.window)
     return nothing
 end

@@ -1,10 +1,13 @@
 title = "The long way down"
 goal = "Get the ball all the way down into the basket."
+controls = ["zooming"]
 # Wide enough for the ball to land inside after a wrong turn.
 world = [3000, 6100]
 # No resizing: a longer peg would solve it without looking closely.
-controls = ["turning", "inventory", "zooming"]
-unlocks = ["speeding"]
+
+[bonus]
+goal = "Get the ball to touch the crown on its way."
+crown = [1340, 3060]
 
 [[hint]]
 until = "started"
@@ -101,8 +104,15 @@ length = 2
 
 [[solution]]
 title = "Take the peg away"
-steps = [{ turn = "ramp 5", clockwise = 1 }, { move = "peg", to = [1500, 3050] }]
+steps = [
+    { turn = "ramp 5", clockwise = 1 },
+    { move = "peg", to = [1500, 3050] },
+]
 
 [[solution]]
-title = "Lower the ramp under the peg"
-steps = [{ turn = "ramp 5", clockwise = 1 }, { move = "ramp 4", to = [1760, 3350] }]
+title = "Touch the crown"
+steps = [
+    { turn = "ramp 5", clockwise = 1 },
+    { move = "ramp 4", to = [1814.2, 3317.8] },
+    { turn = "ramp 4", anticlockwise = 1 },
+]

@@ -1,6 +1,9 @@
 title = "Up it goes"
 goal = "Get a ball into the basket on the shelf."
-controls = ["turning"]
+
+[bonus]
+goal = "Get the ball to touch the crown on its way."
+crown = [180, 380]
 
 [[hint]]
 until = "started"
@@ -59,8 +62,12 @@ length = 240
 
 [[solution]]
 title = "Flatter ramp"
-steps = [{ turn = "ramp", anticlockwise = 2 }]
+steps = [
+    { turn = "ramp", anticlockwise = 2 },
+]
 
 [[solution]]
-title = "Ramp further back"
-steps = [{ move = "ramp", to = [100, 480] }]
+title = "Touch the crown"
+steps = [
+    { move = "ramp", to = [118.7, 399.5] },
+]

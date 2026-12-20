@@ -34,6 +34,14 @@ function read_step(d)
     return error("a step needs move, take, turn or resize: $d")
 end
 
+read_hint(h) = Hint(haskey(h, "until") ? read_word(Progress, h["until"]) : nothing, h["text"])
+
+function read_bonus(d)
+    crown = haskey(d, "crown") ? to_point(d["crown"]) : nothing
+    most_parts, broken_bricks = get(d, "most_parts", typemax(Int)), get(d, "broken_bricks", 0)
+    return Bonus(d["goal"]; most_parts, crown, broken_bricks)
+end
+
 "    read_quest(text)\n\nThe quest described by `text` in the format of the files in `quests`."
 function read_quest(text::String)
     d = TOML.parse(text)
@@ -48,36 +56,51 @@ function read_quest(text::String)
         inventory=named("inventory"),
         controls=haskey(d, "controls") ? Control[read_word(Control, c) for c in d["controls"]] :
                  collect(instances(Control)),
-        hints=Hint[Hint(read_word(Progress, get(h, "until", "moved")), h["text"]) for h in list("hint")],
+        hints=Hint[read_hint(h) for h in list("hint")],
         solutions=Solution[Solution(s["title"], read_step.(s["steps"])) for s in list("solution")],
+        bonus=haskey(d, "bonus") ? read_bonus(d["bonus"]) : nothing,
     )
 end
+
+with_controls(q::Quest, controls::Vector{Control}) =
+    Quest(q.title, q.goal, q.world, q.fixed, q.movable, q.inventory, controls, q.hints, q.solutions, q.bonus)
 
 "    with_unlocks(quests, unlocks)\n\nThe quests, each also with the controls that it or an earlier one unlocks."
 function with_unlocks(quests::Vector{Quest}, unlocks::Vector{Vector{Control}})
     unlocked = Control[]
     return map(quests, unlocks) do q, more
         unlocked = union(unlocked, more)
-        controls = union(q.controls, unlocked)
-        Quest(
-            q.title, q.goal, q.world, q.fixed, q.movable, q.inventory, controls, q.hints, q.solutions
-        )
+        return with_controls(q, union(q.controls, unlocked))
     end
 end
 
+read_controls(words) = Control[read_word(Control, word) for word in words]
+
+"""
+    read_campaign(folder)
+
+The quests in `folder`, in the order of their file names. `campaign.toml` says which quest unlocks which
+controls; a quest file names only those that it alone has.
+"""
 function read_campaign(folder::String)
     include_dependency(folder)
-    quests, unlocks = Quest[], Vector{Control}[]
-    for file in sort(readdir(folder))
-        path = joinpath(folder, file)
-        include_dependency(path)
-        file == "campaign.toml" && continue
-        text = read(path, String)
-        push!(quests, read_quest(text))
-        words = get(TOML.parse(text), "unlocks", String[])
-        push!(unlocks, Control[read_word(Control, word) for word in words])
+    settings = TOML.parsefile(joinpath(folder, "campaign.toml"))
+    unlocking = get(settings, "unlocks", Dict{String,Any}())
+    names = [splitext(file)[1] for file in sort(readdir(folder)) if endswith(file, ".toml")]
+    filter!(!=("campaign"), names)
+    for name in keys(unlocking)
+        name in names || error("no quest \"$name\" in $folder, so it cannot unlock anything")
     end
-    return Campaign(TOML.parsefile(joinpath(folder, "campaign.toml"))["title"], with_unlocks(quests, unlocks))
+    quests, unlocks = Quest[], Vector{Control}[]
+    for name in names
+        path = joinpath(folder, name * ".toml")
+        include_dependency(path)
+        text = read(path, String)
+        own = read_controls(get(TOML.parse(text), "controls", String[]))
+        push!(quests, with_controls(read_quest(text), own))
+        push!(unlocks, read_controls(get(unlocking, name, String[])))
+    end
+    return Campaign(settings["title"], with_unlocks(quests, unlocks))
 end
 
 const CAMPAIGNS = [read_campaign(joinpath(@__DIR__, "..", "..", "quests", name)) for name in ("tutorial",)]

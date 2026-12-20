@@ -19,8 +19,13 @@ outlines(r::Ramp) = [Outline(collect(ends(r)), THICKNESS / 2)]
 outlines(s::Seesaw) = [block(middle(s), s.angle, s.length, THICKNESS)]
 outlines(b::Brick) = [block(middle(b), b.angle, b.length, BRICK_HEIGHT)]
 outlines(b::Basket) = [Outline([from, to], THICKNESS / 2) for (from, to) in sides(b)]
+outlines(r::Rubble) = [block(middle(r), r.angle, r.size, r.size)]
 outlines(f::Floor) =
     [block(Point(0, f.height - FLOOR_REACH / 2), 0.0, 2 * FLOOR_REACH, FLOOR_REACH)]
+
+const CROWN_SIZE = 10.0
+
+crown_outline(at::Point, room::Float64=0.0) = Outline([at], CROWN_SIZE + room)
 
 # From where to where the outline reaches in one direction.
 function reach(outline::Outline, along::Point)

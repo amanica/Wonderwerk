@@ -1,15 +1,18 @@
 title = "Too big"
 goal = "Get the ball rolling into the basket."
 world = [1200, 800]
-controls = ["turning", "inventory"]
+
+[bonus]
+goal = "Break both bricks."
+broken_bricks = 2
 
 [[hint]]
 until = "started"
 text = "Press SPACE to see what happens."
 
+# Stays until it is solved.
 [[hint]]
-until = "reset"
-text = "Brick too big? Bricks break when they fall far onto something hard."
+text = "Brick too big? Drop a brick from high up onto something hard to break it."
 
 [[hint]]
 until = "taken"
@@ -95,6 +98,17 @@ length = 160
 [[inventory]]
 name = "spare brick"
 kind = "brick"
+
+[[solution]]
+title = "Break both bricks"
+steps = [
+    { move = "brick", to = [272, 747] },
+    { turn = "brick", clockwise = 3 },
+    { take = "spare brick", to = [55, 390] },
+    { turn = "spare brick", anticlockwise = 1 },
+    { take = "steel plank", to = [158, 339] },
+    { turn = "steel plank", clockwise = 2 },
+]
 
 [[solution]]
 title = "Steel in the way"

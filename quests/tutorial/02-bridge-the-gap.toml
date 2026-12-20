@@ -1,6 +1,9 @@
 title = "Bridge the gap"
 goal = "Help the ball across the gap and into the basket."
-controls = ["turning", "inventory"]
+
+[bonus]
+goal = "Get the ball to touch the crown on its way."
+crown = [480, 188]
 
 [[hint]]
 until = "taken"
@@ -35,6 +38,14 @@ at = [560, 200]
 angle = -15
 length = 200
 
+# A lower way to the basket, for the bonus.
+[[fixed]]
+kind = "ramp"
+at = [535, 150]
+angle = -14.48
+length = 320.2
+
+
 [[fixed]]
 kind = "basket"
 at = [760, 12]
@@ -47,8 +58,8 @@ kind = "ramp"
 length = 200
 
 [[solution]]
-title = "A flat bridge"
-steps = [{ take = "ramp", to = [320, 380] }]
+title = "Touch the crown"
+steps = [{ take = "ramp", to = [270, 332] }]
 
 [[solution]]
 title = "A steeper bridge"

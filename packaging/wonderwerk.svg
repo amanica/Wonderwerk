@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- A ball rolls down a ramp towards a basket, past a crown: the game in one picture. -->
+  <rect x="8" y="8" width="240" height="240" rx="44" fill="#f5f0e1" stroke="#28282d" stroke-width="8"/>
+  <line x1="34" y1="92" x2="170" y2="150" stroke="#6e4220" stroke-width="26" stroke-linecap="round"/>
+  <line x1="34" y1="92" x2="170" y2="150" stroke="#c27c43" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="44" cy="96" r="4.5" fill="#f5f0e1"/>
+  <circle cx="160" cy="146" r="4.5" fill="#f5f0e1"/>
+  <circle cx="96" cy="75" r="27" fill="#28282d"/>
+  <circle cx="96" cy="75" r="21" fill="#cd3c32"/>
+  <line x1="96" y1="75" x2="114" y2="66" stroke="#28282d" stroke-width="6" stroke-linecap="round"/>
+  <path d="M150 176 V218 H226 V176" fill="none" stroke="#424e5a" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M174 88 H222 V54 L210 68 L198 46 L186 68 L174 54 Z"
+        fill="#ffcd46" stroke="#b8902a" stroke-width="3.5" stroke-linejoin="round"/>
+  <circle cx="198" cy="46" r="4" fill="#ffcd46" stroke="#b8902a" stroke-width="2.5"/>
+</svg>

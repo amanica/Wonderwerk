@@ -1,5 +1,6 @@
 "    start!(workbench)\n\nRun the machine, or let it continue after a pause. Once everything has stopped, run it again."
 function start!(workbench::Workbench)
+    workbench.before_start_over = nothing
     release!(workbench)
     workbench.pointed = nothing
     workbench.selected = nothing
@@ -10,7 +11,7 @@ function start!(workbench::Workbench)
     workbench.to_scroll = Point(0, 0)
     is_finished(workbench) && (workbench.machine = nothing)
     is_running(workbench) ||
-        (workbench.machine = Machine(copy(visible_parts(workbench)), ChipmunkWorld()))
+        (workbench.machine = with_crown(Machine(copy(visible_parts(workbench)), ChipmunkWorld()), workbench))
     achieve!(workbench, STARTED)
     return nothing
 end
@@ -38,6 +39,7 @@ end
 "    start_over!(workbench)\n\nUndo all changes: every part goes back to where the quest has it."
 function start_over!(workbench::Workbench)
     stop!(workbench)
+    workbench.before_start_over = (workbench.placed, workbench.inventory)
     workbench.placed = copy.(workbench.quest.movable)
     workbench.inventory = copy.(workbench.quest.inventory)
     workbench.held = nothing
@@ -48,6 +50,34 @@ function start_over!(workbench::Workbench)
     workbench.skipped_boxes = 0
     workbench.tool = NO_TOOL
     return nothing
+end
+
+"    rewind_or_undo!(workbench)\n\nRewind; right after starting over, bring back what was built before."
+function rewind_or_undo!(workbench::Workbench)
+    before, quest = workbench.before_start_over, workbench.quest
+    workbench.before_start_over = nothing
+    is_untouched = changed_parts(workbench) == 0 && length(workbench.inventory) == length(quest.inventory)
+    if before === nothing || is_running(workbench) || !is_untouched
+        stop!(workbench)
+        return nothing
+    end
+    workbench.placed, workbench.inventory = before
+    return nothing
+end
+
+"    broken_count(workbench)\n\nHow many bricks broke in this run; nothing until one does."
+function broken_count(workbench::Workbench)
+    machine = workbench.machine
+    machine === nothing && return nothing
+    broken = machine.bricks_at_start - length(machine.brick_numbers)
+    return broken == 0 ? nothing : broken
+end
+
+"    broken_crown(workbench)\n\nWhether the crown beside the broken count is lit; nothing without a goal of breaking bricks."
+function broken_crown(workbench::Workbench)
+    bonus, machine = workbench.quest.bonus, workbench.machine
+    (bonus === nothing || bonus.broken_bricks == 0) && return nothing
+    return machine !== nothing && machine.broken_bricks >= bonus.broken_bricks
 end
 
 play_or_pause!(workbench::Workbench) =
@@ -67,6 +97,39 @@ end
 function is_solved(workbench::Workbench)
     machine = workbench.machine
     return machine !== nothing && is_solved(machine)
+end
+
+"    has_earned_bonus(workbench)\n\nWhether this run solved the quest and met its bonus goal too."
+function has_earned_bonus(workbench::Workbench)
+    bonus, machine = workbench.quest.bonus, workbench.machine
+    (bonus === nothing || machine === nothing || !is_solved(machine)) && return false
+    touched = bonus.crown === nothing || machine.has_touched_crown
+    broke = machine.broken_bricks >= bonus.broken_bricks
+    return touched && broke && changed_parts(workbench) <= bonus.most_parts
+end
+
+"""
+    inventory_crown(workbench)
+
+Whether the crown beside the inventory is lit: true while the player has used no more parts than the bonus
+goal allows. Nothing when the goal does not count parts.
+"""
+function inventory_crown(workbench::Workbench)
+    bonus = workbench.quest.bonus
+    (bonus === nothing || bonus.most_parts == typemax(Int)) && return nothing
+    return changed_parts(workbench) <= bonus.most_parts
+end
+
+with_crown(machine::Machine, workbench::Workbench) =
+    (machine.crown = bonus_crown(workbench.quest.bonus); machine)
+
+# Parts from the inventory, and parts that are no longer as the quest has them.
+function changed_parts(workbench::Workbench)
+    original = workbench.quest.movable
+    return count(workbench.placed) do named
+        index = findfirst(other -> other.name == named.name, original)
+        return index === nothing || numbers(original[index].part) != numbers(named.part)
+    end
 end
 
 function take_sounds!(workbench::Workbench)

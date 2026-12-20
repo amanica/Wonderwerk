@@ -44,7 +44,7 @@ end
 function handle_keys!(game::Game, workbench::Workbench)
     is_key(key::Char) = Raylib.is_key_pressed(Int(key))
     Raylib.is_key_pressed(Raylib.SPACE) && play_or_pause!(workbench)
-    is_key('R') && stop!(workbench)
+    is_key('R') && rewind_or_undo!(workbench)
     Raylib.is_key_pressed(Raylib.BACKSPACE) && start_over!(workbench)
     is_key('Q') && act!(workbench, TURN_ANTICLOCKWISE)
     is_key('E') && act!(workbench, TURN_CLOCKWISE)

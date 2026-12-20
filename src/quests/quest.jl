@@ -11,9 +11,9 @@ Base.copy(n::Named) = Named(n.name, copy(n.part))
 "What a player has done so far."
 @enum Progress MOVED TURNED TAKEN STARTED RESET ZOOMED RESIZED SELECTED SPED_UP
 
-"Advice that is shown until the player has done what it says."
+"Advice that is shown until the player has done what it says, or without `until` until the quest is solved."
 struct Hint
-    until::Progress
+    until::Union{Nothing,Progress}
     text::String
 end
 
@@ -41,6 +41,25 @@ end
 "The width and height of a world, unless its quest says otherwise."
 const USUAL_WORLD = Point(900, 600)
 
+"""
+An extra challenge, which earns a crown once the quest is solved. The player may place or change at most
+`most_parts` parts, a ball has to touch the `crown`, if there is one, and at least `broken_bricks` bricks
+have to break.
+"""
+struct Bonus
+    goal::String
+    most_parts::Int
+    crown::Union{Nothing,Point}
+    broken_bricks::Int
+end
+Bonus(goal::String; most_parts::Int=typemax(Int), crown=nothing, broken_bricks::Int=0) =
+    Bonus(goal, most_parts, crown, broken_bricks)
+
+bonus_crown(bonus::Bonus) = bonus.crown
+bonus_crown(::Nothing) = nothing
+bonus_goal(bonus::Bonus) = bonus.goal
+bonus_goal(::Nothing) = ""
+
 "One puzzle: a goal, fixed parts, parts to move and an inventory of parts to add."
 struct Quest
     title::String
@@ -52,6 +71,7 @@ struct Quest
     controls::Vector{Control}
     hints::Vector{Hint}
     solutions::Vector{Solution}
+    bonus::Union{Nothing,Bonus}
 end
 
 function Quest(
@@ -64,6 +84,7 @@ function Quest(
     controls=collect(instances(Control)),
     hints=Hint[],
     solutions=Solution[],
+    bonus=nothing,
 )
     named(pairs) = Named[Named(name, part) for (name, part) in pairs]
     return Quest(
@@ -76,6 +97,7 @@ function Quest(
         controls,
         hints,
         solutions,
+        bonus,
     )
 end
 

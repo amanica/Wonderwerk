@@ -16,5 +16,10 @@ const RESET_BUTTON = Area(916, 246, 84, 36)
 const START_OVER_BUTTON = Area(1008, 246, 96, 36)
 const SPEED_SLIDER = Area(916, 290, 84, 36)
 const CLOSE_BUTTON = Area(1076, 12, 28, 28)
+# In the top left corner of the board, where nothing else is.
+const BROKEN_COUNT = Area(12, 10, 110, 24)
+const BROKEN_CROWN = Area(126, 9, 28, 26)
+# Just right of the word Inventory.
+const INVENTORY_CROWN = Area(1022, 336, 28, 26)
 const NEXT_BUTTON = Area(1008, 290, 96, 36)
 inventory_slot(index::Int) = Area(916, 364 + 68 * (index - 1), 188, 60)

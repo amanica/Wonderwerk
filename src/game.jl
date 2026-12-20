@@ -4,6 +4,8 @@ mutable struct Game
     current::Int
     workbench::Union{Nothing,Workbench}
     done::Vector{Bool}
+    # Whose bonus goal was met.
+    crowns::Vector{Bool}
     # Width and height of the window.
     window::Point
     folder::String
@@ -15,13 +17,21 @@ end
 function Game(campaign::Campaign=first(campaigns()); folder::String="")
     solved = read_solved(folder)
     done = Bool[quest_hash(quest) in solved for quest in campaign.quests]
-    return Game(campaign, 0, nothing, done, Point(USUAL_WIDTH, USUAL_HEIGHT), folder, 0.0)
+    crowned = read_crowned(folder)
+    crowns = Bool[quest.bonus !== nothing && bonus_hash(quest) in crowned for quest in campaign.quests]
+    return Game(campaign, 0, nothing, done, crowns, Point(USUAL_WIDTH, USUAL_HEIGHT), folder, 0.0)
 end
 
 quest_card(index::Int) = Area(60, 84 + 48 * (index - 1), 700, 44)
 
 is_choosing(game::Game) = game.workbench === nothing
 is_done(game::Game, index::Int) = game.done[index]
+
+"Whether the player ever met the bonus goal of this quest."
+has_crown(game::Game, index::Int) = game.crowns[index]
+
+# Where on a quest card its crown is.
+crown_area(card::Area) = Area(card.x + card.width - 88, card.y + 8, 28, 28)
 
 "A quest opens once all before it are solved. A solved one stays open if an earlier one changes."
 is_unlocked(game::Game, index::Int) = game.done[index] || all(game.done[1:(index - 1)])
@@ -82,6 +92,10 @@ function advance!(game::Game, seconds::Real)
         game.done[game.current] = true
         save_solved(game.folder, workbench.quest)
     end
+    if has_earned_bonus(workbench) && !game.crowns[game.current]
+        game.crowns[game.current] = true
+        save_crown(game.folder, workbench.quest)
+    end
     return nothing
 end
 
@@ -105,7 +119,10 @@ function tooltip(game::Game, at::Point)
     if workbench === nothing
         index = card_at(game, at)
         is_open = index === nothing || is_unlocked(game, index)
-        return is_open ? "" : "First solve the quests above"
+        is_open || return "First solve the quests above"
+        bonus = index === nothing ? nothing : game.campaign.quests[index].bonus
+        is_on_crown = index !== nothing && contains(crown_area(quest_card(index)), at)
+        return bonus !== nothing && is_on_crown ? "Bonus: $(bonus_goal(bonus))" : ""
     end
     contains(CLOSE_BUTTON, to_panel(workbench.view, at)) && return "Back to the quests (ESC)"
     can_go_on(game) && contains(NEXT_BUTTON, to_panel(workbench.view, at)) && return "Next quest (N)"

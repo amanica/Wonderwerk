@@ -250,6 +250,44 @@ function shouldStartLevelOverWithEverythingWhereItBegan()
     return nothing
 end
 
+# Start over sits right beside rewind, so a slip of the mouse can be undone.
+function shouldUndoStartOverWithRewindRightAfterIt()
+    #given
+    quest = bridge_quest()
+    workbench = Workbench(quest)
+    take!(workbench, 1, Point(320, 380))
+    release!(workbench)
+    built = length(workbench.placed)
+    start!(workbench)
+    click!(workbench, middle_of(START_OVER_BUTTON))
+
+    #when
+    click!(workbench, middle_of(RESET_BUTTON))
+
+    #then
+    @test length(workbench.placed) == built
+    @test length(inventory(workbench)) == length(quest.inventory) - 1
+    @test !is_running(workbench)
+    return nothing
+end
+
+function shouldNotUndoStartOverOnceSomethingChanged()
+    #given
+    quest = bridge_quest()
+    workbench = Workbench(quest)
+    take!(workbench, 1, Point(320, 380))
+    release!(workbench)
+    click!(workbench, middle_of(START_OVER_BUTTON))
+    start!(workbench)
+
+    #when
+    click!(workbench, middle_of(RESET_BUTTON))
+
+    #then
+    @test length(inventory(workbench)) == length(quest.inventory)
+    return nothing
+end
+
 function shouldExplainTheDifferenceBetweenRewindAndStartOver()
     #given
     workbench = Workbench(practice_quest())
@@ -587,6 +625,8 @@ function shouldZoomWithTheButtonsWhileRunning()
 end
 
 control_tests = [
+    shouldUndoStartOverWithRewindRightAfterIt,
+    shouldNotUndoStartOverOnceSomethingChanged,
     shouldKeepZoomButtonsAtTheBottomRight,
     shouldZoomAroundTheMiddleWithTheButtons,
     shouldShowTheWholeLevelWithTheButton,

@@ -374,7 +374,41 @@ function shouldMoveOnFromSelectHintOnceAPartIsTapped()
     return nothing
 end
 
+function shouldRewindWhenBackgroundIsTapped()
+    for seconds in (1.0, 30.0)
+        #given
+        workbench = Workbench(practice_quest())
+        start!(workbench)
+        advance!(workbench, seconds)
+
+        #when
+        tap!(workbench, empty_spot(workbench))
+
+        #then
+        @test workbench.machine === nothing
+    end
+    return nothing
+end
+
+# Dragging the background looks elsewhere, and the machine runs on.
+function shouldNotRewindWhenBackgroundIsDragged()
+    #given
+    workbench = zoomed_in(tall_quest())
+    start!(workbench)
+    advance!(workbench, 0.5)
+    from = middle_of(board(workbench.view))
+
+    #when
+    drag_on_screen!(workbench, from, from + Point(0, 100))
+
+    #then
+    @test Wonderwerk.is_running(workbench)
+    return nothing
+end
+
 touch_tests = [
+    shouldRewindWhenBackgroundIsTapped,
+    shouldNotRewindWhenBackgroundIsDragged,
     shouldMoveOnFromSelectHintOnceAPartIsTapped,
     shouldTellFingerFromMouse,
     shouldPressRoundButtonWhenFingerLandsBesideIt,

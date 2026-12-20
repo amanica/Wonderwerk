@@ -46,8 +46,8 @@ While the machine runs, the view then flies after a ball like a drone: the furth
 from the middle, the harder it speeds up, and it brakes before the end of the world. It
 stays with that ball until it stops, and only then goes to another that still moves, so it does not
 hop about when much happens at once. Scrolling by hand, dragging a scroll bar or empty space, or using the minimap
-stops this, and so does moving the mouse. After a second without input the view
-slowly picks it up again.
+stops this, and so does moving the mouse, except over the play button: playing follows at once. After
+a second without input the view slowly picks it up again.
 
 At a higher speed the game takes more of the same steps for each frame, so a machine ends the same way.
 

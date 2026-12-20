@@ -64,6 +64,8 @@ mutable struct Workbench
     # How many seconds the player has needed no hint, and how many hints were passed over since.
     idle::Float64
     skipped_hints::Int
+    # What was built before starting over, while nothing has changed since.
+    before_start_over::Union{Nothing,Tuple{Vector{Named},Vector{Named}}}
 end
 
 Workbench(quest::Quest) = Workbench(
@@ -94,6 +96,7 @@ Workbench(quest::Quest) = Workbench(
     1,
     0,
     0,
+    nothing,
 )
 
 # Without a quest, every part that can move may be moved.

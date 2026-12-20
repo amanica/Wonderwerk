@@ -13,7 +13,7 @@ end
 function hint(workbench::Workbench)
     is_solved(workbench) && return ""
     hints, skipped = workbench.quest.hints, workbench.skipped_hints
-    open = Hint[hint for hint in hints if !(hint.until in workbench.progress)]
+    open = Hint[hint for hint in hints if hint.until === nothing || !(hint.until in workbench.progress)]
     isempty(open) || return open[mod1(skipped + 1, length(open))].text
     # All were followed, so this only reminds a player who is stuck.
     return skipped == 0 || isempty(hints) ? "" : hints[mod1(skipped, length(hints))].text

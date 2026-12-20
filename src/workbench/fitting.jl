@@ -1,5 +1,7 @@
 # Parts cannot overlap. One that is dropped a little into another slides out of it.
 
+# Nothing may lie against the crown, so only what moves can touch it.
+const CROWN_ROOM = 8.0
 # Less than anyone can see.
 const OVERLAP_SLACK = 0.5
 const LONGEST_SLIDE = 30.0
@@ -19,6 +21,8 @@ function obstacles(workbench::Workbench, named::Named)
     for other in workbench.placed
         other === named || append!(found, outlines(other.part))
     end
+    crown = bonus_crown(workbench.quest.bonus)
+    crown === nothing || push!(found, crown_outline(crown, CROWN_ROOM))
     return found
 end
 
@@ -37,7 +41,16 @@ end
 "    overlaps(workbench)
 
 Whether the held part is in the way of another part."
-overlaps(::Workbench) = false
+function overlaps(workbench::Workbench)
+    held = workbench.held
+    return held !== nothing && deepest_way_out(held.part, obstacles(workbench, held)) !== nothing
+end
+
+"Whether `part` covers or touches the crown of the bonus goal."
+function overlaps_crown(workbench::Workbench, part::Movable)
+    crown = bonus_crown(workbench.quest.bonus)
+    return crown !== nothing && deepest_way_out(part, [crown_outline(crown, CROWN_ROOM)]) !== nothing
+end
 
 fits(workbench::Workbench, named::Named) =
     deepest_way_out(named.part, obstacles(workbench, named)) === nothing

@@ -1,1 +1,7 @@
 title = "Tutorial"
+
+# What a quest unlocks for itself and every quest after it.
+[unlocks]
+01-into-the-basket = ["turning"]
+02-bridge-the-gap = ["inventory"]
+05-the-long-way-down = ["speeding"]

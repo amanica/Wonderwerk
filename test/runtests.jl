@@ -23,6 +23,7 @@ include("workbench/overlap_tests.jl")
 include("quests/quest_tests.jl")
 include("progress_tests.jl")
 include("game_tests.jl")
+include("bonus_tests.jl")
 include("workbench/view_tests.jl")
 
 const ALL_TESTS = [
@@ -48,6 +49,7 @@ const ALL_TESTS = [
     quest_tests
     progress_tests
     game_tests
+    bonus_tests
     view_tests
 ]
 

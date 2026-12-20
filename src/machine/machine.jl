@@ -50,6 +50,12 @@ mutable struct Machine{W<:World}
     steps::Int
     solved::Bool
     sounds::Vector{Sound}
+    # Where the crown of the bonus goal is, and whether something touched it before the goal was reached.
+    crown::Union{Nothing,Point}
+    has_touched_crown::Bool
+    # How many bricks there were, and how many had broken when the goal was reached.
+    bricks_at_start::Int
+    broken_bricks::Int
 end
 
 "    Machine(parts)\n\nBuild a machine from copies of `parts`."
@@ -92,6 +98,10 @@ function Machine(parts::Layout, world::World)
         0,
         false,
         Sound[],
+        nothing,
+        false,
+        length(brick_bodies),
+        0,
     )
 end
 
@@ -175,11 +185,23 @@ function step!(machine::Machine)
         distance(velocity(world, body), old) > KNOCK_SPEED && push!(machine.sounds, KNOCK)
     end
     break_bricks!(machine, before[(length(machine.ball_bodies) + 1):end])
+    if !machine.solved
+        machine.has_touched_crown |= is_touching_crown(machine)
+        machine.broken_bricks = machine.bricks_at_start - length(machine.brick_numbers)
+    end
     if !machine.solved && any(holds(b, ball) for b in machine.parts.baskets, ball in machine.parts.balls)
         machine.solved = true
         push!(machine.sounds, CHIME)
     end
     return nothing
+end
+
+function is_touching_crown(machine::Machine)
+    crown = machine.crown
+    crown === nothing && return false
+    mark = crown_outline(crown)
+    # A brick could simply be dropped onto it.
+    return any(ball -> way_out(only(outlines(ball)), mark) !== nothing, machine.parts.balls)
 end
 
 # A brick that falls further than this, in pixels, breaks when it lands on something hard.

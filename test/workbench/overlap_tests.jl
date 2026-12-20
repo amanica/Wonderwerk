@@ -146,7 +146,26 @@ function shouldTellWhileHeldPartOverlapsAnother()
     return nothing
 end
 
+# The brick lies on the right half of the plank, which can only go down.
+function shouldTellWhichWayAPartCannotTurn()
+    #given
+    workbench = Workbench([Ramp(300, 300, 0, 200), Brick(370, 326, 0)])
+    plank = only(named for named in workbench.placed if named.part isa Ramp)
+    before = plank.part.angle
+
+    #when
+    blocked(turns) = Wonderwerk.is_turn_blocked(workbench, plank, turns)
+
+    #then
+    @test blocked(-1)
+    @test !blocked(1)
+    @test plank.part.angle == before
+    @test !Wonderwerk.is_running(workbench)
+    return nothing
+end
+
 overlap_tests = [
+    shouldTellWhichWayAPartCannotTurn,
     shouldTellWhileHeldPartOverlapsAnother,
     shouldLiftBrickThatIsTurnedOnTheFloor,
     shouldSlideDroppedPartOutOfAnother,

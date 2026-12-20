@@ -18,4 +18,7 @@ if [ ! -x "$app/wonderwerk" ]; then
     rm -rf "$unpacking"
     trap - EXIT
 fi
+if [ "${1:-}" = --install ]; then
+    exec "$app/add-to-menu.sh" "$0"
+fi
 exec "$app/wonderwerk" "$@"

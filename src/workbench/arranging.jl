@@ -94,6 +94,8 @@ end
 function finish_tap!(workbench::Workbench)
     workbench.press === nothing && return nothing
     workbench.press = nothing
+    # A tap on the background rewinds, as R does.
+    workbench.held === nothing && workbench.tool == EMPTY_SPACE && stop!(workbench)
     workbench.selected = workbench.held
     workbench.held === nothing || achieve!(workbench, SELECTED)
     workbench.pointed = workbench.held
@@ -167,6 +169,20 @@ turned(brick::Brick, turns::Int) = brick.angle - turns * BRICK_TURN
 turned(ramp::Ramp, turns::Int) = ramp.angle - turns * TURN_STEP
 turned(seesaw::Seesaw, turns::Int) =
     clamp(seesaw.angle - turns * TURN_STEP, -SEESAW_TURNS * TURN_STEP, SEESAW_TURNS * TURN_STEP)
+
+"    is_turn_blocked(workbench, named, turns)\n\nWhether turning would run the part into another, so that it cannot turn."
+function is_turn_blocked(workbench::Workbench, named::Named, turns::Int)
+    part = named.part
+    angle = turned(part, turns)
+    angle ≈ part.angle && return false
+    before, at = part.angle, middle(part)
+    part.angle = angle
+    # Like turning itself: a brick may rise a little to make room.
+    blocked = !(part isa Brick ? slide_to_fit!(workbench, named) : fits(workbench, named))
+    part.angle = before
+    place!(part, at)
+    return blocked
+end
 
 # Returns whether the part turned.
 function turn!(workbench::Workbench, named::Named, turns::Int)

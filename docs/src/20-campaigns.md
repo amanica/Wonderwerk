@@ -9,8 +9,16 @@ Quests are played in order: each one opens once all before it are solved. The tu
 
 Only simple parts. Each quest teaches one thing, with hints that move on once the player has done
 what they say. Without input for ten seconds the next hint shows instead. Controls stay hidden until a quest needs them, so that the screen starts simple.
-A quest can unlock a control for itself and every quest after it, as The long way down does for the speed
-slider. Making bricks shorter is kept for a later quest.
+`campaign.toml` says which quest unlocks which control, for itself and every quest after it. Making
+bricks shorter is kept for a later quest.
+
+Every quest has a bonus goal, which earns a crown in the quest list. Mostly a ball has to touch a faint crown
+on its way, which the obvious solution misses; in brick quests it is fewer bricks, and in Too big
+breaking both bricks. Earning it makes a crown grow out of the middle of the screen.
+When the goal counts parts, a crown beside the word Inventory stays lit while the player is within it.
+Once a brick breaks, a count shows in the top left of the board; with a goal of breaking bricks, a
+crown beside it lights up when enough have broken. The crown counts only
+for balls, because a brick could simply be dropped onto it, and no part can be placed against it.
 
 | Quest | Teaches |
 |---|---|
@@ -47,9 +55,9 @@ a complete example.
 |---|---|
 | `title`, `goal` | what the player reads |
 | `world` | width and height of the level; `[900, 600]` if left out |
-| `controls` | what the player can do besides dragging and playing: `turning`, `inventory`, `resizing`, `zooming`, `speeding`; all of them if left out |
-| `unlocks` | controls for this quest and all later ones in the campaign |
-| `[[hint]]` | advice, shown until the player has `moved`, `turned`, `taken`, `started`, `reset`, `resized`, `selected` a part, `zoomed` in or `sped_up` |
+| `controls` | what the player can do besides dragging and playing: `turning`, `inventory`, `resizing`, `zooming`, `speeding`. In a campaign only those this quest alone has, besides what `campaign.toml` unlocks; on its own all of them if left out |
+| `[bonus]` | `goal` in words, and `crown` (where a ball has to touch it), `most_parts` (how many parts the player may place or change) or `broken_bricks` (how many have to break first) |
+| `[[hint]]` | advice, shown until the player has `moved`, `turned`, `taken`, `started`, `reset`, `resized`, `selected` a part, `zoomed` in or `sped_up`; without `until` it stays until the quest is solved |
 | `[[fixed]]` | parts the player cannot change; planks get bolts |
 | `[[movable]]` | named parts on the board that the player may change, drawn with a blue outline |
 | `[[inventory]]` | named parts the player may add |
@@ -75,6 +83,7 @@ When it lands with the middle third of its length on an edge, 150 is enough.
 - It has two solutions that differ in which parts they change, or how. The same part in another
   place does not count.
 - Each solution is carried out with the player's own actions, from the starting position, and works.
+- If it has a bonus goal, one solution meets it and another does not.
 - Each solution has wiggle room: every part in it can be 5 and 10 pixels off, in eight directions,
   and it still works.
 

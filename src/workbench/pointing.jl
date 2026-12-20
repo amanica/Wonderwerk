@@ -101,7 +101,9 @@ function sense_finger!(workbench::Workbench, at::Point, is_down::Bool)
     mouse = workbench.mouse
     moved = distance(at, mouse.at)
     mouse.has_started &= is_down
-    if moved > 0 || (is_down && !mouse.has_started)
+    # A hand that clicks play moves the mouse a little, which is no wish to look elsewhere.
+    is_on_play = contains(PLAY_BUTTON, to_panel(workbench.view, at))
+    if !is_on_play && (moved > 0 || (is_down && !mouse.has_started))
         workbench.quiet = 0.0
     end
     if !mouse.is_down
@@ -145,7 +147,7 @@ function click!(workbench::Workbench, at::Point)
     elseif contains(PLAY_BUTTON, in_panel)
         play_or_pause!(workbench)
     elseif contains(RESET_BUTTON, in_panel)
-        stop!(workbench)
+        rewind_or_undo!(workbench)
     elseif contains(START_OVER_BUTTON, in_panel)
         start_over!(workbench)
     elseif contains(board(workbench.view), at)
@@ -175,6 +177,22 @@ function tooltip(workbench::Workbench, at::Point)
     zoom_action == ZOOM_IN && return "Zoom in (Ctrl + wheel up)"
     tool_at(workbench, at) == MAP && return "Click or drag to look there"
     tool_at(workbench, at) == MAP_EDGE && return "Drag to move the map"
+    crown = bonus_crown(workbench.quest.bonus)
+    is_on_crown =
+        crown !== nothing &&
+        contains(board(workbench.view), at) &&
+        distance(to_world(workbench.view, at), crown) < CROWN_SIZE + CROWN_ROOM
+    is_on_crown && return "Bonus: $(bonus_goal(workbench.quest.bonus))"
+    is_on_parts_crown =
+        inventory_crown(workbench) !== nothing &&
+        has_control(workbench, INVENTORY) &&
+        contains(INVENTORY_CROWN, to_panel(workbench.view, at))
+    is_on_parts_crown && return "Bonus: $(bonus_goal(workbench.quest.bonus))"
+    is_on_broken_crown =
+        broken_count(workbench) !== nothing &&
+        broken_crown(workbench) !== nothing &&
+        contains(BROKEN_CROWN, at)
+    is_on_broken_crown && return "Bonus: $(bonus_goal(workbench.quest.bonus))"
     in_panel = to_panel(workbench.view, at)
     if contains(PLAY_BUTTON, in_panel)
         can_pause(workbench) && return "Pause (SPACE)"

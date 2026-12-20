@@ -1,6 +1,9 @@
 title = "Drop a brick"
 goal = "Get the ball over the wall and into the basket."
-controls = ["turning", "inventory"]
+
+[bonus]
+goal = "Get the ball to touch the crown on its way."
+crown = [580, 420]
 
 [[hint]]
 until = "taken"
@@ -79,11 +82,12 @@ steps = [
 ]
 
 [[solution]]
-title = "Upright brick"
+title = "Touch the crown"
 steps = [
-    { take = "brick", to = [230, 300] },
+    { take = "brick", to = [255.4, 286.7] },
     { turn = "brick", clockwise = 2 },
-    { take = "ramp", to = [650, 450] },
+    { take = "ramp", to = [664.2, 489.8] },
     { turn = "ramp", clockwise = 3 },
-    { move = "ramp", to = [640, 150] },
+    { move = "ramp", to = [651, 171.6] },
+    { turn = "ramp", clockwise = 1 },
 ]

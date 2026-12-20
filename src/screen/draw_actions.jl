@@ -73,7 +73,8 @@ function draw_spots(workbench::Workbench, mouse::Point)
             draw_put_back(spot.at, DARK)
         else
             clockwise = spot.action == TURN_CLOCKWISE
-            draw_turn_arrow(spot.at, clockwise, clockwise ? BLUE : ORANGE)
+            blocked = is_turn_blocked(workbench, pointed, clockwise ? 1 : -1)
+            draw_turn_arrow(spot.at, clockwise, blocked ? RED : MOVABLE)
         end
     end
     return nothing

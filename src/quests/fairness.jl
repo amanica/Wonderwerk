@@ -52,6 +52,11 @@ function solves!(workbench::Workbench)
     return false
 end
 
+function earns_bonus(quest::Quest, solution::Solution)
+    workbench = Workbench(quest)
+    return carry_out!(workbench, solution) && solves!(workbench) && has_earned_bonus(workbench)
+end
+
 function solves_when_off(quest::Quest, solution::Solution, name::String, off::Point)
     workbench = Workbench(quest)
     carry_out!(workbench, solution) || return false
@@ -79,6 +84,7 @@ end
 changes(solution::Solution) = sort!(unique([(Int(s.kind), s.part) for s in solution.steps]))
 
 # Whether the player has what it takes to do this.
+can_achieve(::Quest, ::Nothing) = true
 function can_achieve(quest::Quest, progress::Progress)
     progress == TURNED && return TURNING in quest.controls
     progress == TAKEN && return INVENTORY in quest.controls
@@ -94,6 +100,11 @@ function problems(quest::Quest)
     length(quest.solutions) >= 2 || push!(found, "it needs two solutions")
     allunique(changes.(quest.solutions)) ||
         push!(found, "solutions are alike: they do the same things to the same parts")
+    if quest.bonus !== nothing
+        earned = Bool[earns_bonus(quest, solution) for solution in quest.solutions]
+        any(earned) || push!(found, "no solution earns the bonus")
+        all(earned) && push!(found, "every solution earns the bonus, so it is no challenge")
+    end
     for hint in quest.hints
         can_achieve(quest, hint.until) ||
             push!(found, "the hint \"$(hint.text)\" is about a control that the player does not have")
