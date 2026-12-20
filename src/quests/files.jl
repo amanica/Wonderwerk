@@ -4,6 +4,14 @@ using TOML: TOML
 
 to_point(at) = Point(at[1], at[2])
 
+# The value of an enum that is written in lower case in the file.
+function read_word(choices::Type, word)
+    for choice in instances(choices)
+        lowercase(string(choice)) == word && return choice
+    end
+    return error("unknown $(lowercase(string(nameof(choices)))): \"$word\"")
+end
+
 function read_part(d)
     kind = get(d, "kind", "")
     x, y = get(d, "at", (0, 0))
@@ -24,13 +32,6 @@ function read_step(d)
     return error("a step needs move, take or turn: $d")
 end
 
-function read_progress(word)
-    for progress in instances(Progress)
-        lowercase(string(progress)) == word && return progress
-    end
-    return error("unknown progress: \"$word\"")
-end
-
 "    read_quest(text)\n\nThe quest described by `text` in the format of the files in `quests`."
 function read_quest(text::String)
     d = TOML.parse(text)
@@ -39,10 +40,11 @@ function read_quest(text::String)
     return Quest(
         d["title"],
         d["goal"];
+        world=to_point(get(d, "world", (USUAL_WORLD.x, USUAL_WORLD.y))),
         fixed=Part[read_part(p) for p in list("fixed")],
         movable=named("movable"),
         inventory=named("inventory"),
-        hints=Hint[Hint(read_progress(h["until"]), h["text"]) for h in list("hint")],
+        hints=Hint[Hint(read_word(Progress, h["until"]), h["text"]) for h in list("hint")],
         solutions=Solution[Solution(s["title"], read_step.(s["steps"])) for s in list("solution")],
     )
 end
@@ -59,6 +61,6 @@ function read_campaign(folder::String)
     return Campaign(TOML.parsefile(joinpath(folder, "campaign.toml"))["title"], quests)
 end
 
-const CAMPAIGNS = [read_campaign(joinpath(@__DIR__, "..", "quests", name)) for name in ("tutorial",)]
+const CAMPAIGNS = [read_campaign(joinpath(@__DIR__, "..", "..", "quests", name)) for name in ("tutorial",)]
 
 campaigns() = CAMPAIGNS

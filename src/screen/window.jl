@@ -1,0 +1,50 @@
+# Wide enough for the longest hint on one line.
+const LEAST_WIDTH = 1020
+const LEAST_HEIGHT = 560
+
+open_window(title::String) =
+    Raylib.open_window(USUAL_WIDTH, USUAL_HEIGHT, LEAST_WIDTH, LEAST_HEIGHT, title)
+
+struct Speaker
+    knock::Raylib.Sound
+    chime::Raylib.Sound
+end
+Speaker() = Speaker(Raylib.load_sound(wav(KNOCK)), Raylib.load_sound(wav(CHIME)))
+
+function play(speaker::Speaker, sounds::Vector{Sound})
+    KNOCK in sounds && Raylib.play(speaker.knock)
+    CHIME in sounds && Raylib.play(speaker.chime)
+    return nothing
+end
+
+is_audible(speaker::Speaker) =
+    Raylib.is_playing(speaker.knock) || Raylib.is_playing(speaker.chime)
+
+# A stall slows the game down instead of making it jump.
+const LONGEST_FRAME = 0.05
+
+function show_frame!(game::Game, speaker::Speaker, textures::Textures, seconds::Float64)
+    handle_input!(game)
+    advance!(game, seconds)
+    workbench = game.workbench
+    workbench === nothing || play(speaker, take_sounds!(workbench))
+    Raylib.start_frame(PAPER)
+    draw(game, Raylib.mouse(), textures)
+    return nothing
+end
+
+"    play_game()\n\nOpen the window and let the player play. Returns whether a window could be opened."
+function play_game()
+    open_window("Wonderwerk")
+    Raylib.is_window_ready() || return false
+    Raylib.maximize_window()
+    game = Game()
+    speaker = Speaker()
+    textures = Textures()
+    while !Raylib.should_close()
+        show_frame!(game, speaker, textures, min(Raylib.frame_seconds(), LONGEST_FRAME))
+        Raylib.end_frame()
+    end
+    Raylib.close_window()
+    return true
+end

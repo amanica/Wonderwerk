@@ -1,62 +1,77 @@
 quest_with_one_spare_ramp() = Quest(
-    "Test", "Any goal"; fixed=[Floor(594), Ramp(600, 300, 0, 100)], inventory=["ramp" => Ramp(0, 0, 0.2, 150)]
+    "Test", "Any goal"; fixed=[Floor(6), Ramp(600, 300, 0, 100)], inventory=["ramp" => Ramp(0, 0, -0.2, 150)]
 )
 
 function shouldTakePartFromInventoryAndDragIt()
+    #given
     workbench = Workbench(quest_with_one_spare_ramp())
 
-    take!(workbench, 1, Point(100, 100))
-    drag!(workbench, Point(300, 200))
+    #when
+    take!(workbench, 1, Point(100, 500))
+    drag!(workbench, Point(300, 400))
     release!(workbench)
 
+    #then
     @test isempty(inventory(workbench))
     placed = last(visible_parts(workbench).ramps)
-    @test (placed.x, placed.y) == (300, 200)
+    @test (placed.x, placed.y) == (300, 400)
     return nothing
 end
 
 function shouldPutHeldPartBackInInventory()
+    #given
     workbench = Workbench(quest_with_one_spare_ramp())
-    take!(workbench, 1, Point(100, 100))
+    take!(workbench, 1, Point(100, 500))
 
+    #when
     put_back!(workbench)
 
+    #then
     @test length(inventory(workbench)) == 1
     @test length(visible_parts(workbench).ramps) == 1
     return nothing
 end
 
 function shouldNotTakePartsWhileRunning()
+    #given
     workbench = Workbench(quest_with_one_spare_ramp())
     start!(workbench)
 
-    take!(workbench, 1, Point(100, 100))
+    #when
+    take!(workbench, 1, Point(100, 500))
 
+    #then
     @test length(inventory(workbench)) == 1
     return nothing
 end
 
 function shouldNotMoveFixedParts()
+    #given
     workbench = Workbench(quest_with_one_spare_ramp())
 
+    #when
     grab!(workbench, Point(600, 300))
-    drag!(workbench, Point(100, 100))
+    drag!(workbench, Point(100, 500))
     turn!(workbench, Point(600, 300), 1)
 
+    #then
     fixed = first(visible_parts(workbench).ramps)
     @test (fixed.x, fixed.y, fixed.angle) == (600, 300, 0)
     return nothing
 end
 
 function shouldPutPartBackWhenDroppedOutsideTheBoard()
+    #given
     workbench = Workbench(quest_with_one_spare_ramp())
-    take!(workbench, 1, Point(100, 100))
+    take!(workbench, 1, Point(100, 500))
     release!(workbench)
 
-    grab!(workbench, Point(100, 100))
-    drag!(workbench, Point(1000, 400))
+    #when
+    grab!(workbench, Point(100, 500))
+    drag!(workbench, Point(1000, 200))
     release!(workbench)
 
+    #then
     @test length(inventory(workbench)) == 1
     return nothing
 end

@@ -1,0 +1,65 @@
+is_clickable(game::Game, at::Point) = any(
+    area -> contains(area, at), [quest_card(i) for i in eachindex(game.campaign.quests)]
+)
+is_clickable(workbench::Workbench, at::Point) =
+    workbench.held !== nothing ||
+    movable_at(workbench, at) !== nothing ||
+    spot_at(workbench, at) !== nothing ||
+    slot_at(workbench, at) !== nothing ||
+    any(
+        area -> contains(area, to_panel(workbench.view, at)),
+        (PLAY_BUTTON, RESET_BUTTON, START_OVER_BUTTON, QUESTS_BUTTON),
+    )
+
+const KEY_SCROLL = 12.0
+
+either_down(left, right) = Raylib.is_key_down(left) || Raylib.is_key_down(right)
+
+# The wheel and the arrow keys scroll. With Shift the wheel goes sideways, with Ctrl it zooms.
+function handle_scrolling!(workbench::Workbench, at::Point)
+    view = workbench.view
+    wheel = Raylib.wheel()
+    if either_down(Raylib.LEFT_CONTROL, Raylib.RIGHT_CONTROL)
+        zoom!(workbench, wheel_zoom(wheel), at)
+        Raylib.is_key_pressed(Int('0')) && fit!(view)
+    else
+        is_shifted = either_down(Raylib.LEFT_SHIFT, Raylib.RIGHT_SHIFT)
+        scroll!(view, 1 / view.zoom * wheel_scroll(view, wheel, is_shifted))
+    end
+    across = Raylib.is_key_down(Raylib.RIGHT_ARROW) - Raylib.is_key_down(Raylib.LEFT_ARROW)
+    up = Raylib.is_key_down(Raylib.UP_ARROW) - Raylib.is_key_down(Raylib.DOWN_ARROW)
+    scroll!(view, KEY_SCROLL / view.zoom * Point(across, up))
+    return nothing
+end
+
+function handle_keys!(game::Game, workbench::Workbench)
+    is_key(key::Char) = Raylib.is_key_pressed(Int(key))
+    Raylib.is_key_pressed(Raylib.SPACE) && play_or_pause!(workbench)
+    is_key('R') && stop!(workbench)
+    Raylib.is_key_pressed(Raylib.BACKSPACE) && start_over!(workbench)
+    is_key('Q') && act!(workbench, TURN_ANTICLOCKWISE)
+    is_key('E') && act!(workbench, TURN_CLOCKWISE)
+    is_key('X') && put_back!(workbench)
+    is_key('N') && next_quest!(game)
+    Raylib.is_key_pressed(Raylib.ESCAPE) && choose_quest!(game)
+    return nothing
+end
+
+function handle_input!(game::Game)
+    window = Raylib.window_size()
+    window == game.window || resize!(game, window.x, window.y)
+    at = Raylib.mouse()
+    Raylib.is_pressed(Raylib.LEFT) && click!(game, at)
+    workbench = game.workbench
+    if workbench === nothing
+        Raylib.cursor(is_clickable(game, at) ? Raylib.HAND : Raylib.ARROW)
+        return nothing
+    end
+    handle_scrolling!(workbench, at)
+    drag!(workbench, to_world(workbench.view, at))
+    Raylib.is_released(Raylib.LEFT) && drop!(workbench, at)
+    hover!(workbench, at)
+    Raylib.cursor(is_clickable(workbench, at) ? Raylib.HAND : Raylib.ARROW)
+    handle_keys!(game, workbench)
+    return nothing
+end

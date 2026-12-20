@@ -9,7 +9,7 @@ end
 Base.copy(n::Named) = Named(n.name, copy(n.part))
 
 "What a player has done so far."
-@enum Progress MOVED TURNED TAKEN STARTED RESET
+@enum Progress MOVED TURNED TAKEN STARTED RESET ZOOMED
 
 "Advice that is shown until the player has done what it says."
 struct Hint
@@ -33,10 +33,14 @@ struct Solution
     steps::Vector{Step}
 end
 
+"The width and height of a world, unless its quest says otherwise."
+const USUAL_WORLD = Point(900, 600)
+
 "One puzzle: a goal, fixed parts, parts to move and an inventory of parts to add."
 struct Quest
     title::String
     goal::String
+    world::Point
     fixed::Layout
     movable::Vector{Named}
     inventory::Vector{Named}
@@ -45,10 +49,19 @@ struct Quest
 end
 
 function Quest(
-    title, goal; fixed=Part[], movable=[], inventory=[], hints=Hint[], solutions=Solution[]
+    title,
+    goal;
+    world=USUAL_WORLD,
+    fixed=Part[],
+    movable=[],
+    inventory=[],
+    hints=Hint[],
+    solutions=Solution[],
 )
     named(pairs) = Named[Named(name, part) for (name, part) in pairs]
-    return Quest(title, goal, Layout(fixed), named(movable), named(inventory), hints, solutions)
+    return Quest(
+        title, goal, world, Layout(fixed), named(movable), named(inventory), hints, solutions
+    )
 end
 
 struct Campaign

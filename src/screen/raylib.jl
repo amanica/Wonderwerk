@@ -41,6 +41,28 @@ struct Image
     format::Cint
 end
 
+struct Texture
+    id::Cuint
+    width::Cint
+    height::Cint
+    mipmaps::Cint
+    format::Cint
+end
+
+struct Rectangle
+    x::Cfloat
+    y::Cfloat
+    width::Cfloat
+    height::Cfloat
+end
+
+struct Camera
+    offset::Vector2
+    target::Vector2
+    rotation::Cfloat
+    zoom::Cfloat
+end
+
 struct AutomationEvent
     frame::Cuint
     type::Cuint
@@ -51,17 +73,30 @@ const LEFT = 0
 const RIGHT = 1
 const SPACE = 32
 const ESCAPE = 256
+const BACKSPACE = 259
+const RIGHT_ARROW = 262
+const LEFT_ARROW = 263
+const DOWN_ARROW = 264
+const UP_ARROW = 265
+const LEFT_SHIFT = 340
+const LEFT_CONTROL = 341
+const RIGHT_SHIFT = 344
+const RIGHT_CONTROL = 345
 const NO_KEY = 0
 const ARROW = 0
 const HAND = 4
+const RESIZABLE = 0x04
 const SMOOTH_EDGES = 0x20
 const WAIT_FOR_SCREEN = 0x40
 const WARNINGS_ONLY = 4
+const SMOOTH = 1
+const UNTINTED = Color(255, 255, 255, 255)
 
-function open_window(width, height, title::String)
+function open_window(width, height, least_width, least_height, title::String)
     @ccall libraylib.SetTraceLogLevel(WARNINGS_ONLY::Cint)::Cvoid
-    @ccall libraylib.SetConfigFlags((SMOOTH_EDGES | WAIT_FOR_SCREEN)::Cuint)::Cvoid
+    @ccall libraylib.SetConfigFlags((RESIZABLE | SMOOTH_EDGES | WAIT_FOR_SCREEN)::Cuint)::Cvoid
     @ccall libraylib.InitWindow(width::Cint, height::Cint, title::Cstring)::Cvoid
+    @ccall libraylib.SetWindowMinSize(least_width::Cint, least_height::Cint)::Cvoid
     # Escape goes back to the quests instead of closing the window.
     @ccall libraylib.SetExitKey(NO_KEY::Cint)::Cvoid
     @ccall libraylib.InitAudioDevice()::Cvoid
@@ -77,6 +112,11 @@ end
 is_window_ready() = @ccall libraylib.IsWindowReady()::Bool
 should_close() = @ccall libraylib.WindowShouldClose()::Bool
 frame_seconds() = Float64(@ccall libraylib.GetFrameTime()::Cfloat)
+
+maximize_window() = @ccall libraylib.MaximizeWindow()::Cvoid
+window_size() = Point(
+    @ccall(libraylib.GetScreenWidth()::Cint), @ccall(libraylib.GetScreenHeight()::Cint)
+)
 
 function start_frame(background::Color)
     @ccall libraylib.BeginDrawing()::Cvoid
@@ -102,12 +142,48 @@ text_width(words::String, size) =
     @ccall libraylib.MeasureText(words::Cstring, size::Cint)::Cint
 cursor(shape) = @ccall libraylib.SetMouseCursor(shape::Cint)::Cvoid
 
+# Everything drawn between these two is enlarged by `zoom` and then moved by `by`.
+start_shift(by::Point, zoom=1) = @ccall libraylib.BeginMode2D(
+    Camera(Vector2(by), Vector2(0, 0), 0, zoom)::Camera
+)::Cvoid
+end_shift() = @ccall libraylib.EndMode2D()::Cvoid
+
+# Needs an open window.
+function load_texture(png::Vector{UInt8})
+    image = @ccall libraylib.LoadImageFromMemory(
+        ".png"::Cstring, png::Ptr{UInt8}, length(png)::Cint
+    )::Image
+    texture = @ccall libraylib.LoadTextureFromImage(image::Image)::Texture
+    @ccall libraylib.UnloadImage(image::Image)::Cvoid
+    @ccall libraylib.SetTextureFilter(texture::Texture, SMOOTH::Cint)::Cvoid
+    return texture
+end
+
+# Draws a strip with its middle at `at`. The picture repeats along the strip.
+function strip(texture::Texture, at::Point, angle, length, thickness)
+    shown = length * texture.height / thickness
+    @ccall libraylib.DrawTexturePro(
+        texture::Texture,
+        Rectangle(0, 0, shown, texture.height)::Rectangle,
+        Rectangle(at.x, at.y, length, thickness)::Rectangle,
+        Vector2(length / 2, thickness / 2)::Vector2,
+        rad2deg(angle)::Cfloat,
+        UNTINTED::Color,
+    )::Cvoid
+    return nothing
+end
+
 function mouse()
     at = @ccall libraylib.GetMousePosition()::Vector2
     return Point(at.x, at.y)
 end
 is_pressed(button) = @ccall libraylib.IsMouseButtonPressed(button::Cint)::Bool
 is_released(button) = @ccall libraylib.IsMouseButtonReleased(button::Cint)::Bool
+is_key_down(key) = @ccall libraylib.IsKeyDown(key::Cint)::Bool
+function wheel()
+    turned = @ccall libraylib.GetMouseWheelMoveV()::Vector2
+    return Point(turned.x, turned.y)
+end
 is_key_pressed(key) = @ccall libraylib.IsKeyPressed(key::Cint)::Bool
 
 has_sound() = @ccall libraylib.IsAudioDeviceReady()::Bool

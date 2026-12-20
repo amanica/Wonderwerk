@@ -1,5 +1,6 @@
 # The physics interface. An engine is a World that implements every function below.
 # Bodies are known by number, so nothing of an engine's own leaks out.
+# `y` points up, and positive angles are anticlockwise.
 
 "A place where bodies move and collide."
 abstract type World end

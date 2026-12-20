@@ -40,7 +40,7 @@ Machine(parts::AbstractVector{<:Part}) = Machine(Layout(parts), ChipmunkWorld())
 function Machine(parts::Layout, world::World)
     for floor in parts.floors
         # Surfaces are thick, so the line lies half a thickness below the visible top.
-        y = floor.height + THICKNESS / 2
+        y = floor.height - THICKNESS / 2
         add_surface!(world, Point(-FLOOR_REACH, y), Point(FLOOR_REACH, y))
     end
     for ramp in parts.ramps

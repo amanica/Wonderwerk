@@ -17,18 +17,25 @@ Chipmunk adapter   (later perhaps: Box2D, or our own engine in Julia)
 - Each layer knows only the one below it. The game never mentions Chipmunk or raylib.
 - The game runs without a window, so puzzles can be tested and solved headless.
 
-| File in `src` | Role |
+| In `src` | Role |
 |---|---|
-| `physics.jl` | the physics interface |
-| `chipmunk.jl` | Chipmunk behind that interface |
-| `parts.jl`, `machine.jl` | the parts and the running machine |
-| `quests.jl`, `quest_files.jl` | quests, and reading them from `quests/` |
-| `workbench.jl` | arranging parts, buttons, hints, playing and pausing |
-| `quest_check.jl` | checks that a quest is fair |
+| `physics/` | the physics interface, and Chipmunk behind it |
+| `machine/` | the parts and the running machine |
+| `quests/` | quests, reading them from `quests/`, and checking that they are fair |
+| `workbench/` | arranging parts, buttons, hints, playing and pausing |
 | `game.jl` | choosing a quest and going to the next |
-| `sounds.jl` | computes the sounds |
-| `raylib.jl` | the only file that calls raylib |
-| `window.jl`, `self_test.jl`, `command.jl` | the window, the unattended check and the command line |
+| `screen/` | raylib, drawing, sounds, mouse and keys; only `raylib.jl` calls raylib |
+| `self_test.jl`, `command.jl` | the unattended check and the command line |
+
+The folders in `test` match those in `src`.
+
+## World and screen
+
+Everything in the game is in world positions, where `y` points up. Only `workbench/view.jl` knows
+which part of the world is on the screen, and converts positions for drawing and for the mouse. The
+window can be resized, and the world can be scrolled and zoomed. The panel, the text and the round
+buttons keep their size. Around a world that is smaller than the window, the background and the
+floor simply go on; the edge shows only while a part is held.
 
 ## Physics interface
 
@@ -36,8 +43,8 @@ The interface uses the game's terms and plain numbers; no pointers or engine typ
 Today it covers fixed surfaces, balls, planks that turn around their middle, and reading back
 position, angle and speed. Ropes, pulleys, gears and motors come when a puzzle needs them.
 
-An engine is one concrete world type that implements these functions. The tests go through the
-game, so once there is a second engine the same tests can run against both.
+An engine is one concrete world type that implements these functions. `test/physics` compares simple
+scenes with theory through this interface only, so a second engine can be put through the same tests.
 
 Engines may give slightly different motion. A puzzle is therefore only known to be solvable with
 the engine it was tested on, and changing engine means solving all puzzles again.
@@ -58,3 +65,15 @@ name.
 
 Chipmunk has straight ropes, conveyor belts and geared wheels. Ropes over pulleys are ours. Ropes
 made of links stretch badly under heavy loads, so they are for light things and decoration.
+
+## Later
+
+- **Remembering solved quests:** in `~/.wonderwerk`, by a hash of each quest. The hash covers what
+  affects solving, such as parts, positions and the goal, and not titles or hints. A quest has to be
+  played again only if its hash changed.
+- **Materials:** every plank is wood for now. A second material comes once it behaves differently, with
+  its own weight, bounce and grip, so that what a part looks like tells the player what it does.
+- **Brick:** a heavy block that hardly bounces, to push, drop or stack. It needs loose boxes in the
+  physics interface.
+- **Level editor:** the workbench with every part movable, saving the same quest files. It needs a
+  quest reader in the packaged game, which now reads quests only while it is compiled.

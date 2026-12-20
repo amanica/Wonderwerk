@@ -1,4 +1,4 @@
-"A position or a direction on the screen. `y` points down."
+"A position or a direction. In the world `y` points up; on the screen it points down."
 struct Point
     x::Float64
     y::Float64

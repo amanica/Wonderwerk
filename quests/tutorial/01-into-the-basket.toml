@@ -3,7 +3,7 @@ goal = "Get a ball into the basket."
 
 [[hint]]
 until = "moved"
-text = "Drag something made of wood to another place. Steel parts are fixed."
+text = "Drag a part with a blue outline to another place. The others are fixed."
 
 [[hint]]
 until = "turned"
@@ -15,44 +15,44 @@ text = "Press SPACE to see what happens."
 
 [[hint]]
 until = "reset"
-text = "Press R to put the balls back and try something else."
+text = "Press R to rewind, then try something else."
 
 [[fixed]]
 kind = "floor"
-height = 594
+height = 6
 
 [[fixed]]
 kind = "ball"
-at = [110, 100]
+at = [110, 500]
 radius = 18
 
 [[fixed]]
 kind = "ball"
-at = [60, 60]
+at = [60, 540]
 radius = 12
 
 [[fixed]]
 kind = "basket"
-at = [630, 588]
+at = [630, 12]
 width = 110
 height = 70
 
 [[movable]]
 name = "ramp"
 kind = "ramp"
-at = [230, 220]
-angle = 15
+at = [230, 380]
+angle = -15
 length = 300
 
 [[movable]]
 name = "seesaw"
 kind = "seesaw"
-at = [480, 480]
+at = [480, 120]
 length = 240
 
 [[solution]]
 title = "Bounce off the seesaw"
-steps = [{ move = "seesaw", to = [380, 460] }]
+steps = [{ move = "seesaw", to = [380, 140] }]
 
 [[solution]]
 title = "Flatter ramp"

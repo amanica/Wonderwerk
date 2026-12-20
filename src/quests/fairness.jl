@@ -1,6 +1,7 @@
 # Checks that a quest is fair. Solutions are carried out with the player's own actions.
 
 const SOLVING_SECONDS = 12.0
+const LOOK_SECONDS = 0.25
 
 "The least distance, in pixels, that every part of a solution may be off."
 const WIGGLE_ROOM = 10
@@ -21,8 +22,9 @@ function carry_out!(workbench::Workbench, step::Step)
     index === nothing && return false
     named = workbench.placed[index]
     if step.kind == TURN
-        turn!(workbench, named, step.turns)
-        return named.part isa Ramp && step.turns != 0
+        step.turns == 0 && return false
+        # One click at a time, as a player does; a click that has no effect is not possible.
+        return all(_ -> turn!(workbench, named, sign(step.turns)), 1:abs(step.turns))
     end
     grab!(workbench, middle(named.part))
     workbench.held === named || return false
@@ -36,8 +38,12 @@ carry_out!(workbench::Workbench, solution::Solution) =
 
 function solves!(workbench::Workbench)
     start!(workbench)
-    advance!(workbench, SOLVING_SECONDS)
-    return is_solved(workbench)
+    # Most solutions need only a few seconds, so look often and stop early.
+    for _ in 1:round(Int, SOLVING_SECONDS / LOOK_SECONDS)
+        advance!(workbench, LOOK_SECONDS)
+        is_solved(workbench) && return true
+    end
+    return false
 end
 
 function solves_when_off(quest::Quest, solution::Solution, name::String, off::Point)
@@ -49,18 +55,18 @@ function solves_when_off(quest::Quest, solution::Solution, name::String, off::Po
 end
 
 """
-    wiggle_room(quest, solution)
+    wiggle_room(quest, solution; most)
 
 How many pixels each part of `solution` can be off, in any of eight directions, while it still
-works. Parts are tried one at a time, in steps of 5 pixels.
+works. Parts are tried one at a time, in steps of 5 pixels, up to `most`.
 """
-function wiggle_room(quest::Quest, solution::Solution)
+function wiggle_room(quest::Quest, solution::Solution; most::Int=WIDEST_WIGGLE)
     names = unique(step.part for step in solution.steps)
-    for radius in 0:5:WIDEST_WIGGLE, name in names, eighth in 0:7
+    for radius in 5:5:most, name in names, eighth in 0:7
         off = radius * direction(eighth * pi / 4)
-        solves_when_off(quest, solution, name, off) || return max(0, radius - 5)
+        solves_when_off(quest, solution, name, off) || return radius - 5
     end
-    return WIDEST_WIGGLE
+    return most
 end
 
 changes(solution::Solution) = sort!(unique([(Int(s.kind), s.part) for s in solution.steps]))
@@ -79,7 +85,7 @@ function problems(quest::Quest)
         elseif !solves!(workbench)
             push!(found, "\"$(solution.title)\" does not solve it")
         else
-            room = wiggle_room(quest, solution)
+            room = wiggle_room(quest, solution; most=WIGGLE_ROOM)
             room >= WIGGLE_ROOM ||
                 push!(found, "\"$(solution.title)\" has only $room pixels of wiggle room")
         end

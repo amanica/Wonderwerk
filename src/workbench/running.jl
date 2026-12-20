@@ -1,0 +1,52 @@
+"    start!(workbench)\n\nRun the machine, or let it continue after a pause."
+function start!(workbench::Workbench)
+    release!(workbench)
+    workbench.pointed = nothing
+    workbench.is_paused = false
+    is_running(workbench) ||
+        (workbench.machine = Machine(copy(visible_parts(workbench)), ChipmunkWorld()))
+    achieve!(workbench, STARTED)
+    return nothing
+end
+
+function pause!(workbench::Workbench)
+    workbench.is_paused = is_running(workbench)
+    return nothing
+end
+
+"    stop!(workbench)\n\nStop the machine and put everything back where it was arranged."
+function stop!(workbench::Workbench)
+    is_running(workbench) && achieve!(workbench, RESET)
+    workbench.machine = nothing
+    workbench.is_paused = false
+    return nothing
+end
+
+"    start_over!(workbench)\n\nUndo all changes: every part goes back to where the quest has it."
+function start_over!(workbench::Workbench)
+    stop!(workbench)
+    workbench.placed = copy.(workbench.quest.movable)
+    workbench.inventory = copy.(workbench.quest.inventory)
+    workbench.held = nothing
+    workbench.pointed = nothing
+    return nothing
+end
+
+play_or_pause!(workbench::Workbench) =
+    is_running(workbench) && !is_paused(workbench) ? pause!(workbench) : start!(workbench)
+
+function advance!(workbench::Workbench, seconds::Real)
+    machine = workbench.machine
+    machine === nothing || workbench.is_paused || advance!(machine, seconds)
+    return nothing
+end
+
+function is_solved(workbench::Workbench)
+    machine = workbench.machine
+    return machine !== nothing && is_solved(machine)
+end
+
+function take_sounds!(workbench::Workbench)
+    machine = workbench.machine
+    return machine === nothing ? Sound[] : take_sounds!(machine)
+end

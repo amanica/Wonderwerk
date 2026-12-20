@@ -6,26 +6,47 @@ export advance!, balls, seesaws, is_solved, take_sounds!
 export Sound, KNOCK, CHIME
 export Quest, Campaign, Hint, Solution, Step, MOVE, TURN, TAKE
 export campaigns, read_quest, problems, wiggle_room
-export Workbench, start!, pause!, stop!, is_running, is_paused, visible_parts, inventory
+export Workbench, start_over!, start!, pause!, stop!, is_running, is_paused, visible_parts, inventory
 export grab!, drag!, release!, turn!, put_back!, hover!, click!, tooltip, hint
 export action_spots, TURN_ANTICLOCKWISE, PUT_BACK, TURN_CLOCKWISE
-export PLAY_BUTTON, RESET_BUTTON, QUESTS_BUTTON, NEXT_BUTTON
+export PLAY_BUTTON, RESET_BUTTON, START_OVER_BUTTON, QUESTS_BUTTON, NEXT_BUTTON
+export View, board, panel, to_screen, to_world, scroll!, wheel_scroll, zoom!, fit!, wheel_zoom
 export Game, is_choosing, is_done, quest_card
 
 include("native_libraries.jl")
-include("point.jl")
-include("physics.jl")
-include("chipmunk.jl")
-include("parts.jl")
-include("machine.jl")
-include("quests.jl")
-include("quest_files.jl")
-include("workbench.jl")
-include("quest_check.jl")
+
+include("physics/point.jl")
+include("physics/interface.jl")
+include("physics/chipmunk.jl")
+
+include("machine/parts.jl")
+include("machine/machine.jl")
+
+include("quests/quest.jl")
+include("quests/files.jl")
+
+include("workbench/areas.jl")
+include("workbench/view.jl")
+include("workbench/workbench.jl")
+include("workbench/running.jl")
+include("workbench/arranging.jl")
+include("workbench/pointing.jl")
+include("workbench/hints.jl")
+
+include("quests/fairness.jl")
 include("game.jl")
-include("sounds.jl")
-include("raylib.jl")
-include("window.jl")
+
+include("screen/raylib.jl")
+include("screen/sounds.jl")
+include("screen/colours.jl")
+include("screen/textures.jl")
+include("screen/draw_parts.jl")
+include("screen/draw_actions.jl")
+include("screen/draw_buttons.jl")
+include("screen/draw_screens.jl")
+include("screen/input.jl")
+include("screen/window.jl")
+
 include("self_test.jl")
 include("command.jl")
 

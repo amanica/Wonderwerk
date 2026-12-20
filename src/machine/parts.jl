@@ -1,7 +1,7 @@
 "Something a player can put in a [`Machine`](@ref)."
 abstract type Part end
 
-"A level surface that nothing falls through. `height` is measured downwards, as on the screen."
+"A level surface that nothing falls through. `height` is measured upwards from the bottom of the world."
 struct Floor <: Part
     height::Float64
 end
@@ -51,9 +51,9 @@ end
 
 function sides(b::Basket)
     left, right = Point(b.x - b.width / 2, b.y), Point(b.x + b.width / 2, b.y)
-    up = Point(0, -b.height)
+    up = Point(0, b.height)
     return ((left + up, left), (left, right), (right, right + up))
 end
 
 holds(basket::Basket, ball::Ball) =
-    abs(ball.x - basket.x) < basket.width / 2 && 0 < basket.y - ball.y < basket.height
+    abs(ball.x - basket.x) < basket.width / 2 && 0 < ball.y - basket.y < basket.height

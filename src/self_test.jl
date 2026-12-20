@@ -3,7 +3,10 @@
 const SELF_TEST_FRAMES = 660
 
 # Chooses the first quest, drags one part to where it solves the quest, and presses SPACE.
-function pretend_to_play(frame::Int, from::Point, to::Point)
+# `from` and `to` are in the world.
+function pretend_to_play(game::Game, frame::Int, from::Point, to::Point)
+    workbench = game.workbench
+    point_at(p) = workbench === nothing || Raylib.pretend_mouse(to_screen(workbench.view, p))
     if frame == 10
         Raylib.pretend_mouse(middle_of(quest_card(1)))
     elseif frame == 12 || frame == 32
@@ -11,9 +14,9 @@ function pretend_to_play(frame::Int, from::Point, to::Point)
     elseif frame == 14 || frame == 53
         Raylib.pretend_release(Raylib.LEFT)
     elseif frame == 20
-        Raylib.pretend_mouse(from)
+        point_at(from)
     elseif 35 <= frame <= 50
-        Raylib.pretend_mouse(from + (frame - 35) / 15 * (to - from))
+        point_at(from + (frame - 35) / 15 * (to - from))
     elseif frame == 60
         Raylib.pretend_key(Raylib.SPACE)
     end
@@ -27,18 +30,19 @@ end
 
 "    self_test(picture)\n\nPlay the first quest unattended. Saves a picture unless `picture` is empty. Returns whether all\nwent well."
 function self_test(picture::String)
-    Raylib.open_window(WIDTH, HEIGHT, "Wonderwerk self-test")
+    open_window("Wonderwerk self-test")
     report("window", Raylib.is_window_ready()) || return false
     game = Game()
     speaker = Speaker()
+    textures = Textures()
     quest = first(game.campaign.quests)
     step = first(first(quest.solutions).steps)
     from = middle(quest.movable[find(quest.movable, step.part)].part)
     heard = false
     saved = isempty(picture)
     for frame in 1:SELF_TEST_FRAMES
-        pretend_to_play(frame, from, step.to)
-        show_frame!(game, speaker, 1 / 60)
+        pretend_to_play(game, frame, from, step.to)
+        show_frame!(game, speaker, textures, 1 / 60)
         heard |= is_audible(speaker)
         frame == 140 && !saved && (saved = Raylib.save_picture(picture))
         Raylib.end_frame()

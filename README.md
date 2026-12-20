@@ -9,15 +9,18 @@ Written in Julia. Early days: there is a tutorial with two quests.
 bin/play.sh
 ```
 
-Wooden parts can be dragged; steel parts are fixed. Point at a wooden part for its round buttons.
+Parts with a blue outline can be dragged; the others are fixed. Point at one for its round buttons.
 
 | Key | Does |
 |---|---|
 | SPACE | play or pause |
-| R | put everything back |
-| Q, E | turn the ramp under the mouse anticlockwise, clockwise |
+| R | rewind, keeping your changes |
+| BACKSPACE | start the level over |
+| Q, E | turn the plank under the mouse anticlockwise, clockwise |
 | X | put the part under the mouse in the inventory |
 | N, ESC | next quest, choose a quest |
+| mouse wheel, arrow keys | scroll, when the level is larger than the window; Shift and the wheel go sideways |
+| Ctrl and mouse wheel, Ctrl+0 | zoom, back to normal size |
 
 ### On a computer without Julia
 
@@ -39,6 +42,8 @@ command to use. The package, `test`, `docs` and `packaging` form one Julia works
 | `bin/package.sh` | makes the single-file game |
 | `bin/test-package.sh` | tries that file in a container without Julia; needs podman |
 | `julia +1.13 --project=docs docs/make.jl` | builds the docs |
+
+To change how things look, see [Pictures](docs/src/40-pictures.md).
 
 Design notes are in [`docs/src`](docs/src/10-architecture.md). The project layout comes from
 [BestieTemplate](https://github.com/JuliaBesties/BestieTemplate.jl).

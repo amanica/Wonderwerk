@@ -4,11 +4,13 @@ mutable struct Game
     current::Int
     workbench::Union{Nothing,Workbench}
     done::Vector{Bool}
+    # Width and height of the window.
+    window::Point
 end
 
 function Game()
     campaign = first(campaigns())
-    return Game(campaign, 0, nothing, fill(false, length(campaign.quests)))
+    return Game(campaign, 0, nothing, fill(false, length(campaign.quests)), Point(USUAL_WIDTH, USUAL_HEIGHT))
 end
 
 quest_card(index::Int) = Area(60, 120 + 92 * (index - 1), 700, 76)
@@ -18,7 +20,17 @@ is_done(game::Game, index::Int) = game.done[index]
 
 function open_quest!(game::Game, index::Int)
     game.current = index
-    game.workbench = Workbench(game.campaign.quests[index])
+    workbench = Workbench(game.campaign.quests[index])
+    resize!(workbench.view, game.window.x, game.window.y)
+    fit!(workbench.view)
+    game.workbench = workbench
+    return nothing
+end
+
+function Base.resize!(game::Game, width::Real, height::Real)
+    game.window = Point(width, height)
+    workbench = game.workbench
+    workbench === nothing || resize!(workbench.view, width, height)
     return nothing
 end
 
@@ -49,9 +61,9 @@ function click!(game::Game, at::Point)
         for index in eachindex(game.campaign.quests)
             contains(quest_card(index), at) && return open_quest!(game, index)
         end
-    elseif contains(QUESTS_BUTTON, at)
+    elseif contains(QUESTS_BUTTON, to_panel(workbench.view, at))
         choose_quest!(game)
-    elseif can_go_on(game) && contains(NEXT_BUTTON, at)
+    elseif can_go_on(game) && contains(NEXT_BUTTON, to_panel(workbench.view, at))
         next_quest!(game)
     else
         click!(workbench, at)
@@ -62,7 +74,7 @@ end
 function tooltip(game::Game, at::Point)
     workbench = game.workbench
     workbench === nothing && return ""
-    contains(QUESTS_BUTTON, at) && return "Choose a quest (ESC)"
-    can_go_on(game) && contains(NEXT_BUTTON, at) && return "Next quest (N)"
+    contains(QUESTS_BUTTON, to_panel(workbench.view, at)) && return "Choose a quest (ESC)"
+    can_go_on(game) && contains(NEXT_BUTTON, to_panel(workbench.view, at)) && return "Next quest (N)"
     return tooltip(workbench, at)
 end

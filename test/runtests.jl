@@ -1,15 +1,24 @@
 using Test
 using Wonderwerk
 
-include("machine_tests.jl")
-include("puzzle_tests.jl")
-include("workbench_tests.jl")
-include("inventory_tests.jl")
-include("control_tests.jl")
-include("quest_tests.jl")
+include("physics/physics_tests.jl")
+include("machine/machine_tests.jl")
+include("machine/basket_tests.jl")
+include("workbench/arranging_tests.jl")
+include("workbench/inventory_tests.jl")
+include("workbench/control_tests.jl")
+include("quests/quest_tests.jl")
+include("workbench/view_tests.jl")
 
 const ALL_TESTS = [
-    machine_tests; puzzle_tests; workbench_tests; inventory_tests; control_tests; quest_tests
+    physics_tests
+    machine_tests
+    basket_tests
+    arranging_tests
+    inventory_tests
+    control_tests
+    quest_tests
+    view_tests
 ]
 
 @testset "Wonderwerk" begin

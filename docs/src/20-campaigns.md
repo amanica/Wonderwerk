@@ -25,17 +25,20 @@ a complete example.
 | Section | Holds |
 |---|---|
 | `title`, `goal` | what the player reads |
+| `world` | width and height of the level; `[900, 600]` if left out |
 | `[[hint]]` | advice, shown until the player has `moved`, `turned`, `taken`, `started` or `reset` |
-| `[[fixed]]` | parts the player cannot change, drawn in steel with bolts |
-| `[[movable]]` | named parts on the board that the player may change, drawn in wood |
+| `[[fixed]]` | parts the player cannot change; planks get bolts |
+| `[[movable]]` | named parts on the board that the player may change, drawn with a blue outline |
 | `[[inventory]]` | named parts the player may add |
 | `[[solution]]` | named steps: `move` and `take` with `to`, `turn` with `clockwise` or `anticlockwise` |
 
-Positions are pixels from the top left, angles are degrees, and one turn is 7.5 degrees.
+Positions work as in a graph: `[0, 0]` is the bottom left of the world, and `y` points up. Angles are
+in degrees, and positive is anticlockwise, so a ramp that goes down to the right has a negative
+angle. One turn is 7.5 degrees, and a seesaw can start at most three turns from level.
 
 ## What makes a quest fair
 
-`problems(quest)` in `src/quest_check.jl` checks this, and the tests demand that it finds nothing:
+`problems(quest)` in `src/quests/fairness.jl` checks this, and the tests demand that it finds nothing:
 
 - It does not solve itself.
 - It has two solutions that differ in which parts they change, or how. The same part in another

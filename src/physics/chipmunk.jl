@@ -11,7 +11,7 @@ end
 
 function ChipmunkWorld()
     space = @ccall libchipmunk.cpSpaceNew()::Pointer
-    @ccall libchipmunk.cpSpaceSetGravity(space::Pointer, Point(0, GRAVITY)::Point)::Cvoid
+    @ccall libchipmunk.cpSpaceSetGravity(space::Pointer, Point(0, -GRAVITY)::Point)::Cvoid
     world = ChipmunkWorld(space, Pointer[], Pointer[], Pointer[])
     finalizer(free!, world)
     return world

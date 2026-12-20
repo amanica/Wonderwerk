@@ -1,0 +1,108 @@
+# These do nothing while the machine runs. Positions are in the world.
+
+const TURN_STEP = deg2rad(7.5)
+# The most clicks a seesaw can start from level; it cannot tip further than PLANK_TILT.
+const SEESAW_TURNS = floor(Int, PLANK_TILT / TURN_STEP)
+
+touches(ball::Ball, at::Point) = distance(middle(ball), at) < ball.radius + 4
+
+function touches(plank::Union{Ramp,Seesaw}, at::Point)
+    along = direction(plank.angle)
+    reach = clamp(dot(at - middle(plank), along), -plank.length / 2, plank.length / 2)
+    return distance(at, middle(plank) + reach * along) < THICKNESS
+end
+
+# The part that was placed last lies on top.
+function part_at(workbench::Workbench, at::Point)
+    is_running(workbench) && return nothing
+    index = findlast(named -> touches(named.part, at), workbench.placed)
+    return index === nothing ? nothing : workbench.placed[index]
+end
+
+function place!(part::Movable, at::Point)
+    part.x, part.y = at.x, at.y
+    return nothing
+end
+
+"    grab!(workbench, at)\n\nTake hold of the movable part at `at`, if there is one."
+function grab!(workbench::Workbench, at::Point)
+    named = part_at(workbench, at)
+    named === nothing && return nothing
+    workbench.held = named
+    workbench.pointed = nothing
+    workbench.grip = middle(named.part) - at
+    return nothing
+end
+
+"    take!(workbench, index, at)\n\nTake a part from the inventory and hold it at `at`."
+function Base.take!(workbench::Workbench, index::Int, at::Point)
+    is_running(workbench) && return nothing
+    index in eachindex(workbench.inventory) || return nothing
+    named = popat!(workbench.inventory, index)
+    place!(named.part, at)
+    push!(workbench.placed, named)
+    workbench.held = named
+    workbench.pointed = nothing
+    workbench.grip = Point(0, 0)
+    achieve!(workbench, TAKEN)
+    return nothing
+end
+
+function drag!(workbench::Workbench, to::Point)
+    held = workbench.held
+    held === nothing && return nothing
+    place = to + workbench.grip
+    place == middle(held.part) && return nothing
+    place!(held.part, place)
+    achieve!(workbench, MOVED)
+    return nothing
+end
+
+"    release!(workbench)\n\nLet go of the held part. Outside the world it goes back in the inventory."
+function release!(workbench::Workbench)
+    held = workbench.held
+    held === nothing && return nothing
+    world = workbench.view.world
+    contains(Area(0, 0, world.x, world.y), middle(held.part)) ? (workbench.held = nothing) : put_back!(workbench)
+    return nothing
+end
+
+"    drop!(workbench, at)\n\nLet go of the held part with the mouse at `at` on the screen; the panel takes it back."
+function drop!(workbench::Workbench, at::Point)
+    workbench.held === nothing && return nothing
+    contains(board(workbench.view), at) ? release!(workbench) : put_back!(workbench)
+    return nothing
+end
+
+"    put_back!(workbench)\n\nPut the held part, or else the part under the mouse, in the inventory."
+function put_back!(workbench::Workbench)
+    named = workbench.held === nothing ? workbench.pointed : workbench.held
+    (named === nothing || is_running(workbench)) && return nothing
+    filter!(other -> other !== named, workbench.placed)
+    push!(workbench.inventory, named)
+    workbench.held = nothing
+    workbench.pointed = nothing
+    return nothing
+end
+
+"    turn!(workbench, at, turns)\n\nTurn the movable plank at `at`; clockwise when `turns` is positive."
+function turn!(workbench::Workbench, at::Point, turns::Int)
+    named = part_at(workbench, at)
+    named === nothing || turn!(workbench, named, turns)
+    return nothing
+end
+
+turned(ball::Ball, turns::Int) = ball.angle
+turned(ramp::Ramp, turns::Int) = ramp.angle - turns * TURN_STEP
+turned(seesaw::Seesaw, turns::Int) =
+    clamp(seesaw.angle - turns * TURN_STEP, -SEESAW_TURNS * TURN_STEP, SEESAW_TURNS * TURN_STEP)
+
+# Returns whether the part turned.
+function turn!(workbench::Workbench, named::Named, turns::Int)
+    part = named.part
+    angle = turned(part, turns)
+    angle ≈ part.angle && return false
+    part.angle = angle
+    achieve!(workbench, TURNED)
+    return true
+end

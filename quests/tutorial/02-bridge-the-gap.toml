@@ -11,32 +11,32 @@ text = "Press SPACE to play."
 
 [[hint]]
 until = "reset"
-text = "Not right yet? Press R and move the part, or try the other one."
+text = "Not right yet? Press R to rewind, then move the part or try the other."
 
 [[fixed]]
 kind = "floor"
-height = 594
+height = 6
 
 [[fixed]]
 kind = "ball"
-at = [110, 120]
+at = [110, 480]
 radius = 18
 
 [[fixed]]
 kind = "ramp"
-at = [150, 180]
-angle = 15
+at = [150, 420]
+angle = -15
 length = 200
 
 [[fixed]]
 kind = "ramp"
-at = [560, 400]
-angle = 15
+at = [560, 200]
+angle = -15
 length = 200
 
 [[fixed]]
 kind = "basket"
-at = [760, 588]
+at = [760, 12]
 width = 110
 height = 70
 
@@ -52,8 +52,8 @@ length = 240
 
 [[solution]]
 title = "A flat bridge"
-steps = [{ take = "ramp", to = [320, 220] }]
+steps = [{ take = "ramp", to = [320, 380] }]
 
 [[solution]]
 title = "A tipping bridge"
-steps = [{ take = "seesaw", to = [360, 320] }]
+steps = [{ take = "seesaw", to = [360, 280] }]
