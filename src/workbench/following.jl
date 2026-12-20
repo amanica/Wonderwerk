@@ -104,6 +104,8 @@ end
 
 "    follow!(workbench, seconds)\n\nLet the view glide on after the wheel, or fly after a ball if the level does not fit."
 function follow!(workbench::Workbench, seconds::Real)
+    # Otherwise the board would slip away under the finger.
+    workbench.press === nothing || return nothing
     glide_on!(workbench, seconds)
     machine, view = workbench.machine, workbench.view
     fits = !can_scroll_up(view) && !can_scroll_across(view)

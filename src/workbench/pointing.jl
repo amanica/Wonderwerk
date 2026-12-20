@@ -63,8 +63,8 @@ function hover!(workbench::Workbench, at::Point)
     pointed = workbench.pointed
     if named !== nothing
         workbench.pointed = named
-    elseif pointed !== nothing && !is_near_spots(workbench, pointed, at)
-        workbench.pointed = nothing
+    elseif pointed === nothing || !is_near_spots(workbench, pointed, at)
+        workbench.pointed = workbench.selected
     end
     return nothing
 end
@@ -77,7 +77,7 @@ function act!(workbench::Workbench, action::PartAction)
     return nothing
 end
 
-"    click!(workbench, at)\n\nPress the mouse button at `at`: use a button, take a part or grab one."
+"    click!(workbench, at)\n\nPress the mouse button at `at`: use a button, take a part, or grab one or the empty space."
 function click!(workbench::Workbench, at::Point)
     hover!(workbench, at)
     spot = spot_at(workbench, at)
@@ -101,6 +101,7 @@ function click!(workbench::Workbench, at::Point)
         start_over!(workbench)
     elseif contains(board(workbench.view), at)
         grab!(workbench, to_world(workbench.view, at))
+        workbench.held === nothing && press_empty_space!(workbench, at)
     else
         box = box_at(workbench, at)
         box === nothing || take!(workbench, box.index, to_world(workbench.view, at))

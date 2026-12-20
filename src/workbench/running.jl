@@ -2,6 +2,7 @@
 function start!(workbench::Workbench)
     release!(workbench)
     workbench.pointed = nothing
+    workbench.selected = nothing
     workbench.is_paused = false
     workbench.is_following = true
     workbench.to_scroll = Point(0, 0)
@@ -33,7 +34,9 @@ function start_over!(workbench::Workbench)
     workbench.placed = copy.(workbench.quest.movable)
     workbench.inventory = copy.(workbench.quest.inventory)
     workbench.held = nothing
+    workbench.press = nothing
     workbench.pointed = nothing
+    workbench.selected = nothing
     workbench.stretch = nothing
     workbench.skipped_boxes = 0
     workbench.tool = NO_TOOL
