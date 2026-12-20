@@ -1,0 +1,10 @@
+[deps]
+Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+LiveServer = "16fef848-5104-11e9-1b77-fb7a48bbb589"
+Wonderwerk = "05511dfa-3457-4197-b2e7-517ca2e5cc62"
+
+[compat]
+Documenter = "1"
+
+[sources]
+Wonderwerk = {path = ".."}

@@ -1,0 +1,6 @@
+[deps]
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+Wonderwerk = "05511dfa-3457-4197-b2e7-517ca2e5cc62"
+
+[sources]
+Wonderwerk = {path = ".."}

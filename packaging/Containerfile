@@ -1,0 +1,6 @@
+# A computer without Julia, for bin/test-package.sh. MX Linux 23 is built on Debian 12.
+FROM docker.io/library/debian:12-slim
+RUN apt-get update -qq \
+    && apt-get install -y -qq --no-install-recommends xvfb xauth libgl1 libgl1-mesa-dri \
+        libglx-mesa0 libxrandr2 libxinerama1 libxcursor1 libxi6 \
+    && rm -rf /var/lib/apt/lists/*

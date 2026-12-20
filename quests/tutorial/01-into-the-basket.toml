@@ -1,0 +1,59 @@
+title = "Into the basket"
+goal = "Get a ball into the basket."
+
+[[hint]]
+until = "moved"
+text = "Drag something made of wood to another place. Steel parts are fixed."
+
+[[hint]]
+until = "turned"
+text = "Point at the ramp, then click a round arrow to turn it."
+
+[[hint]]
+until = "started"
+text = "Press SPACE to see what happens."
+
+[[hint]]
+until = "reset"
+text = "Press R to put the balls back and try something else."
+
+[[fixed]]
+kind = "floor"
+height = 594
+
+[[fixed]]
+kind = "ball"
+at = [110, 100]
+radius = 18
+
+[[fixed]]
+kind = "ball"
+at = [60, 60]
+radius = 12
+
+[[fixed]]
+kind = "basket"
+at = [630, 588]
+width = 110
+height = 70
+
+[[movable]]
+name = "ramp"
+kind = "ramp"
+at = [230, 220]
+angle = 15
+length = 300
+
+[[movable]]
+name = "seesaw"
+kind = "seesaw"
+at = [480, 480]
+length = 240
+
+[[solution]]
+title = "Bounce off the seesaw"
+steps = [{ move = "seesaw", to = [380, 460] }]
+
+[[solution]]
+title = "Flatter ramp"
+steps = [{ turn = "ramp", anticlockwise = 1 }]

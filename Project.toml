@@ -1,0 +1,22 @@
+name = "Wonderwerk"
+uuid = "05511dfa-3457-4197-b2e7-517ca2e5cc62"
+version = "0.1.0"
+authors = ["Marius Kruger"]
+
+[workspace]
+projects = ["test", "docs", "packaging"]
+
+[deps]
+Chipmunk_jll = "d4d167ca-650b-5bdd-911d-0fc9b8119a40"
+Preferences = "21216c6a-2e73-6563-6e65-726566657250"
+Raylib_jll = "f9cae4b5-603c-5a13-b73f-1dfe71482639"
+TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
+
+[compat]
+Chipmunk_jll = "7.0.3"
+Preferences = "1"
+Raylib_jll = "~6.0"
+TOML = "1.0.3"
+julia = "1.13"
+
+[apps.wonderwerk]

@@ -1,0 +1,41 @@
+# Changes here will be overwritten by Copier
+AddAgentsMd: false
+AddAllcontributors: false
+AddChangelog: false
+AddCitationCFF: false
+AddCodeOfConduct: false
+AddContributionDocs: false
+AddCopierCI: false
+AddDocs: true
+AddDocsCI: false
+AddFormatterAndLinterConfigFiles: true
+AddGitHubPRTemplate: false
+AddGitHubTemplates: false
+AddLintCI: false
+AddLychee: true
+AddMacToCI: false
+AddPrecommit: false
+AddTagBotCI: false
+AddTestCI: false
+AddVSCodeRecommendations: false
+AddWinToCI: false
+Authors: Marius Kruger
+CheckExplicitImports: false
+ConfigIndentation: 2
+GitHubActionVersionAutoUpdate: none
+JuliaCompatAutoUpdate: none
+JuliaIndentation: 4
+JuliaMinVersion: '1.13'
+License: GPL-3.0
+LicenseCopyrightHolders: Marius Kruger
+MarkdownIndentation: 2
+PackageName: Wonderwerk
+PackageOwner: OWNER
+PackageUUID: 05511dfa-3457-4197-b2e7-517ca2e5cc62
+RunJuliaNightlyOnCI: false
+StrategyConfirmIncluded: true
+StrategyLevel: 1
+StrategyReviewExcluded: true
+TestingStrategy: basic
+_commit: py-v0.2.0
+_src_path: https://github.com/JuliaBesties/BestieTemplate.jl

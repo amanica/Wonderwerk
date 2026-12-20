@@ -1,0 +1,59 @@
+title = "Bridge the gap"
+goal = "Help the ball across the gap and into the basket."
+
+[[hint]]
+until = "taken"
+text = "Drag a part from the inventory on the right into the gap."
+
+[[hint]]
+until = "started"
+text = "Press SPACE to play."
+
+[[hint]]
+until = "reset"
+text = "Not right yet? Press R and move the part, or try the other one."
+
+[[fixed]]
+kind = "floor"
+height = 594
+
+[[fixed]]
+kind = "ball"
+at = [110, 120]
+radius = 18
+
+[[fixed]]
+kind = "ramp"
+at = [150, 180]
+angle = 15
+length = 200
+
+[[fixed]]
+kind = "ramp"
+at = [560, 400]
+angle = 15
+length = 200
+
+[[fixed]]
+kind = "basket"
+at = [760, 588]
+width = 110
+height = 70
+
+[[inventory]]
+name = "ramp"
+kind = "ramp"
+length = 200
+
+[[inventory]]
+name = "seesaw"
+kind = "seesaw"
+length = 240
+
+[[solution]]
+title = "A flat bridge"
+steps = [{ take = "ramp", to = [320, 220] }]
+
+[[solution]]
+title = "A tipping bridge"
+steps = [{ take = "seesaw", to = [360, 320] }]
