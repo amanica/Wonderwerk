@@ -3,7 +3,7 @@ module Wonderwerk
 export Point, middle_of
 export Part, Floor, Ball, Ramp, Seesaw, Basket, Machine
 export advance!, balls, seesaws, is_solved, is_at_rest, take_sounds!
-export Sound, KNOCK, CHIME
+export Sound, KNOCK, CHIME, CLACK
 export Quest, Campaign, Hint, Solution, Step, MOVE, TURN, TAKE, RESIZE
 export campaigns, read_quest, problems, wiggle_room
 export Workbench, start_over!, start!, pause!, stop!, is_running, is_paused, is_finished, visible_parts, inventory

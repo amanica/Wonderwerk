@@ -76,7 +76,19 @@ function add_ball!(world::ChipmunkWorld, at::Point, angle::Real, radius::Real)
         body::Pointer, radius::Cdouble, Point(0, 0)::Point
     )::Pointer
     add_shape!(world, shape, 0.7, 0.4)
+    add_brake!(world, body, ROLLING_RESISTANCE * mass * GRAVITY * radius)
     return length(world.bodies)
+end
+
+# Chipmunk has no rolling resistance or stiff hinges, so a brake on the spin does it. For a ball it
+# also works in the air, which hardly shows.
+function add_brake!(world::ChipmunkWorld, body::Pointer, torque)
+    brake = @ccall libchipmunk.cpSimpleMotorNew(
+        ground(world)::Pointer, body::Pointer, 0.0::Cdouble
+    )::Pointer
+    @ccall libchipmunk.cpConstraintSetMaxForce(brake::Pointer, torque::Cdouble)::Cvoid
+    add_joint!(world, brake)
+    return nothing
 end
 
 function add_plank!(world::ChipmunkWorld, at::Point, angle::Real, length::Real)
@@ -97,6 +109,7 @@ function add_plank!(world::ChipmunkWorld, at::Point, angle::Real, length::Real)
         ground(world)::Pointer, body::Pointer, (-PLANK_TILT)::Cdouble, PLANK_TILT::Cdouble
     )::Pointer
     add_joint!(world, stop)
+    add_brake!(world, body, HINGE_FRICTION)
     return lastindex(world.bodies)
 end
 

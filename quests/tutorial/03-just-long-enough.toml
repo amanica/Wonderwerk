@@ -32,12 +32,12 @@ length = 200
 # The shelf.
 [[fixed]]
 kind = "ramp"
-at = [770, 168]
+at = [720, 168]
 length = 170
 
 [[fixed]]
 kind = "basket"
-at = [770, 180]
+at = [720, 180]
 width = 110
 height = 70
 
@@ -57,7 +57,7 @@ length = 60
 
 [[solution]]
 title = "Stretch the first plank"
-steps = [{ resize = "first plank", length = 320 }]
+steps = [{ resize = "first plank", length = 340 }]
 
 # The same as dragging its left end.
 [[solution]]

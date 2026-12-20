@@ -181,12 +181,12 @@ function shouldEaseIntoMotionAsTheBallLeavesTheMiddle()
         "T",
         "G";
         world=Point(4000, 2000),
-        fixed=[Floor(6), Ball(1502, 1024, 18), Ramp(1800, 974, deg2rad(-5), 1400)],
+        fixed=[Floor(6), Ball(1502, 1042, 18), Ramp(1800, 974, deg2rad(-8.4), 1400)],
     )
     workbench = Workbench(quest)
     view = workbench.view
     middle = middle_of(board(view))
-    scroll!(view, Point(1502, 1024) - to_world(view, middle))
+    scroll!(view, Point(1502, 1042) - to_world(view, middle))
     start = view.corner.x
     off_center, moved = Float64[], Float64[]
 

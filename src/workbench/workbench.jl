@@ -93,7 +93,7 @@ has_control(workbench::Workbench, control::Control) = control in workbench.quest
 is_running(workbench::Workbench) = workbench.machine !== nothing
 is_paused(workbench::Workbench) = workbench.is_paused
 
-"    is_finished(workbench)\n\nWhether everything has stopped. A ball that has left the world may roll on forever."
+"    is_finished(workbench)\n\nWhether everything has stopped. A ball that has left the world does not count."
 function is_finished(workbench::Workbench)
     machine = workbench.machine
     machine === nothing && return false

@@ -41,21 +41,21 @@ length = 30
 # The shelf.
 [[fixed]]
 kind = "ramp"
-at = [760, 108]
+at = [720, 108]
 length = 220
 
 [[fixed]]
 kind = "basket"
-at = [760, 120]
+at = [720, 120]
 width = 170
 height = 70
 
 [[movable]]
 name = "ramp"
 kind = "ramp"
-at = [150, 440]
+at = [150, 460]
 angle = -22.5
-length = 200
+length = 240
 
 [[solution]]
 title = "Flatter ramp"
@@ -63,4 +63,4 @@ steps = [{ turn = "ramp", anticlockwise = 2 }]
 
 [[solution]]
 title = "Ramp further back"
-steps = [{ move = "ramp", to = [110, 470] }]
+steps = [{ move = "ramp", to = [100, 480] }]

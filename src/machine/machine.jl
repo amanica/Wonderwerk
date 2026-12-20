@@ -1,5 +1,5 @@
 "What happened that can be heard."
-@enum Sound KNOCK CHIME
+@enum Sound KNOCK CHIME CLACK
 
 "Parts, sorted by kind. `Layout(parts)` copies them."
 struct Layout
@@ -71,6 +71,13 @@ end
 const FLOOR_REACH = 10_000.0
 # A change of speed within one step that is clearly a hit and not gravity.
 const KNOCK_SPEED = 90.0
+# A seesaw that reaches its stop slower than this, in radians per second, makes no sound.
+const CLACK_SPEED = 0.5
+# The engine lets a plank go a little less or more far than its stop.
+const CLACK_TILT = PLANK_TILT - 0.01
+
+hits_stop(before::Float64, after::Float64) =
+    abs(before) < CLACK_TILT <= abs(after) && abs(after - before) > CLACK_SPEED * STEP
 
 # Slower than this, in pixels per second, counts as standing still.
 const STILL_SPEED = 3.0
@@ -113,9 +120,10 @@ function step!(machine::Machine)
         has_moved(old, middle(ball)) && (machine.balls_moved[index] = machine.steps)
     end
     for (index, seesaw) in enumerate(machine.parts.seesaws)
-        old = last(ends(seesaw))
+        old, old_angle = last(ends(seesaw)), seesaw.angle
         follow!(seesaw, world, machine.seesaw_bodies[index])
         has_moved(old, last(ends(seesaw))) && (machine.seesaws_moved[index] = machine.steps)
+        hits_stop(old_angle, seesaw.angle) && push!(machine.sounds, CLACK)
     end
     for (body, old) in zip(machine.ball_bodies, before)
         distance(velocity(world, body), old) > KNOCK_SPEED && push!(machine.sounds, KNOCK)

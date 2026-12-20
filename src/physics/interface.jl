@@ -30,3 +30,7 @@ const STEP = 1 / 240
 const GRAVITY = 900.0
 const THICKNESS = 12.0
 const PLANK_TILT = 0.45
+# The part of its weight that holds a rolling ball back.
+const ROLLING_RESISTANCE = 0.06
+# The torque that holds a plank back at its hinge: what a small ball does 2 pixels from the middle.
+const HINGE_FRICTION = 2000.0

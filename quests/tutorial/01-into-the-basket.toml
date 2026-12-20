@@ -34,21 +34,21 @@ radius = 12
 
 [[fixed]]
 kind = "basket"
-at = [580, 12]
+at = [490, 12]
 width = 110
 height = 70
 
 [[movable]]
 name = "ramp"
 kind = "ramp"
-at = [200, 380]
-angle = -7.5
+at = [220, 420]
+angle = -15
 length = 300
 
 [[solution]]
-title = "Higher ramp"
-steps = [{ move = "ramp", to = [230, 450] }]
+title = "Lower ramp"
+steps = [{ move = "ramp", to = [220, 230] }]
 
 [[solution]]
-title = "Steeper ramp"
-steps = [{ turn = "ramp", clockwise = 1 }]
+title = "Flatter ramp"
+steps = [{ turn = "ramp", anticlockwise = 1 }]

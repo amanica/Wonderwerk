@@ -340,7 +340,7 @@ function shouldPlayFromTheBeginningOnceEverythingHasStopped()
     return nothing
 end
 
-# Nothing slows a ball that rolls away over the endless floor.
+# The player does not have to wait for a ball that is out of sight.
 function shouldFinishWhenBallRollsOutOfTheWorld()
     #given
     quest = Quest("T", "G"; fixed=[Floor(6), Ball(700, 300, 18), Ramp(750, 200, -0.3, 200)])
@@ -352,6 +352,20 @@ function shouldFinishWhenBallRollsOutOfTheWorld()
 
     #then
     @test first(visible_parts(workbench).balls).x > quest.world.x
+    @test is_finished(workbench)
+    return nothing
+end
+
+# The ball stops after about six seconds, but leaves the seesaw swinging.
+function shouldNotWaitLongForAnEmptySeesaw()
+    #given
+    workbench = Workbench(practice_quest())
+    start!(workbench)
+
+    #when
+    advance!(workbench, 12.0)
+
+    #then
     @test is_finished(workbench)
     return nothing
 end
@@ -581,6 +595,7 @@ control_tests = [
     shouldOfferToPlayAgainOnceEverythingHasStopped,
     shouldPlayFromTheBeginningOnceEverythingHasStopped,
     shouldFinishWhenBallRollsOutOfTheWorld,
+    shouldNotWaitLongForAnEmptySeesaw,
     shouldMoveOnFromZoomHintOnceZoomedIn,
     shouldKeepActionButtonsReachableWhenZoomedIn,
     shouldOfferTurningForSeesaw,

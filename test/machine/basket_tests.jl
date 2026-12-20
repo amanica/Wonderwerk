@@ -60,7 +60,6 @@ function shouldOnlySolveFirstPuzzleAfterMovingTheRamp()
     parts = first_puzzle()
     ramp = only(p for p in parts if p isa Ramp)
     ramp.x -= 60
-    ramp.y += 60
     solution = Machine(parts)
 
     #when

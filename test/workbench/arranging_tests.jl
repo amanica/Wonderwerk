@@ -1,11 +1,11 @@
-# Solved by moving the ramp 60 up and 60 to the left.
+# Solved by moving the ramp 60 to the left.
 first_puzzle() = Part[
     Floor(6),
     Ball(110, 500, 18),
     Ball(60, 540, 12),
     Ramp(230, 380, -0.3, 300),
-    Seesaw(480, 120, 0, 240),
-    Basket(640, 12, 110, 70),
+    Seesaw(780, 300, 0, 240),
+    Basket(480, 12, 110, 70),
 ]
 
 first_ramp(workbench) = first(visible_parts(workbench).ramps)
@@ -141,7 +141,7 @@ function shouldSolveFirstPuzzleByDraggingTheRamp()
     #given
     workbench = Workbench(first_puzzle())
     grab!(workbench, Point(230, 380))
-    drag!(workbench, Point(170, 440))
+    drag!(workbench, Point(170, 380))
     release!(workbench)
 
     #when

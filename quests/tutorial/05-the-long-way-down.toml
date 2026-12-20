@@ -27,40 +27,40 @@ height = 6
 
 [[fixed]]
 kind = "ball"
-at = [950, 5968]
+at = [1010, 5968]
 radius = 18
 
 [[fixed]]
 kind = "basket"
-at = [1990, 12]
+at = [1970, 12]
 width = 150
 height = 90
 
 [[movable]]
 name = "ramp 1"
 kind = "ramp"
-at = [1180, 5850]
+at = [1240, 5850]
 angle = -15
 length = 600
 
 [[movable]]
 name = "ramp 2"
 kind = "ramp"
-at = [1820, 5050]
+at = [1760, 5050]
 angle = 15
 length = 600
 
 [[movable]]
 name = "ramp 3"
 kind = "ramp"
-at = [1180, 4250]
+at = [1240, 4250]
 angle = -15
 length = 600
 
 [[movable]]
 name = "ramp 4"
 kind = "ramp"
-at = [1820, 3450]
+at = [1760, 3450]
 angle = 15
 length = 600
 
@@ -68,21 +68,21 @@ length = 600
 [[movable]]
 name = "ramp 5"
 kind = "ramp"
-at = [1180, 2650]
-angle = -11
+at = [1240, 2650]
+angle = -8
 length = 600
 
 [[movable]]
 name = "ramp 6"
 kind = "ramp"
-at = [1820, 1850]
+at = [1760, 1850]
 angle = 15
 length = 600
 
 [[movable]]
 name = "ramp 7"
 kind = "ramp"
-at = [1180, 1050]
+at = [1240, 1050]
 angle = -15
 length = 600
 
@@ -90,7 +90,7 @@ length = 600
 [[movable]]
 name = "peg"
 kind = "ramp"
-at = [1984, 3494]
+at = [1895, 3486]
 angle = 105
 length = 18
 

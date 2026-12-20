@@ -126,7 +126,34 @@ function shouldNotBeAtRestBeforeBallHasFallen()
     return nothing
 end
 
+function shouldClackOnlyWhenSeesawFlipsOntoItsStop()
+    #given
+    machine = Machine([Seesaw(300, 300, deg2rad(-22.5), 240), Ball(210, 500, 18)])
+
+    #when
+    advance!(machine, 0.3)
+
+    #then
+    @test !(CLACK in take_sounds!(machine))
+
+    #when
+    advance!(machine, 1.0)
+
+    #then
+    @test CLACK in take_sounds!(machine)
+
+    #when
+    advance!(machine, 5.0)
+    take_sounds!(machine)
+    advance!(machine, 2.0)
+
+    #then
+    @test !(CLACK in take_sounds!(machine))
+    return nothing
+end
+
 machine_tests = [
+    shouldClackOnlyWhenSeesawFlipsOntoItsStop,
     shouldBeAtRestOnceBallLiesStill,
     shouldNotBeAtRestBeforeBallHasFallen,
     shouldFallTowardsFloorAtZero,

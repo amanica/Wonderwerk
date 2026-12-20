@@ -1,7 +1,7 @@
 # Simple scenes with a known outcome, for the engine alone. Another engine has to pass them too.
 
 using Wonderwerk:
-    ChipmunkWorld, GRAVITY, PLANK_TILT, STEP, THICKNESS,
+    ChipmunkWorld, GRAVITY, PLANK_TILT, ROLLING_RESISTANCE, STEP, THICKNESS,
     add_ball!, add_plank!, add_surface!, angle, direction, distance, dot, position, step!, velocity
 
 new_world() = ChipmunkWorld()
@@ -114,8 +114,31 @@ function shouldRollDownSlopeAsTheorySays()
 
     #then
     travelled = dot(position(world, ball) - start, downhill)
-    @test travelled ≈ GRAVITY * sin(slope) * (2 / 3) / 2 rtol = 0.03
+    @test travelled ≈ GRAVITY * (sin(slope) - ROLLING_RESISTANCE * cos(slope)) * (2 / 3) / 2 rtol = 0.03
     @test abs(angle(world, ball)) ≈ travelled / 18 rtol = 0.03
+    return nothing
+end
+
+function shouldRollSlowerAndSlowerOnLevelSurfaceUntilItStops()
+    #given
+    world = new_world()
+    level_surface = 100
+    add_surface!(world, Point(0, 0), 250 * ACROSS + level_surface * DOWN)
+    add_surface!(world, 250 * ACROSS + level_surface * DOWN, 20_000 * ACROSS + level_surface * DOWN)
+    ball = add_ball!(world, Point(20, 30), 0, 18)
+    speed() = dot(velocity(world, ball), ACROSS)
+
+    #when
+    run!(world, 3.0)
+    early = speed()
+    run!(world, 2.0)
+    later = speed()
+    run!(world, 25.0)
+
+    #then
+    @test early > 100
+    @test later < 0.9 * early
+    @test abs(speed()) < 1
     return nothing
 end
 
@@ -130,6 +153,26 @@ function shouldKeepBalancedPlankLevel()
     #then
     @test angle(world, plank) ≈ 0 atol = 1e-6
     @test distance(position(world, plank), Point(0, 0)) < 1e-6
+    return nothing
+end
+
+# The ball hits one side, rolls off and leaves the plank swinging.
+function shouldStopSwingingSoonAfterTheBallHasLeft()
+    #given
+    world = new_world()
+    plank = add_plank!(world, Point(0, 0), 0, 240)
+    add_ball!(world, 80 * ACROSS - 200 * DOWN, 0, 18)
+
+    #when
+    run!(world, 1.0)
+    tilt = abs(angle(world, plank))
+    run!(world, 7.0)
+    before = angle(world, plank)
+    run!(world, 2.0)
+
+    #then
+    @test tilt > 0.1
+    @test angle(world, plank) ≈ before atol = 0.002
     return nothing
 end
 
@@ -203,7 +246,9 @@ physics_tests = [
     shouldBounceBackLowerThanItFell,
     shouldNotFallThroughSurfaceAtHighSpeed,
     shouldRollDownSlopeAsTheorySays,
+    shouldRollSlowerAndSlowerOnLevelSurfaceUntilItStops,
     shouldKeepBalancedPlankLevel,
+    shouldStopSwingingSoonAfterTheBallHasLeft,
     shouldTipTowardsHeavierBall,
     shouldLiftHeavyBallWithLightBallFurtherOut,
     shouldStopTippingAtTheLimit,

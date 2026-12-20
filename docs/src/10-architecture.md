@@ -60,6 +60,10 @@ The interface uses the game's terms and plain numbers; no pointers or engine typ
 Today it covers fixed surfaces, balls, planks that turn around their middle, and reading back
 position, angle and speed. Ropes, pulleys, gears and motors come when a puzzle needs them.
 
+Balls grip what they roll on, and a little rolling resistance stops them on a level surface after about
+a screen width. The hinge of a seesaw has a little friction too, so that an empty one soon
+stops swinging. Chipmunk has neither, so its adapter puts a weak brake on the spin of balls and planks.
+
 An engine is one concrete world type that implements these functions. `test/physics` compares simple
 scenes with theory through this interface only, so a second engine can be put through the same tests.
 
