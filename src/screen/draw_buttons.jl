@@ -15,10 +15,21 @@ function draw_wrapped(words::String, x, y, width, size, color::Raylib.Color)
     return y + size + 4
 end
 
+# How far shadows fall, down and to the right, and how round the corners of buttons and cards are.
+const SHADOW_OFFSET = Point(3, 4)
+const CORNER = 8.0
+
+function draw_card(area::Area, color::Raylib.Color; has_shadow=true)
+    at = Point(area.x, area.y) + SHADOW_OFFSET
+    has_shadow && Raylib.rounded_box(at.x, at.y, area.width, area.height, CORNER, SHADOW)
+    Raylib.rounded_box(area.x, area.y, area.width, area.height, CORNER, color)
+    return nothing
+end
+
 function draw_button(area::Area, mouse::Point, usual::Raylib.Color=CARD)
-    Raylib.box(area.x, area.y, area.width, area.height, DARK)
+    draw_card(area, DARK)
     color = contains(area, mouse) ? GLOW : usual
-    Raylib.box(area.x + 2, area.y + 2, area.width - 4, area.height - 4, color)
+    Raylib.rounded_box(area.x + 2, area.y + 2, area.width - 4, area.height - 4, CORNER - 2, color)
     return nothing
 end
 
@@ -82,7 +93,7 @@ function draw_tooltip(words::String, mouse::Point, window::Point)
     x = clamp(mouse.x + 14, 0, window.x - width)
     # Above the mouse near the bottom, so that it does not hide what it explains.
     y = mouse.y + 50 > window.y ? mouse.y - 52 : mouse.y + 22
-    Raylib.box(x, y, width, 28, DARK)
+    draw_card(Area(x, y, width, 28), DARK)
     Raylib.text(words, x + 8, y + 5, 20, CARD)
     return nothing
 end

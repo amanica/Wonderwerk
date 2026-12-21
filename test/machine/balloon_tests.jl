@@ -63,12 +63,48 @@ function shouldSoundLikeAPopWhenABalloonPops()
     return nothing
 end
 
-function shouldPopBalloonThatAFallingBrickHits()
+function shouldPopBalloonThatAFallingBrickSquashesAgainstTheFloor()
+    #given
+    machine = Machine([Floor(6), Balloon(300, 46, 20), Brick(300, 200, 0)])
+
+    #when
+    advance!(machine, 2.0)
+
+    #then
+    @test popped(machine) == 1
+    return nothing
+end
+
+function shouldNotPopBalloonThatAFallingBrickHitsInTheAir()
     #given
     machine = Machine([Balloon(300, 100, 20), Brick(300, 500, 0)])
 
     #when
     advance!(machine, 2.0)
+
+    #then
+    @test popped(machine) == 0
+    return nothing
+end
+
+function shouldNotPopBalloonThatAFallingBrickHitsFromTheSide()
+    #given
+    machine = Machine([Balloon(300, 100, 20), Brick(345, 500, 0)])
+
+    #when
+    advance!(machine, 2.0)
+
+    #then
+    @test popped(machine) == 0
+    return nothing
+end
+
+function shouldPopBalloonThatAVeryHardBlowHitsInTheAir()
+    #given
+    machine = Machine([Balloon(300, 100, 20), Brick(300, 3000, 0)])
+
+    #when
+    advance!(machine, 3.0)
 
     #then
     @test popped(machine) == 1
@@ -97,6 +133,19 @@ function shouldNotPopBalloonThatRisesAgainstAPlank()
 
     #then
     @test popped(machine) == 0
+    return nothing
+end
+
+function shouldLetBrickLandOnSpikes()
+    #given
+    machine = Machine([Spikes(300, 200, 200), Brick(300, 300, 0)])
+
+    #when
+    advance!(machine, 2.0)
+
+    #then
+    brick = only(machine.parts.bricks)
+    @test brick.y ≈ 200 + Wonderwerk.BRICK_HEIGHT / 2 atol = 2
     return nothing
 end
 
@@ -136,8 +185,12 @@ balloon_tests = [
     shouldSolveWhenBalloonRisesThroughTheOpening,
     shouldPopBalloonOnSpikes,
     shouldSoundLikeAPopWhenABalloonPops,
-    shouldPopBalloonThatAFallingBrickHits,
+    shouldPopBalloonThatAFallingBrickSquashesAgainstTheFloor,
+    shouldNotPopBalloonThatAFallingBrickHitsInTheAir,
+    shouldNotPopBalloonThatAFallingBrickHitsFromTheSide,
+    shouldPopBalloonThatAVeryHardBlowHitsInTheAir,
     shouldPopBalloonThatBricksPressDown,
     shouldNotPopBalloonThatRisesAgainstAPlank,
+    shouldLetBrickLandOnSpikes,
     shouldReadBalloonOpeningAndSpikesFromQuestFile,
 ]

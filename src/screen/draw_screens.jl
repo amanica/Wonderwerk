@@ -18,13 +18,14 @@ function draw_inventory(workbench::Workbench, mouse::Point, textures::Textures)
         area, fitting = inventory_area(workbench.view), boxes_that_fit(workbench.view)
         step = area.height / (hidden + fitting)
         top = area.y + step * skipped_boxes(workbench)
-        Raylib.box(area.x + area.width + 5, top, 6, step * fitting, FAINT)
+        Raylib.rounded_box(area.x + area.width + 5, top, 6, step * fitting, 3, FAINT)
     end
     return nothing
 end
 
 function draw_panel(game::Game, workbench::Workbench, mouse::Point, textures::Textures)
     area = panel(workbench.view)
+    draw_shade(Point(area.x, area.y), Point(-1, 0), area.height)
     Raylib.box(area.x, area.y, area.width, area.height, PANEL)
     left = USUAL_WIDTH - PANEL_WIDTH
     Raylib.start_shift(Point(area.x - left, 0))
@@ -72,7 +73,7 @@ end
 
 draw_bar(::Nothing, ::Bool) = nothing
 draw_bar(bar::Area, is_pointed::Bool) =
-    Raylib.box(bar.x, bar.y, bar.width, bar.height, is_pointed ? MOVABLE : FAINT)
+    Raylib.rounded_box(bar.x, bar.y, bar.width, bar.height, bar.width / 2, is_pointed ? MOVABLE : FAINT)
 
 function draw_scroll_bars(workbench::Workbench, mouse::Point)
     used = workbench.tool == NO_TOOL ? tool_at(workbench, mouse) : workbench.tool
@@ -93,6 +94,7 @@ function draw(game::Game, workbench::Workbench, mouse::Point, textures::Textures
     end
     foreach(opening -> draw(opening, view, is_solved(workbench)), parts.openings)
     foreach(spikes -> draw(spikes, view), parts.spikes)
+    draw_shadows(workbench, parts, SHADOW_OFFSET)
     shown(named) = on_canvas(view, shown_part(workbench, named))
     if !can_pause(workbench)
         for named in workbench.placed
@@ -150,11 +152,31 @@ function draw_broken_count(workbench::Workbench)
     return nothing
 end
 
+# A held part is lifted off the board, so its shadow falls further.
+const HELD_SHADOW_OFFSET = 3 * SHADOW_OFFSET
+
+# Under all parts, so that a shadow falls only on the board.
+function draw_shadows(workbench::Workbench, parts::Layout, offset::Point)
+    view = workbench.view
+    for basket in parts.baskets
+        for (from, to) in sides(basket)
+            Raylib.line(to_canvas(view, from) + offset, to_canvas(view, to) + offset, THICKNESS, SHADOW)
+        end
+    end
+    foreach(part -> draw_shadow(on_canvas(view, part), offset), parts.ramps)
+    foreach(part -> draw_shadow(on_canvas(view, part), offset), parts.seesaws)
+    foreach(part -> draw_shadow(on_canvas(view, part), offset), parts.bricks)
+    foreach(part -> draw_shadow(on_canvas(view, part), offset), parts.balls)
+    foreach(balloon -> draw_shadow(balloon, view, offset), parts.balloons)
+    return nothing
+end
+
 # A held part stays visible above the panel.
 function draw_held(workbench::Workbench, textures::Textures)
     held = workbench.held
     held === nothing && return nothing
     start_canvas(workbench.view)
+    draw_shadow(on_canvas(workbench.view, held.part), HELD_SHADOW_OFFSET)
     draw(on_canvas(workbench.view, held.part), false, textures)
     end_canvas()
     return nothing
@@ -169,8 +191,19 @@ function draw_padlock(at::Point)
     return nothing
 end
 
+# A shadow that fades away from an edge starting at `from`, `length` long, towards `away`.
+function draw_shade(from::Point, away::Point, length)
+    for k in 1:SHADE_STEPS
+        at = from + k * away
+        Raylib.box(at.x, at.y, away.x == 0 ? length : 1, away.x == 0 ? 1 : length, Raylib.Color(70, 50, 25, 40 - 5k))
+    end
+    return nothing
+end
+const SHADE_STEPS = 7
+
 function draw_bottom_line(words::String, width, window_height)
     top = window_height - HINT_HEIGHT
+    draw_shade(Point(0, top), Point(0, -1), width)
     Raylib.box(0, top, width, HINT_HEIGHT, CARD)
     Raylib.text(words, 16, top + 11, 20, DARK)
     return nothing
@@ -183,7 +216,7 @@ function draw_quest_list(game::Game, mouse::Point)
         if is_open
             draw_button(card, mouse)
         else
-            Raylib.box(card.x, card.y, card.width, card.height, PANEL)
+            draw_card(card, PANEL; has_shadow=false)
             draw_padlock(Point(card.x + card.width - 32, card.y + 28))
         end
         Raylib.text(quest.title, card.x + 20, card.y + 2, 20, is_open ? DARK : FAINT)

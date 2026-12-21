@@ -104,6 +104,20 @@ function draw(floor::Floor, view::View)
     return nothing
 end
 
+function draw_shadow(part::Union{Ramp,Seesaw,Brick}, offset::Point)
+    from, to = ends(part)
+    Raylib.line(from + offset, to + offset, thickness(part), SHADOW)
+    return nothing
+end
+
+draw_shadow(ball::Ball, offset::Point) = Raylib.disc(middle(ball) + offset, ball.radius, SHADOW)
+
+function draw_shadow(balloon::Balloon, view::View, offset::Point)
+    at, r = to_canvas(view, middle(balloon)), balloon.radius
+    Raylib.disc(at + offset + Point(0, 0.1r), 0.9r, SHADOW)
+    return nothing
+end
+
 outline(ball::Ball, color::Raylib.Color, width) =
     Raylib.disc(middle(ball), ball.radius + width, color)
 

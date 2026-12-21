@@ -1,0 +1,7 @@
+#!/bin/sh
+# Refuses to commit while the last run of bin/test.sh failed; `git commit --no-verify` commits anyway.
+failed="$(git rev-parse --git-dir)/tests-failed"
+if [ -e "$failed" ]; then
+    echo "The last run of bin/test.sh failed. Make it pass first, or commit with --no-verify." >&2
+    exit 1
+fi

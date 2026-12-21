@@ -204,19 +204,24 @@ function note_contacts(::Pointer, arbiter::Pointer, list::Pointer)
     return nothing
 end
 
+# Adds up how hard each push is, and where all of them together push.
 function add_push(::Pointer, arbiter::Pointer, total::Ptr{Float64})
     push = @ccall libchipmunk.cpArbiterTotalImpulse(arbiter::Pointer)::Point
-    unsafe_store!(total, unsafe_load(total) + hypot(push.x, push.y) / STEP)
+    unsafe_store!(total, unsafe_load(total, 1) + hypot(push.x, push.y), 1)
+    unsafe_store!(total, unsafe_load(total, 2) + push.x, 2)
+    unsafe_store!(total, unsafe_load(total, 3) + push.y, 3)
     return nothing
 end
 
 function pushed(world::ChipmunkWorld, body::Int)
-    total = [0.0]
+    total = [0.0, 0.0, 0.0]
     add = @cfunction(add_push, Cvoid, (Pointer, Pointer, Ptr{Float64}))
     GC.@preserve total @ccall libchipmunk.cpBodyEachArbiter(
         world.bodies[body]::Pointer, add::Pointer, pointer(total)::Ptr{Float64}
     )::Cvoid
-    return total[1] / @ccall libchipmunk.cpBodyGetMass(world.bodies[body]::Pointer)::Cdouble
+    mass = @ccall libchipmunk.cpBodyGetMass(world.bodies[body]::Pointer)::Cdouble
+    all, together = total[1] / STEP / mass, hypot(total[2], total[3]) / STEP / mass
+    return (push=all, squeeze=(all - together) / 2)
 end
 
 function contacts(world::ChipmunkWorld, body::Int)

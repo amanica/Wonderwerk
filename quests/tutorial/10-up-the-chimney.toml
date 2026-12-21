@@ -42,7 +42,7 @@ kind = "spikes"
 at = [695, 600]
 length = 410
 
-# Catches a balloon that a low wall lets go too soon. Bricks fall through it.
+# Catches a balloon that a low wall lets go too soon.
 [[fixed]]
 kind = "spikes"
 at = [510, 300]

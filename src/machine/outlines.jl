@@ -22,8 +22,7 @@ outlines(b::Basket) = [Outline([from, to], THICKNESS / 2) for (from, to) in side
 outlines(b::Balloon) = [Outline([middle(b)], b.radius)]
 function outlines(s::Spikes)
     from, to = spike_points(s)
-    up = Point(0, SPIKE_HEIGHT / 2)
-    return [Outline([from + up, to + up], SPIKE_HEIGHT / 2 + 1)]
+    return [Outline([from + SPIKES_MIDDLE, to + SPIKES_MIDDLE], SPIKE_HEIGHT / 2 + 1)]
 end
 outlines(r::Rubble) = [block(middle(r), r.angle, r.size, r.size)]
 outlines(f::Floor) =

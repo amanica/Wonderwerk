@@ -19,5 +19,7 @@ const OUTLINE = Raylib.Color(70, 150, 230, 255)
 const EDGE = Raylib.Color(120, 112, 98, 90)
 # The crown of a bonus goal is meant to be found, not to catch the eye.
 const CROWN_FAINT = Raylib.Color(190, 150, 50, 150)
+# See-through, so that what lies under a shadow still shows.
+const SHADOW = Raylib.Color(70, 50, 25, 50)
 const GHOST = Raylib.Color(176, 112, 58, 110)
 const BALLOON = Raylib.Color(225, 75, 140, 255)

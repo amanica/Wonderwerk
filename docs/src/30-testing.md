@@ -18,6 +18,9 @@ Many fast tests at the bottom, few slow ones at the top.
   the number of parts in a solution, since each is tried a little out of place on its own: about
   0.35 seconds for 10 parts and 1.4 for 40. If that becomes too slow, check quests on several
   processor cores, or skip those that have not changed since they last passed.
+- `bin/test.sh` remembers when the tests fail, and until they pass again `bin/hooks/pre-commit` refuses
+  to commit (`git commit --no-verify` commits anyway). The first run of `bin/test.sh` makes git use
+  that hook, unless git already has another hooks folder.
 - Solutions live in the quest files, so a new quest is tested without writing a test.
 - The container is Debian 12 with a virtual screen. It is not part of the fast tests, because
   packaging takes a minute and podman is needed.

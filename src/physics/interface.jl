@@ -53,7 +53,7 @@ end
 "    contacts(world, body)\n\nWhere a body touched others in the last step."
 function contacts end
 
-"    pushed(world, body)\n\nHow hard others pushed a body in the last step: the speed they would add each second."
+"    pushed(world, body)\n\nHow hard others pushed a body in the last step, as the speed they would add each second: `push` all\ntogether, and `squeeze` the part of it that pushed from opposite sides and cancelled out."
 function pushed end
 
 const STEP = 1 / 240

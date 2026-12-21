@@ -86,6 +86,10 @@ function Machine(parts::Layout, world::World)
     for basket in parts.baskets, (from, to) in sides(basket)
         add_surface!(world, from, to)
     end
+    for spikes in parts.spikes
+        from, to = spike_points(spikes)
+        add_surface!(world, from + SPIKES_MIDDLE, to + SPIKES_MIDDLE)
+    end
     balloon_bodies = Int[add_balloon!(world, middle(b), b.radius) for b in parts.balloons]
     ball_bodies = Int[add_ball!(world, middle(b), b.angle, b.radius) for b in parts.balls]
     seesaw_bodies = Int[add_plank!(world, middle(s), s.angle, s.length) for s in parts.seesaws]
@@ -232,8 +236,10 @@ is_through_opening(machine::Machine) =
 # A balloon rises more than gravity pulls it down, and the air slows it to a steady speed.
 const BALLOON_LIFT = 2 * GRAVITY
 const BALLOON_DRAG = 2.5
-# Twice what a plank gives a balloon that rises into it; a falling brick pushes harder.
+# A brick on top squeezes a balloon three times as hard; a plank it rises into does not at all.
 const BALLOON_STRENGTH = 150_000.0
+# Only a brick falling from far above hits a balloon this hard from one side.
+const BALLOON_HIT_STRENGTH = 400_000.0
 # How far past an opening a balloon is out of sight.
 const FLOWN_AWAY = 60.0
 
@@ -254,7 +260,8 @@ function follow_balloons!(machine::Machine)
         at = position(machine.world, body)
         balloon.x, balloon.y = at.x, at.y
         has_moved(old, at) && (machine.balloons_moved[index] = machine.steps)
-        is_crushed = pushed(machine.world, body) > BALLOON_STRENGTH
+        push = pushed(machine.world, body)
+        is_crushed = push.squeeze > BALLOON_STRENGTH || push.push > BALLOON_HIT_STRENGTH
         is_popped = is_crushed || any(spikes -> pops(spikes, balloon), machine.parts.spikes)
         # Through an opening it flies away, out of the world.
         is_gone = any(o -> is_through(o, at - Point(0, FLOWN_AWAY)), machine.parts.openings)

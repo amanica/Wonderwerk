@@ -117,7 +117,7 @@ end
 # Whether a balloon that has its middle at `at` is past the opening.
 is_through(opening::Opening, at::Point) = at.y > opening.y && abs(at.x - opening.x) < opening.width / 2
 
-"A row of spikes that pops a balloon, pointing down, with its middle at `x`, `y`. Nothing else\ntouches them, so that they hold nothing up."
+"A row of steel spikes that pops a balloon, pointing down, with the middle of their base at `x`, `y`."
 struct Spikes <: Part
     x::Float64
     y::Float64
@@ -125,6 +125,8 @@ struct Spikes <: Part
 end
 
 const SPIKE_HEIGHT = 12.0
+# Spikes are as solid as a steel plank just as thick, so that their points are its underside.
+const SPIKES_MIDDLE = Point(0, SPIKE_HEIGHT / 2)
 
 middle(s::Spikes) = Point(s.x, s.y)
 

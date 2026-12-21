@@ -150,6 +150,14 @@ text(words::String, x, y, size, color::Color) = @ccall libraylib.DrawText(
 box(x, y, width, height, color::Color) = @ccall libraylib.DrawRectangle(
     round(Cint, x)::Cint, round(Cint, y)::Cint, round(Cint, width)::Cint, round(Cint, height)::Cint, color::Color
 )::Cvoid
+# Raylib wants the corner `radius` as a share of the shorter side.
+function rounded_box(x, y, width, height, radius, color::Color)
+    roundness = min(1.0, 2 * radius / max(1.0, min(width, height)))
+    @ccall libraylib.DrawRectangleRounded(
+        Rectangle(x, y, width, height)::Rectangle, roundness::Cfloat, 8::Cint, color::Color
+    )::Cvoid
+    return nothing
+end
 text_width(words::String, size) =
     @ccall libraylib.MeasureText(words::Cstring, size::Cint)::Cint
 cursor(shape) = @ccall libraylib.SetMouseCursor(shape::Cint)::Cvoid

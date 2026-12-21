@@ -34,7 +34,8 @@ for balls, because a brick could simply be dropped onto it, and no part can be p
 | Too big | hard and soft: a brick only breaks when it falls far onto steel or another brick; its rubble pours through a funnel that stops a whole one |
 | Hold together | half bricks, and covering the gaps between bricks: a tower of a whole and a half brick per layer |
 | Up the chimney | balloons, and balance: a wall that leans over a rising balloon, with its gaps covered and weight on the right, carries it past hanging spikes to the opening |
-| later | rope, pulley, belt; one at a time |
+| Pop goes the gate | a chain reaction, and squashing a balloon: one brick throws the ball onto a shelf, where a seesaw gate that a trapped balloon holds shut stops it; the other brick lands on the gate and squashes the balloon, and the gate opens. Decoys: a look-alike seesaw whose balloon pops easily but opens nothing, a spare ramp, and hints that ask instead of tell |
+| later | see [Ideas](25-ideas.md) |
 
 ### Why a narrow post teaches interleaving
 
@@ -77,9 +78,10 @@ and the floor are hard; wood, seesaws and balls are not.
 When it lands with the middle third of its length on an edge, 150 is enough.
 A `balloon` (with `radius`) rises and slides along the underside of whatever is above it. It flies
 away through an `opening` (with `width`), which solves the quest as a basket does, and pops on
-`spikes` (with `length`), which point down, or when something pushes it hard, such as a falling or
-resting brick. Only balloons touch spikes: bricks fall through them, so
-spikes hold nothing up.
+`spikes` (with `length`), which point down, or when it is squashed: a brick that lands on it, or
+rests on it, against the floor or anything else. A blow from one side alone only pops it when it is
+very hard, such as a brick falling from about 2000 pixels up. Spikes are steel and as solid as a
+plank: other parts land on them, and nothing can be placed on them.
 
 ## What makes a quest fair
 
@@ -94,6 +96,10 @@ spikes hold nothing up.
 - If it has a bonus goal, one solution meets it and another does not.
 - Each solution has wiggle room: every part in it can be 5 and 10 pixels off, in eight directions,
   and it still works; after `precision` is unlocked, only 5.
+
+Not checked, but asked of every new quest once the tutorial has taught the basics: at least one
+decoy, a part that looks useful but is not, so that the way to solve it is not obvious at a glance.
+[Ideas](25-ideas.md) lists kinds of decoys.
 
 ## Our own work only
 

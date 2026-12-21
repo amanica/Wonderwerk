@@ -13,10 +13,10 @@ end
 
 # Drags the brick at (600, 400), and tells where it ends up.
 function brick_dropped_at(to; workbench=crowded_board())
-    grab!(workbench, Point(600, 400))
+    grab!(workbench, Point(600, middle(visible_parts(workbench).bricks[end]).y))
     drag!(workbench, to)
     release!(workbench)
-    brick = visible_parts(workbench).bricks[2]
+    brick = visible_parts(workbench).bricks[end]
     return Point(brick.x, brick.y)
 end
 
@@ -44,6 +44,18 @@ function shouldLeavePartWhereItFits()
     for to in (Point(380, 26), Point(300, 66), Point(200, 326), Point(450, 200))
         @test brick_dropped_at(to) == to
     end
+    return nothing
+end
+
+function shouldSlideBrickDroppedOntoSpikesOutOfThem()
+    #given
+    workbench = Workbench([Floor(6), Spikes(600, 300, 200), Brick(600, 450, 0)])
+
+    #when
+    found = brick_dropped_at(Point(600, 300); workbench)
+
+    #then
+    @test distance(found, Point(600, 321)) < 1
     return nothing
 end
 
@@ -118,7 +130,7 @@ function shouldTellWhileHeldPartOverlapsAnother()
     workbench = crowded_board()
     tells() = Wonderwerk.overlaps(workbench)
     before = tells()
-    grab!(workbench, Point(600, 400))
+    grab!(workbench, Point(600, middle(visible_parts(workbench).bricks[end]).y))
 
     for (to, expected) in (
         (Point(450, 200), false),
@@ -170,6 +182,7 @@ overlap_tests = [
     shouldLiftBrickThatIsTurnedOnTheFloor,
     shouldSlideDroppedPartOutOfAnother,
     shouldLeavePartWhereItFits,
+    shouldSlideBrickDroppedOntoSpikesOutOfThem,
     shouldGoBackWhenThereIsNoRoomNearby,
     shouldGoBackToTheInventoryWhenThereIsNoRoomNearby,
     shouldNotTurnPartIntoAnother,
