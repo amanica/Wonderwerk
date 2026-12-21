@@ -96,3 +96,43 @@ end
 
 holds(basket::Basket, ball::Ball) =
     abs(ball.x - basket.x) < basket.width / 2 && 0 < ball.y - basket.y < basket.height
+
+"A balloon that rises, with its middle at `x`, `y`."
+mutable struct Balloon <: Part
+    x::Float64
+    y::Float64
+    radius::Float64
+end
+
+middle(b::Balloon) = Point(b.x, b.y)
+Base.copy(b::Balloon) = Balloon(b.x, b.y, b.radius)
+
+"Where a balloon has to rise through: the middle of the gap is at `x`, `y`."
+struct Opening <: Part
+    x::Float64
+    y::Float64
+    width::Float64
+end
+
+# Whether a balloon that has its middle at `at` is past the opening.
+is_through(opening::Opening, at::Point) = at.y > opening.y && abs(at.x - opening.x) < opening.width / 2
+
+"A row of spikes that pops a balloon, pointing down, with its middle at `x`, `y`. Nothing else\ntouches them, so that they hold nothing up."
+struct Spikes <: Part
+    x::Float64
+    y::Float64
+    length::Float64
+end
+
+const SPIKE_HEIGHT = 12.0
+
+middle(s::Spikes) = Point(s.x, s.y)
+
+# The line through the points of the spikes.
+spike_points(s::Spikes) = (Point(s.x - s.length / 2, s.y - SPIKE_HEIGHT), Point(s.x + s.length / 2, s.y - SPIKE_HEIGHT))
+
+function pops(spikes::Spikes, balloon::Balloon)
+    from, to = spike_points(spikes)
+    across = max(abs(balloon.x - spikes.x) - spikes.length / 2, 0.0)
+    return hypot(across, from.y - balloon.y) < balloon.radius + 1
+end

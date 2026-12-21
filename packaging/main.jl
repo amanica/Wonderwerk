@@ -4,6 +4,7 @@ using Wonderwerk: Wonderwerk
 const BUILT_VERSION = get(ENV, "WONDERWERK_VERSION", "")
 
 function (@main)(args)
+    ENV["WONDERWERK_PACKAGED"] = "yes"
     if isempty(get(ENV, "WONDERWERK_VERSION", ""))
         ENV["WONDERWERK_VERSION"] = BUILT_VERSION
     end

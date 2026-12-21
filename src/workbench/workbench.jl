@@ -121,7 +121,9 @@ function is_finished(workbench::Workbench)
     width = workbench.quest.world.x
     has_left(x, reach) = x < -reach || x > width + reach
     balls, bricks, pieces = machine.parts.balls, machine.parts.bricks, machine.rubble
+    # A balloon that flew away or popped is gone from the list.
     return are_seesaws_still(machine) &&
+           all(moved -> machine.steps - moved >= STILL_STEPS, machine.balloons_moved) &&
            all(
                k -> is_ball_still(machine, k) || has_left(balls[k].x, balls[k].radius),
                eachindex(balls),
@@ -152,6 +154,9 @@ function visible_parts(workbench::Workbench)
         copy(fixed.seesaws),
         copy(fixed.bricks),
         fixed.baskets,
+        copy.(fixed.balloons),
+        fixed.openings,
+        fixed.spikes,
     )
     for named in workbench.placed
         add!(parts, named.part)

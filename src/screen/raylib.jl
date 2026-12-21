@@ -137,6 +137,10 @@ end_frame() = @ccall libraylib.EndDrawing()::Cvoid
 line(from::Point, to::Point, width, color::Color) = @ccall libraylib.DrawLineEx(
     Vector2(from)::Vector2, Vector2(to)::Vector2, width::Cfloat, color::Color
 )::Cvoid
+# Raylib draws only corners given anticlockwise on the screen.
+triangle(a::Point, b::Point, c::Point, color::Color) = @ccall libraylib.DrawTriangle(
+    Vector2(a)::Vector2, Vector2(b)::Vector2, Vector2(c)::Vector2, color::Color
+)::Cvoid
 disc(at::Point, radius, color::Color) =
     @ccall libraylib.DrawCircleV(Vector2(at)::Vector2, radius::Cfloat, color::Color)::Cvoid
 text(words::String, x, y, size, color::Color) = @ccall libraylib.DrawText(
@@ -225,5 +229,8 @@ pretend_key(key) = inject(2, key)
 pretend_release(button) = inject(5, button)
 pretend_press(button) = inject(6, button)
 pretend_mouse(at::Point) = inject(7, round(Int, at.x), round(Int, at.y))
+
+# In the browser.
+open_url(url::String) = @ccall libraylib.OpenURL(url::Cstring)::Cvoid
 
 end

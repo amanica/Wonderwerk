@@ -72,7 +72,12 @@ struct Quest
     hints::Vector{Hint}
     solutions::Vector{Solution}
     bonus::Union{Nothing,Bonus}
+    # How far, in pixels, each part of a solution may be off and it still solves the quest.
+    wiggle_room::Int
 end
+
+# Unless the campaign asks for more precision.
+const WIGGLE_ROOM = 10
 
 function Quest(
     title,
@@ -85,6 +90,7 @@ function Quest(
     hints=Hint[],
     solutions=Solution[],
     bonus=nothing,
+    wiggle_room=WIGGLE_ROOM,
 )
     named(pairs) = Named[Named(name, part) for (name, part) in pairs]
     return Quest(
@@ -98,6 +104,7 @@ function Quest(
         hints,
         solutions,
         bonus,
+        wiggle_room,
     )
 end
 

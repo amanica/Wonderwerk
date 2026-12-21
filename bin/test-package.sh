@@ -32,3 +32,30 @@ if grep -q "Trying again" <<< "$again"; then
     echo "It tried the graphics card again: FAILED"
     exit 1
 fi
+
+echo "Installs itself with a menu item, which then plays without the downloaded file:"
+home=$(mktemp -d)
+installed=$(podman run --rm --network none --env HOME=/home/player --volume "$home:/home/player:Z" \
+    --volume "$game:/wonderwerk.run:ro,Z" "$image" sh -c '
+        timeout 120 xvfb-run --auto-servernum /wonderwerk.run --self-test "" > /dev/null 2>&1
+        entry="$HOME/.local/share/applications/wonderwerk.desktop"
+        command=$(sed -n "s/^Exec=\"\(.*\)\"$/\1/p" "$entry" 2> /dev/null)
+        case "$command" in
+        "") echo "menu item: FAILED" ;;
+        /wonderwerk.run) echo "menu item starts the downloaded file: FAILED" ;;
+        *) timeout 120 xvfb-run --auto-servernum "$command" --self-test "" ;;
+        esac
+        echo "A newer version installs over it:"
+        line=$(grep -a -n -m1 "^version=" /wonderwerk.run | cut -d: -f1)
+        { head -n $((line - 1)) /wonderwerk.run; echo version=newer; tail -n +$((line + 1)) /wonderwerk.run; } > /tmp/newer.run
+        chmod +x /tmp/newer.run
+        /tmp/newer.run --install > /dev/null
+        games=$(ls -d "$HOME"/.local/share/wonderwerk/game-*)
+        [ "$games" = "$HOME/.local/share/wonderwerk/game-newer" ] || echo "old version left or new one missing: FAILED"
+        timeout 120 xvfb-run --auto-servernum "$command" --self-test "" | grep "quest solved"' 2>&1)
+echo "$installed"
+podman unshare rm -rf "$home"
+if grep -q "FAILED" <<< "$installed" || ! grep -q "quest solved: ok" <<< "$installed"; then
+    echo "Installing: FAILED"
+    exit 1
+fi

@@ -134,6 +134,32 @@ function add_brick!(
     return length(world.bodies)
 end
 
+# Light, so that it hardly pushes what it rises against.
+function add_balloon!(world::ChipmunkWorld, at::Point, radius::Real)
+    mass = radius^2 / 400
+    moment = @ccall libchipmunk.cpMomentForCircle(
+        mass::Cdouble, 0.0::Cdouble, radius::Cdouble, Point(0, 0)::Point
+    )::Cdouble
+    body = add_body!(world, at, 0.0, mass, moment)
+    shape = @ccall libchipmunk.cpCircleShapeNew(
+        body::Pointer, radius::Cdouble, Point(0, 0)::Point
+    )::Pointer
+    add_shape!(world, shape, 0.3, 0.2)
+    world.blocks[length(world.bodies)] = shape
+    return length(world.bodies)
+end
+
+remove_balloon!(world::ChipmunkWorld, body::Int) = remove_brick!(world, body)
+
+function accelerate!(world::ChipmunkWorld, body::Int, by::Point)
+    pointer = world.bodies[body]
+    mass = @ccall libchipmunk.cpBodyGetMass(pointer::Pointer)::Cdouble
+    at = @ccall libchipmunk.cpBodyGetPosition(pointer::Pointer)::Point
+    # At a world point, because a force at a local point turns with the body.
+    @ccall libchipmunk.cpBodyApplyForceAtWorldPoint(pointer::Pointer, (mass * by)::Point, at::Point)::Cvoid
+    return nothing
+end
+
 # Both stay in the lists, because memory is only freed together with the world.
 function remove_brick!(world::ChipmunkWorld, body::Int)
     shape = pop!(world.blocks, body)
@@ -176,6 +202,21 @@ function note_contacts(::Pointer, arbiter::Pointer, list::Pointer)
         push!(found, Contact(at, is_hard(other[])))
     end
     return nothing
+end
+
+function add_push(::Pointer, arbiter::Pointer, total::Ptr{Float64})
+    push = @ccall libchipmunk.cpArbiterTotalImpulse(arbiter::Pointer)::Point
+    unsafe_store!(total, unsafe_load(total) + hypot(push.x, push.y) / STEP)
+    return nothing
+end
+
+function pushed(world::ChipmunkWorld, body::Int)
+    total = [0.0]
+    add = @cfunction(add_push, Cvoid, (Pointer, Pointer, Ptr{Float64}))
+    GC.@preserve total @ccall libchipmunk.cpBodyEachArbiter(
+        world.bodies[body]::Pointer, add::Pointer, pointer(total)::Ptr{Float64}
+    )::Cvoid
+    return total[1] / @ccall libchipmunk.cpBodyGetMass(world.bodies[body]::Pointer)::Cdouble
 end
 
 function contacts(world::ChipmunkWorld, body::Int)

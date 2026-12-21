@@ -1,9 +1,10 @@
 #!/bin/sh
-# Wonderwerk: this file holds the whole game. It unpacks once into the cache, then plays.
+# Wonderwerk: this file holds the whole game. It installs the game for this user, with a menu item,
+# and then plays. Run it with --install to install without playing.
 set -eu
 
 version=@VERSION@
-home="${XDG_CACHE_HOME:-$HOME/.cache}/wonderwerk"
+home="${XDG_DATA_HOME:-$HOME/.local/share}/wonderwerk"
 app="$home/game-$version"
 
 if [ ! -x "$app/wonderwerk" ]; then
@@ -12,13 +13,17 @@ if [ ! -x "$app/wonderwerk" ]; then
     trap 'rm -rf "$unpacking"' EXIT
     tail -n +@FIRST_LINE@ "$0" | tar -xzf - -C "$unpacking"
     [ -e "$app" ] || mv "$unpacking/wonderwerk" "$app"
+    rm -rf "$unpacking"
+    trap - EXIT
+    # The menu starts whichever version is current, so an update keeps it.
+    ln -sfn "game-$version" "$home/current"
     for old in "$home"/game-*; do
         [ "$old" = "$app" ] || rm -rf "$old"
     done
-    rm -rf "$unpacking"
-    trap - EXIT
+    # Where earlier versions unpacked.
+    rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/wonderwerk"/game-*
+    "$app/add-to-menu.sh" "$home/current/wonderwerk" > /dev/null
+    echo "Wonderwerk is installed in $home and is in the menu, under Games."
 fi
-if [ "${1:-}" = --install ]; then
-    exec "$app/add-to-menu.sh" "$0"
-fi
+[ "${1:-}" = --install ] && exit 0
 exec "$app/wonderwerk" "$@"

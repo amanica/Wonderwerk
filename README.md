@@ -14,7 +14,8 @@ your own changes are in the way, it plays the version that is there. `WONDERWERK
 does not look for a newer one.
 
 The main screen shows which version runs: the last commit and its time, with "+ changes" when files
-differ from it.
+differ from it. The game asks GitHub, at most once an hour, whether there is a newer build. The packaged
+game then offers a link to download it; from a checkout it says to start again, which updates it.
 
 Parts with a blue outline can be dragged; the others are fixed. Point at one for its round
 buttons, or click or tap it to keep them there until you click beside it. Drag the handles at the ends of a plank to make it longer or shorter. Parts cannot overlap: one that
@@ -35,7 +36,7 @@ you use the mouse or scroll, and goes on after a second without input. In large 
 | Q, E | turn the plank or brick under the mouse, or else the selected one, anticlockwise, clockwise |
 | X | put the part under the mouse, or else the selected one, in the inventory |
 | N, ESC | next quest, back to the quests |
-| mouse wheel, arrow keys | scroll, when the level is larger than the window; Shift and the wheel go sideways. The scroll bars and the empty space can be dragged too. Over the inventory, the wheel scrolls that |
+| mouse wheel, arrow keys | scroll the list of quests (or drag its bar), or the level when it is larger than the window; Shift and the wheel go sideways. The scroll bars and the empty space can be dragged too. Over the inventory, the wheel scrolls that |
 | Ctrl and mouse wheel, Ctrl+0 | zoom, show the whole level; also with the buttons at the bottom right. When zoomed in, click or drag on the minimap to look elsewhere, or drag its border to move it |
 
 ### On a computer without Julia
@@ -47,7 +48,9 @@ Download the newest build, made after each push to `main`:
 
 Or make it yourself: `bin/package.sh` makes `dist/wonderwerk-linux-x86_64.run` for 64-bit Linux from about 2022 or
 newer, such as MX Linux 23. Copy that one file to the other computer, make it executable and run
-it. It unpacks itself into `~/.cache/wonderwerk` the first time.
+it. The first time, it installs the game into `~/.local/share/wonderwerk` and adds it to the menu,
+with an icon, under Games; then it plays. Later, start it from the menu; the downloaded file can go.
+A newer file installs over the old version the same way. `--install` installs without playing.
 
 If it does not work there, add `--self-test`: it then plays by itself and reports what fails.
 
@@ -55,8 +58,7 @@ The game draws with OpenGL 3.3. If the graphics card is too old for that, it fir
 warnings and then starts again by itself, drawing on the processor. That needs Mesa, which nearly every
 Linux desktop has. It remembers that, and from then on starts that way straight away.
 
-To add Wonderwerk to the menu, with an icon, run the file once with `--install`. It then starts that
-file, so keep it where it is. From a checkout, `bin/install.sh` does the same for `bin/play.sh`.
+From a checkout, `bin/install.sh` adds `bin/play.sh` to the menu.
 
 ### On Windows
 

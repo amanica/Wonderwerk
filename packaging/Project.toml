@@ -2,6 +2,7 @@
 Chipmunk_jll = "d4d167ca-650b-5bdd-911d-0fc9b8119a40"
 GLFW_jll = "0656b61e-2033-5cc2-a64a-77c0f6c09b89"
 JuliaC = "acedd4c2-ced6-4a15-accc-2607eb759ba2"
+LibCURL_jll = "deac9b47-8bc7-5906-a0fe-35ac56dc84c0"
 Raylib_jll = "f9cae4b5-603c-5a13-b73f-1dfe71482639"
 TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
 Wonderwerk = "05511dfa-3457-4197-b2e7-517ca2e5cc62"

@@ -56,6 +56,9 @@ function self_test(picture::String)
     rm(folder; recursive=true, force=true)
     has_sound = Raylib.has_sound()
     Raylib.close_window()
+    # Without a network there is no answer, which is no failure.
+    fetch_newest()
+    println(Core.stdout, "newest build: ", isempty(NEWEST[]) ? "no answer" : NEWEST[])
     results = (
         report("mouse", dragged),
         report("quest solved", is_done(game, 1)),

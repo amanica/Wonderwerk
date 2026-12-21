@@ -42,6 +42,7 @@ copy_game_libraries() {
                 cp(joinpath(licences, name), joinpath(into, "licences", name); force=true)
             end
         end' "$app"
+    run_julia packaging/copy-curl.jl "$app/lib/julia"
 }
 
 copy_julia_runtime() {

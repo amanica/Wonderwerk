@@ -230,13 +230,94 @@ function shouldSayWhatToDoInTheQuestList()
 end
 
 # The line at the bottom is as high as on the board.
-function shouldKeepQuestCardsAboveTheBottomLineInTheSmallestWindow()
+function shouldScrollTheQuestListToTheLastQuest()
     #given
-    cards = [quest_card(index) for index in eachindex(first(campaigns()).quests)]
+    game = Game(; folder=mktempdir())
+    resize!(game, Wonderwerk.LEAST_WIDTH, Wonderwerk.LEAST_HEIGHT)
+    bottom = Wonderwerk.LEAST_HEIGHT - Wonderwerk.HINT_HEIGHT
+
+    #when
+    Wonderwerk.scroll_quests!(game, 10_000)
+    at_end = Wonderwerk.quest_card(game, length(game.campaign.quests))
+    Wonderwerk.scroll_quests!(game, -10_000)
+    at_start = Wonderwerk.quest_card(game, 1)
 
     #then
-    @test all(card -> card.y + card.height <= Wonderwerk.LEAST_HEIGHT - Wonderwerk.HINT_HEIGHT, cards)
-    @test all(cards[k].y + cards[k].height < cards[k + 1].y for k in 1:(length(cards) - 1))
+    @test bottom - 60 < at_end.y + at_end.height <= bottom
+    @test at_start == quest_card(1)
+    return nothing
+end
+
+# A sample out of range stops the game while it loads its sounds.
+function shouldMakeEverySoundIntoAWavFile()
+    #when
+    sizes = [length(Wonderwerk.wav(sound)) for sound in instances(Sound)]
+
+    #then
+    @test all(>(44), sizes)
+    return nothing
+end
+
+function shouldShowNoQuestListBarWhenAllQuestsFit()
+    #given
+    game = Game(; folder=mktempdir())
+
+    #when
+    resize!(game, Wonderwerk.LEAST_WIDTH, 2000)
+
+    #then
+    @test Wonderwerk.list_bar(game) === nothing
+    return nothing
+end
+
+function shouldScrollToTheLastQuestByDraggingTheListBar()
+    #given
+    game = Game(; folder=mktempdir())
+    resize!(game, Wonderwerk.LEAST_WIDTH, Wonderwerk.LEAST_HEIGHT)
+    bar = Wonderwerk.list_bar(game)
+    bottom = Wonderwerk.LEAST_HEIGHT - Wonderwerk.HINT_HEIGHT
+
+    #when
+    Wonderwerk.point_at_list!(game, middle_of(bar), true)
+    Wonderwerk.point_at_list!(game, middle_of(bar) + Point(0, 1000), true)
+    Wonderwerk.point_at_list!(game, middle_of(bar) + Point(0, 1000), false)
+
+    #then
+    last_card = Wonderwerk.quest_card(game, length(game.campaign.quests))
+    @test bottom - 60 < last_card.y + last_card.height <= bottom
+    return nothing
+end
+
+function shouldScrollTheQuestListAPageWhenClickingBelowItsBar()
+    #given
+    game = Game(; folder=mktempdir())
+    resize!(game, Wonderwerk.LEAST_WIDTH, Wonderwerk.LEAST_HEIGHT)
+    bar = Wonderwerk.list_bar(game)
+    below = Point(middle_of(bar).x, Wonderwerk.LEAST_HEIGHT - Wonderwerk.HINT_HEIGHT - 2)
+
+    #when
+    Wonderwerk.point_at_list!(game, below, true)
+    Wonderwerk.point_at_list!(game, below, false)
+
+    #then
+    @test game.list_scroll > 0
+    @test Wonderwerk.list_bar(game).y > bar.y
+    return nothing
+end
+
+function shouldOpenTheQuestUnderTheMouseAfterScrolling()
+    #given
+    game = Game(; folder=mktempdir())
+    resize!(game, Wonderwerk.LEAST_WIDTH, Wonderwerk.LEAST_HEIGHT)
+    game.done .= true
+    last_quest = length(game.campaign.quests)
+    Wonderwerk.scroll_quests!(game, 10_000)
+
+    #when
+    click!(game, Point(400, Wonderwerk.LEAST_HEIGHT - Wonderwerk.HINT_HEIGHT - 10))
+
+    #then
+    @test game.current == last_quest
     return nothing
 end
 
@@ -271,13 +352,47 @@ function shouldTellWhenTheNewestBuildIsAnotherCommit()
     return nothing
 end
 
+function shouldAskForANewerVersionAtMostOnceAnHour()
+    #given
+    never, start = -Inf, 1000.0
+
+    #when
+    ask(last_asked, now) = Wonderwerk.is_time_to_ask(last_asked, now)
+
+    #then
+    @test ask(never, start)
+    @test !ask(start, start + 3599)
+    @test ask(start, start + 3600)
+    return nothing
+end
+
+function shouldSayHowToGetTheUpdate()
+    #given
+    packaged, from_source = true, false
+
+    #when
+    says(is_packaged) = Wonderwerk.update_text(is_packaged)
+
+    #then
+    @test says(packaged) == "New update landed! Click to download"
+    @test says(from_source) == "New update landed! Restart to get it"
+    return nothing
+end
+
 game_tests = [
+    shouldSayHowToGetTheUpdate,
+    shouldAskForANewerVersionAtMostOnceAnHour,
     shouldTellWhenTheNewestBuildIsAnotherCommit,
     shouldShowTheVersionTheLaunchScriptFound,
     shouldOnlyHighlightCloseButtonAfterTheLastQuest,
     shouldGoBackToTheQuestsWithTheCloseButton,
     shouldSayWhatToDoInTheQuestList,
-    shouldKeepQuestCardsAboveTheBottomLineInTheSmallestWindow,
+    shouldScrollTheQuestListToTheLastQuest,
+    shouldOpenTheQuestUnderTheMouseAfterScrolling,
+    shouldShowNoQuestListBarWhenAllQuestsFit,
+    shouldMakeEverySoundIntoAWavFile,
+    shouldScrollToTheLastQuestByDraggingTheListBar,
+    shouldScrollTheQuestListAPageWhenClickingBelowItsBar,
     shouldThrowConfettiWhenQuestIsSolved,
     shouldSpreadConfettiOverTheWholeWindow,
     shouldStopConfettiAfterSomeSeconds,

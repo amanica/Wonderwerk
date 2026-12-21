@@ -18,6 +18,10 @@ also contains these libraries, unchanged:
 | [Zstandard](https://facebook.github.io/zstd) | BSD 3-clause |
 | [zlib](https://zlib.net) | Zlib |
 | [libunwind](https://www.nongnu.org/libunwind) | MIT |
+| [libcurl](https://curl.se) | curl (MIT-like) |
+| [nghttp2](https://nghttp2.org) | MIT |
+| [libssh2](https://libssh2.org) | BSD 3-clause |
+| [OpenSSL](https://www.openssl.org) | Apache 2.0 |
 | [GCC](https://gcc.gnu.org) runtime libraries | GPL 3 with runtime exception; libquadmath LGPL 2.1 |
 
 To do before publishing a packaged game: include the full licence texts of the libraries from GMP

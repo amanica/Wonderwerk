@@ -1,5 +1,6 @@
 function is_clickable(game::Game, at::Point)
     index = card_at(game, at)
+    is_packaged() && contains(update_area(game), at) && has_newer_version() && return true
     return index !== nothing && is_unlocked(game, index)
 end
 is_clickable(workbench::Workbench, at::Point) =
@@ -19,6 +20,8 @@ is_clickable(workbench::Workbench, at::Point) =
     )
 
 const KEY_SCROLL = 12.0
+# One card for each notch of the wheel.
+const LIST_WHEEL_STEP = 48.0
 
 either_down(left, right) = Raylib.is_key_down(left) || Raylib.is_key_down(right)
 
@@ -61,8 +64,14 @@ function handle_input!(game::Game)
     playing = game.workbench
     playing === nothing || sense_finger!(playing, at, Raylib.is_down(Raylib.LEFT))
     Raylib.is_pressed(Raylib.LEFT) && click!(game, at)
+    is_on_update =
+        playing === nothing && is_packaged() && contains(update_area(game), at) && has_newer_version()
+    is_on_update && Raylib.is_pressed(Raylib.LEFT) && Raylib.open_url(DOWNLOAD_PAGE)
     workbench = game.workbench
     if workbench === nothing
+        down = Raylib.is_key_down(Raylib.DOWN_ARROW) - Raylib.is_key_down(Raylib.UP_ARROW)
+        scroll_quests!(game, -LIST_WHEEL_STEP * Raylib.wheel().y + KEY_SCROLL * down)
+        point_at_list!(game, at, Raylib.is_down(Raylib.LEFT))
         Raylib.cursor(is_clickable(game, at) ? Raylib.HAND : Raylib.ARROW)
         return nothing
     end

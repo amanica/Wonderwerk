@@ -9,7 +9,9 @@ Quests are played in order: each one opens once all before it are solved. The tu
 
 Only simple parts. Each quest teaches one thing, with hints that move on once the player has done
 what they say. Without input for ten seconds the next hint shows instead. Controls stay hidden until a quest needs them, so that the screen starts simple.
-`campaign.toml` says which quest unlocks which control, for itself and every quest after it. Making
+`campaign.toml` says which quest unlocks which control, for itself and every quest after it. It can
+also unlock `precision`: from then on a solution needs only 5 pixels of wiggle room instead of 10, so
+the player has to place parts more carefully. Making
 bricks shorter is kept for a later quest.
 
 Every quest has a bonus goal, which earns a crown in the quest list. Mostly a ball has to touch a faint crown
@@ -31,6 +33,7 @@ for balls, because a brick could simply be dropped onto it, and no part can be p
 | Build a tower | stacking bricks to fill a gap |
 | Too big | hard and soft: a brick only breaks when it falls far onto steel or another brick; its rubble pours through a funnel that stops a whole one |
 | Hold together | half bricks, and covering the gaps between bricks: a tower of a whole and a half brick per layer |
+| Up the chimney | balloons, and balance: a wall that leans over a rising balloon, with its gaps covered and weight on the right, carries it past hanging spikes to the opening |
 | later | rope, pulley, belt; one at a time |
 
 ### Why a narrow post teaches interleaving
@@ -72,6 +75,11 @@ can be made shorter: 60 or 40; one that nothing holds up falls once the machine 
 A brick that falls more than 300 in one go onto something hard breaks into rubble. Steel, bricks, baskets
 and the floor are hard; wood, seesaws and balls are not.
 When it lands with the middle third of its length on an edge, 150 is enough.
+A `balloon` (with `radius`) rises and slides along the underside of whatever is above it. It flies
+away through an `opening` (with `width`), which solves the quest as a basket does, and pops on
+`spikes` (with `length`), which point down, or when something pushes it hard, such as a falling or
+resting brick. Only balloons touch spikes: bricks fall through them, so
+spikes hold nothing up.
 
 ## What makes a quest fair
 
@@ -85,7 +93,7 @@ When it lands with the middle third of its length on an edge, 150 is enough.
 - Each solution is carried out with the player's own actions, from the starting position, and works.
 - If it has a bonus goal, one solution meets it and another does not.
 - Each solution has wiggle room: every part in it can be 5 and 10 pixels off, in eight directions,
-  and it still works.
+  and it still works; after `precision` is unlocked, only 5.
 
 ## Our own work only
 

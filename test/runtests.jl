@@ -6,6 +6,7 @@ include("machine/machine_tests.jl")
 include("machine/basket_tests.jl")
 include("machine/brick_tests.jl")
 include("machine/rubble_tests.jl")
+include("machine/balloon_tests.jl")
 include("workbench/arranging_tests.jl")
 include("workbench/inventory_tests.jl")
 include("workbench/resizing_tests.jl")
@@ -32,6 +33,7 @@ const ALL_TESTS = [
     basket_tests
     brick_tests
     rubble_tests
+    balloon_tests
     arranging_tests
     inventory_tests
     resizing_tests

@@ -3,7 +3,8 @@
 set -eu
 
 here=$(dirname "$(readlink -f "$0")")
-command=$(readlink -f "$1")
+# Not resolved, so that a link to the current version keeps working after an update.
+command="$(cd "$(dirname "$1")" && pwd -L)/$(basename "$1")"
 data="${XDG_DATA_HOME:-$HOME/.local/share}"
 entry="$data/applications/wonderwerk.desktop"
 icon="$data/icons/wonderwerk.svg"

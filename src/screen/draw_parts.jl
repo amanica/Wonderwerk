@@ -76,9 +76,21 @@ function draw_crown(at::Point, size, color::Raylib.Color, is_filled::Bool, width
 end
 
 function draw(basket::Basket, view::View, solved::Bool)
+    draw_flag(to_canvas(view, Point(basket.x, basket.y)), -(basket.height + 36) * view.zoom, solved, view)
     for (from, to) in sides(basket)
         Raylib.line(to_canvas(view, from), to_canvas(view, to), THICKNESS, solved ? GREEN : STEEL_EDGE)
     end
+    return nothing
+end
+
+# Marks where the quest is won: a pole of `length` (negative is up) with a pennant at its end.
+function draw_flag(foot::Point, length::Real, solved::Bool, view::View)
+    tip = foot + Point(0, length)
+    Raylib.line(foot, tip, 3.0, DARK)
+    back = tip - Point(0, sign(length) * 18 * view.zoom)
+    point = 0.5 * (tip + back) + Point(26 * view.zoom, 0)
+    top, bottom = tip.y < back.y ? (tip, back) : (back, tip)
+    Raylib.triangle(top, bottom, point, solved ? GREEN : RED)
     return nothing
 end
 
@@ -110,5 +122,47 @@ function outline(plank::Union{Ramp,Seesaw,Brick}, color::Raylib.Color, width)
     from, to = ends(plank)
     along = width * direction(plank.angle)
     Raylib.line(from - along, to + along, thickness(plank) + 2 * width, color)
+    return nothing
+end
+
+# A string hangs below it, which shows which way is up.
+function draw(balloon::Balloon, view::View)
+    at, r = to_canvas(view, middle(balloon)), balloon.radius
+    Raylib.line(at + Point(0, r), at + Point(-4, 2.2 * r), 1.5, DARK)
+    Raylib.line(at + Point(-3, r + 2), at + Point(3, r + 2), 4.0, DARK)
+    # Round at the top and narrowing to the knot, out of discs: first the edge, then the skin.
+    body = [(at + Point(0, r * (0.75t - 0.15)), r * (0.92 - 0.6t^1.5)) for t in 0:0.1:1]
+    foreach(((c, size),) -> Raylib.disc(c, size + 2, DARK), body)
+    foreach(((c, size),) -> Raylib.disc(c, size, BALLOON), body)
+    Raylib.disc(at + Point(-0.35r, -0.45r), 0.2r, CARD)
+    return nothing
+end
+
+# A flag hanging in the middle of the gap, and a dashed line across it.
+function draw(opening::Opening, view::View, solved::Bool)
+    color = solved ? GREEN : FAINT
+    left = to_canvas(view, Point(opening.x - opening.width / 2, opening.y))
+    for k in 0:2:floor(Int, opening.width / 8) - 1
+        Raylib.line(left + Point(8k, 0), left + Point(8k + 6, 0), 2.0, color)
+    end
+    draw_flag(to_canvas(view, Point(opening.x, opening.y)), 44 * view.zoom, solved, view)
+    return nothing
+end
+
+function draw(spikes::Spikes, view::View)
+    from, to = (to_canvas(view, p) for p in spike_points(spikes))
+    # Spikes below the ceiling hang from it on a chain.
+    top = to_canvas(view, Point(spikes.x, view.world.y))
+    middle_of_base = to_canvas(view, middle(spikes))
+    top.y < middle_of_base.y && Raylib.line(top, middle_of_base, 2.0, FAINT)
+    count = max(1, round(Int, spikes.length / SPIKE_HEIGHT))
+    width = spikes.length / count
+    base = -SPIKE_HEIGHT
+    for k in 0:(count - 1)
+        tip = from + Point((k + 0.5) * width, 0)
+        Raylib.line(tip, from + Point(k * width, base), 2.5, STEEL_EDGE)
+        Raylib.line(tip, from + Point((k + 1) * width, base), 2.5, STEEL_EDGE)
+    end
+    Raylib.line(from + Point(0, base), to + Point(0, base), 4.0, STEEL_EDGE)
     return nothing
 end

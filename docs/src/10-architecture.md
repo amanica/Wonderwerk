@@ -92,6 +92,15 @@ loading the C libraries by name, because the `_jll` packages could not be trimme
 The preference `bundled_libraries`, set only in `packaging/Project.toml`, switches to loading by
 name.
 
+### Asking GitHub for a newer build
+
+On the quest list the game asks GitHub, at most once an hour, which commit the newest build is from, and
+offers a link when it is another. Julia's `Downloads` and `HTTP.jl` cannot be trimmed on Julia 1.13:
+they call functions they only know at run time (`invokelatest`, fields typed `Function`). So
+`src/asking.jl` calls libcurl itself, through the multi interface, a little in each frame. The packaged
+game carries libcurl and what it needs from Julia's own folder (`packaging/copy-curl.jl`). Once
+`Downloads` or `HTTP.jl` can be trimmed, use that instead.
+
 ## Ropes
 
 Chipmunk has straight ropes, conveyor belts and geared wheels. Ropes over pulleys are ours. Ropes

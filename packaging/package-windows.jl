@@ -30,6 +30,7 @@ function copy_game_libraries()
     for path in (Raylib_jll.libraylib_path, Chipmunk_jll.libchipmunk_path, GLFW_jll.libglfw_path)
         cp(path, joinpath(APP, "bin", basename(path)); force=true)
     end
+    run(`$(Base.julia_cmd()) --project=$(@__DIR__) $(joinpath(@__DIR__, "copy-curl.jl")) $(joinpath(APP, "bin"))`)
     return nothing
 end
 

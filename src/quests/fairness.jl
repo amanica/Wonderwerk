@@ -4,7 +4,6 @@ const SOLVING_SECONDS = 60.0
 const LOOK_SECONDS = 0.25
 
 "The least distance, in pixels, that every part of a solution may be off."
-const WIGGLE_ROOM = 10
 const WIDEST_WIGGLE = 40
 
 find(parts::Vector{Named}, name::String) = findfirst(named -> named.name == name, parts)
@@ -94,6 +93,9 @@ function can_achieve(quest::Quest, progress::Progress)
     return true
 end
 
+"    needed_wiggle_room(quest)\n\nHow far, in pixels, each part of a solution may be off and it still solves `quest`."
+needed_wiggle_room(quest::Quest) = quest.wiggle_room
+
 "    problems(quest)\n\nEverything that makes `quest` unfair or unfinished, in words."
 function problems(quest::Quest)
     found = String[]
@@ -121,8 +123,9 @@ function problems(quest::Quest)
         elseif !solves!(workbench)
             push!(found, "\"$(solution.title)\" does not solve it")
         else
-            room = wiggle_room(quest, solution; most=WIGGLE_ROOM)
-            room >= WIGGLE_ROOM ||
+            needed = needed_wiggle_room(quest)
+            room = wiggle_room(quest, solution; most=needed)
+            room >= needed ||
                 push!(found, "\"$(solution.title)\" has only $room pixels of wiggle room")
         end
     end

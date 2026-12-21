@@ -28,6 +28,9 @@ numbers(b::Ball) = (2.0, b.x, b.y, b.radius, b.angle)
 numbers(r::Ramp) = (is_hard(r.material) ? 7.0 : 3.0, r.x, r.y, r.angle, r.length)
 numbers(s::Seesaw) = (4.0, s.x, s.y, s.angle, s.length)
 numbers(b::Basket) = (5.0, b.x, b.y, b.width, b.height)
+numbers(b::Balloon) = (8.0, b.x, b.y, b.radius)
+numbers(o::Opening) = (9.0, o.x, o.y, o.width)
+numbers(s::Spikes) = (10.0, s.x, s.y, s.length)
 # A whole brick has the same numbers as before bricks could be shorter.
 numbers(b::Brick) = (6.0 + (1 - b.length / BRICK_WIDTH), b.x, b.y, b.angle)
 
@@ -51,6 +54,10 @@ function quest_hash(quest::Quest)
     hash = mix_parts(hash, fixed.seesaws)
     hash = mix_parts(hash, fixed.baskets)
     hash = mix_parts(hash, fixed.bricks)
+    # Only when there are some, so that older quests keep their hash.
+    for parts in (fixed.balloons, fixed.openings, fixed.spikes)
+        isempty(parts) || (hash = mix_parts(hash, parts))
+    end
     hash = mix_named(hash, quest.movable)
     hash = mix_named(hash, quest.inventory)
     return string(hash; base=16, pad=16)

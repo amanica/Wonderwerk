@@ -22,6 +22,9 @@ function read_part(d)
     kind == "seesaw" && return Seesaw(x, y, angle, d["length"])
     kind == "brick" && return Brick(x, y, angle, get(d, "length", BRICK_WIDTH))
     kind == "basket" && return Basket(x, y, d["width"], d["height"])
+    kind == "balloon" && return Balloon(x, y, d["radius"])
+    kind == "opening" && return Opening(x, y, d["width"])
+    kind == "spikes" && return Spikes(x, y, d["length"])
     return error("unknown kind of part: \"$kind\"")
 end
 
@@ -63,7 +66,7 @@ function read_quest(text::String)
 end
 
 with_controls(q::Quest, controls::Vector{Control}) =
-    Quest(q.title, q.goal, q.world, q.fixed, q.movable, q.inventory, controls, q.hints, q.solutions, q.bonus)
+    Quest(q.title, q.goal, q.world, q.fixed, q.movable, q.inventory, controls, q.hints, q.solutions, q.bonus, q.wiggle_room)
 
 "    with_unlocks(quests, unlocks)\n\nThe quests, each also with the controls that it or an earlier one unlocks."
 function with_unlocks(quests::Vector{Quest}, unlocks::Vector{Vector{Control}})
@@ -74,13 +77,29 @@ function with_unlocks(quests::Vector{Quest}, unlocks::Vector{Vector{Control}})
     end
 end
 
+with_wiggle_room(q::Quest, room::Int) =
+    Quest(q.title, q.goal, q.world, q.fixed, q.movable, q.inventory, q.controls, q.hints, q.solutions, q.bonus, room)
+
+# Unlocked like a control: from then on parts have to be placed this precisely, in pixels.
+const PRECISION = "precision"
+const PRECISE_WIGGLE_ROOM = 5
+
+function with_precision(quests::Vector{Quest}, is_unlocking::Vector{Bool})
+    room = WIGGLE_ROOM
+    return map(quests, is_unlocking) do q, unlocks
+        unlocks && (room = PRECISE_WIGGLE_ROOM)
+        return with_wiggle_room(q, room)
+    end
+end
+
 read_controls(words) = Control[read_word(Control, word) for word in words]
 
 """
     read_campaign(folder)
 
 The quests in `folder`, in the order of their file names. `campaign.toml` says which quest unlocks which
-controls; a quest file names only those that it alone has.
+controls, or "precision": from then on solutions need less wiggle room. A quest file names only the
+controls that it alone has.
 """
 function read_campaign(folder::String)
     include_dependency(folder)
@@ -91,16 +110,18 @@ function read_campaign(folder::String)
     for name in keys(unlocking)
         name in names || error("no quest \"$name\" in $folder, so it cannot unlock anything")
     end
-    quests, unlocks = Quest[], Vector{Control}[]
+    quests, unlocks, precise = Quest[], Vector{Control}[], Bool[]
     for name in names
         path = joinpath(folder, name * ".toml")
         include_dependency(path)
         text = read(path, String)
         own = read_controls(get(TOML.parse(text), "controls", String[]))
         push!(quests, with_controls(read_quest(text), own))
-        push!(unlocks, read_controls(get(unlocking, name, String[])))
+        words = get(unlocking, name, String[])
+        push!(unlocks, read_controls(filter(!=(PRECISION), words)))
+        push!(precise, PRECISION in words)
     end
-    return Campaign(settings["title"], with_unlocks(quests, unlocks))
+    return Campaign(settings["title"], with_precision(with_unlocks(quests, unlocks), precise))
 end
 
 const CAMPAIGNS = [read_campaign(joinpath(@__DIR__, "..", "..", "quests", name)) for name in ("tutorial",)]

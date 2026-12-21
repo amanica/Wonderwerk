@@ -4,7 +4,9 @@ using Preferences: @load_preference
 @static if @load_preference("bundled_libraries", false)
     const libchipmunk = Sys.iswindows() ? "libchipmunk.dll" : "libchipmunk.so.7"
     const libraylib = Sys.iswindows() ? "raylib.dll" : "libraylib.so.600"
+    const libcurl = Sys.iswindows() ? "libcurl-4.dll" : "libcurl.so.4"
 else
     using Chipmunk_jll: libchipmunk
     using Raylib_jll: libraylib
+    using LibCURL_jll: libcurl
 end

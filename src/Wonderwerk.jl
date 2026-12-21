@@ -2,9 +2,9 @@ module Wonderwerk
 
 export Point, middle_of
 export WOOD, STEEL
-export Part, Floor, Ball, Ramp, Seesaw, Brick, Basket, Machine
-export advance!, balls, seesaws, bricks, rubble, is_solved, is_at_rest, take_sounds!
-export Sound, KNOCK, CHIME, CLACK, CRUMBLE
+export Part, Floor, Ball, Ramp, Seesaw, Brick, Basket, Balloon, Opening, Spikes, Machine
+export advance!, balls, balloons, popped, seesaws, bricks, rubble, is_solved, is_at_rest, take_sounds!
+export Sound, KNOCK, CHIME, CLACK, CRUMBLE, POP
 export Quest, Campaign, Hint, Solution, Step, MOVE, TURN, TAKE, RESIZE
 export campaigns, read_quest, problems, wiggle_room
 export Workbench, start_over!, start!, pause!, stop!, is_running, is_paused, is_finished, visible_parts, inventory
@@ -49,6 +49,7 @@ include("workbench/hints.jl")
 
 include("quests/fairness.jl")
 include("progress.jl")
+include("asking.jl")
 include("game.jl")
 include("celebration.jl")
 

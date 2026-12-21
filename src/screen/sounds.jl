@@ -11,12 +11,22 @@ loudness(sound::Sound, t::Float64) =
     elseif sound == CLACK
         # Higher and shorter than a knock, like two pieces of wood.
         (fading_tone(t, 620.0, 0.0, 70.0) + fading_tone(t, 1480.0, 0.0, 110.0)) / 2
+    elseif sound == POP
+        # A sharp hiss with a high whistle, both sliding down as they fade.
+        slowed = (1 - exp(-POP_SLIDE * t)) / POP_SLIDE
+        (hiss(slowed) + sin(2pi * 1900.0 * slowed)) / 2 * exp(-16.0 * t) * min(1.0, t * 4000)
     elseif sound == CRUMBLE
         # A few dull knocks that tumble over each other.
         sum(k -> fading_tone(t, 260.0 - 35.0 * k, 0.05 * k, 30.0), 0:4) / 2
     else
         fanfare(t)
     end
+
+# How fast the pop slides down: to half its pitch in a tenth of a second or so.
+const POP_SLIDE = 6.0
+
+# The same noise every time, so that it needs no random numbers.
+hiss(t) = 2 * mod(sin(t * SAMPLE_RATE * 12.9898) * 43758.5453, 1.0) - 1
 
 # Runs up, and ends on a long chord.
 fanfare(t) =
@@ -32,7 +42,7 @@ fanfare(t) =
 
 "The sound as the contents of a WAV file."
 function wav(sound::Sound)
-    seconds = sound == CHIME ? 2.0 : sound == CRUMBLE ? 0.4 : 0.12
+    seconds = sound == CHIME ? 2.0 : sound in (CRUMBLE, POP) ? 0.4 : 0.12
     samples = Int16[
         round(Int16, 20_000 * loudness(sound, i / SAMPLE_RATE)) for i in 0:round(Int, seconds * SAMPLE_RATE)
     ]

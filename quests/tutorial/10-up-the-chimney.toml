@@ -1,0 +1,144 @@
+title = "Up the chimney"
+goal = "Help the balloon up through the opening in the ceiling."
+
+[bonus]
+goal = "Use only twelve bricks."
+most_parts = 12
+
+[[hint]]
+until = "taken"
+text = "Build a wall that leans over the balloon, so that it slides along underneath."
+
+[[hint]]
+until = "started"
+text = "Lean each layer a little further left. Press SPACE to see whether it stands."
+
+[[hint]]
+until = "reset"
+text = "Does it topple? Cover the gaps below, and put weight on the right."
+
+[[fixed]]
+kind = "floor"
+height = 6
+
+[[fixed]]
+kind = "balloon"
+at = [520, 24]
+radius = 18
+
+[[fixed]]
+kind = "opening"
+at = [400, 580]
+width = 120
+
+# The ceiling beside the opening.
+[[fixed]]
+kind = "spikes"
+at = [170, 600]
+length = 340
+
+[[fixed]]
+kind = "spikes"
+at = [695, 600]
+length = 410
+
+# Catches a balloon that a low wall lets go too soon. Bricks fall through it.
+[[fixed]]
+kind = "spikes"
+at = [510, 300]
+length = 120
+
+[[inventory]]
+name = "brick 1"
+kind = "brick"
+
+[[inventory]]
+name = "brick 2"
+kind = "brick"
+
+[[inventory]]
+name = "brick 3"
+kind = "brick"
+
+[[inventory]]
+name = "brick 4"
+kind = "brick"
+
+[[inventory]]
+name = "brick 5"
+kind = "brick"
+
+[[inventory]]
+name = "brick 6"
+kind = "brick"
+
+[[inventory]]
+name = "brick 7"
+kind = "brick"
+
+[[inventory]]
+name = "brick 8"
+kind = "brick"
+
+[[inventory]]
+name = "brick 9"
+kind = "brick"
+
+[[inventory]]
+name = "half 1"
+kind = "brick"
+length = 40
+
+[[inventory]]
+name = "half 2"
+kind = "brick"
+length = 40
+
+[[inventory]]
+name = "half 3"
+kind = "brick"
+length = 40
+
+[[inventory]]
+name = "half 4"
+kind = "brick"
+length = 40
+
+[[inventory]]
+name = "half 5"
+kind = "brick"
+length = 40
+
+[[solution]]
+title = "Ten bricks"
+steps = [
+    { take = "brick 1", to = [580.0, 26.0] },
+    { take = "half 1", to = [640.0, 26.0] },
+    { take = "brick 2", to = [570.0, 67.0] },
+    { take = "brick 3", to = [650.0, 67.0] },
+    { take = "brick 4", to = [550.0, 108.0] },
+    { take = "brick 5", to = [630.0, 108.0] },
+    { take = "brick 6", to = [525.0, 149.0] },
+    { take = "half 2", to = [585.0, 149.0] },
+    { take = "brick 7", to = [500.0, 190.0] },
+    { take = "brick 8", to = [580.0, 190.0] },
+]
+
+[[solution]]
+title = "A half brick at both ends below"
+steps = [
+    { take = "half 1", to = [560.0, 26.0] },
+    { take = "brick 1", to = [620.0, 26.0] },
+    { take = "half 2", to = [680.0, 26.0] },
+    { take = "half 3", to = [550.0, 67.0] },
+    { take = "brick 2", to = [610.0, 67.0] },
+    { take = "half 4", to = [670.0, 67.0] },
+    { take = "brick 3", to = [560.0, 108.0] },
+    { take = "half 5", to = [620.0, 108.0] },
+    { take = "brick 4", to = [550.0, 149.0] },
+    { take = "brick 5", to = [630.0, 149.0] },
+    { take = "brick 6", to = [520.0, 190.0] },
+    { take = "brick 7", to = [600.0, 190.0] },
+    { take = "brick 8", to = [500.0, 231.0] },
+    { take = "brick 9", to = [580.0, 231.0] },
+]

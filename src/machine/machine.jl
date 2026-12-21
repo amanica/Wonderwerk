@@ -1,5 +1,5 @@
 "What happened that can be heard."
-@enum Sound KNOCK CHIME CLACK CRUMBLE
+@enum Sound KNOCK CHIME CLACK CRUMBLE POP
 
 "Parts, sorted by kind. `Layout(parts)` copies them."
 struct Layout
@@ -9,6 +9,9 @@ struct Layout
     seesaws::Vector{Seesaw}
     bricks::Vector{Brick}
     baskets::Vector{Basket}
+    balloons::Vector{Balloon}
+    openings::Vector{Opening}
+    spikes::Vector{Spikes}
 end
 
 Layout(parts::AbstractVector{<:Part}) = Layout(
@@ -18,6 +21,9 @@ Layout(parts::AbstractVector{<:Part}) = Layout(
     Seesaw[copy(p) for p in parts if p isa Seesaw],
     Brick[copy(p) for p in parts if p isa Brick],
     Basket[p for p in parts if p isa Basket],
+    Balloon[copy(p) for p in parts if p isa Balloon],
+    Opening[p for p in parts if p isa Opening],
+    Spikes[p for p in parts if p isa Spikes],
 )
 
 Base.copy(l::Layout) = Layout(
@@ -27,6 +33,9 @@ Base.copy(l::Layout) = Layout(
     copy.(l.seesaws),
     copy.(l.bricks),
     copy(l.baskets),
+    copy.(l.balloons),
+    copy(l.openings),
+    copy(l.spikes),
 )
 
 "A contraption: the parts and where they are now."
@@ -56,6 +65,9 @@ mutable struct Machine{W<:World}
     # How many bricks there were, and how many had broken when the goal was reached.
     bricks_at_start::Int
     broken_bricks::Int
+    balloon_bodies::Vector{Int}
+    balloons_moved::Vector{Int}
+    popped::Int
 end
 
 "    Machine(parts)\n\nBuild a machine from copies of `parts`."
@@ -74,6 +86,7 @@ function Machine(parts::Layout, world::World)
     for basket in parts.baskets, (from, to) in sides(basket)
         add_surface!(world, from, to)
     end
+    balloon_bodies = Int[add_balloon!(world, middle(b), b.radius) for b in parts.balloons]
     ball_bodies = Int[add_ball!(world, middle(b), b.angle, b.radius) for b in parts.balls]
     seesaw_bodies = Int[add_plank!(world, middle(s), s.angle, s.length) for s in parts.seesaws]
     brick_bodies = Int[
@@ -101,6 +114,9 @@ function Machine(parts::Layout, world::World)
         nothing,
         false,
         length(brick_bodies),
+        0,
+        balloon_bodies,
+        zeros(Int, length(balloon_bodies)),
         0,
     )
 end
@@ -138,6 +154,7 @@ are_seesaws_still(machine::Machine) =
 "    is_at_rest(machine)\n\nWhether nothing has moved for half a second."
 is_at_rest(machine::Machine) =
     are_seesaws_still(machine) &&
+    all(moved -> machine.steps - moved >= STILL_STEPS, machine.balloons_moved) &&
     all(index -> is_ball_still(machine, index), eachindex(machine.parts.balls)) &&
     are_bricks_still(machine) &&
     all(index -> is_rubble_still(machine, index), eachindex(machine.rubble))
@@ -157,8 +174,10 @@ function step!(machine::Machine)
     world = machine.world
     loose = vcat(machine.ball_bodies, machine.brick_bodies)
     before = Point[velocity(world, body) for body in loose]
+    lift_balloons!(machine)
     step!(world)
     machine.steps += 1
+    follow_balloons!(machine)
     for (index, ball) in enumerate(machine.parts.balls)
         old = middle(ball)
         follow!(ball, world, machine.ball_bodies[index])
@@ -189,7 +208,7 @@ function step!(machine::Machine)
         machine.has_touched_crown |= is_touching_crown(machine)
         machine.broken_bricks = machine.bricks_at_start - length(machine.brick_numbers)
     end
-    if !machine.solved && any(holds(b, ball) for b in machine.parts.baskets, ball in machine.parts.balls)
+    if !machine.solved && (is_in_basket(machine) || is_through_opening(machine))
         machine.solved = true
         push!(machine.sounds, CHIME)
     end
@@ -201,7 +220,53 @@ function is_touching_crown(machine::Machine)
     crown === nothing && return false
     mark = crown_outline(crown)
     # A brick could simply be dropped onto it.
-    return any(ball -> way_out(only(outlines(ball)), mark) !== nothing, machine.parts.balls)
+    touches(part) = way_out(only(outlines(part)), mark) !== nothing
+    return any(touches, machine.parts.balls) || any(touches, machine.parts.balloons)
+end
+
+is_in_basket(machine::Machine) =
+    any(holds(b, ball) for b in machine.parts.baskets, ball in machine.parts.balls)
+is_through_opening(machine::Machine) =
+    any(is_through(o, middle(b)) for o in machine.parts.openings, b in machine.parts.balloons)
+
+# A balloon rises more than gravity pulls it down, and the air slows it to a steady speed.
+const BALLOON_LIFT = 2 * GRAVITY
+const BALLOON_DRAG = 2.5
+# Twice what a plank gives a balloon that rises into it; a falling brick pushes harder.
+const BALLOON_STRENGTH = 150_000.0
+# How far past an opening a balloon is out of sight.
+const FLOWN_AWAY = 60.0
+
+function lift_balloons!(machine::Machine)
+    world = machine.world
+    for body in machine.balloon_bodies
+        by = Point(0, BALLOON_LIFT) - BALLOON_DRAG * velocity(world, body)
+        accelerate!(world, body, by)
+    end
+    return nothing
+end
+
+function follow_balloons!(machine::Machine)
+    balloons = machine.parts.balloons
+    for index in reverse(eachindex(balloons))
+        balloon, body = balloons[index], machine.balloon_bodies[index]
+        old = middle(balloon)
+        at = position(machine.world, body)
+        balloon.x, balloon.y = at.x, at.y
+        has_moved(old, at) && (machine.balloons_moved[index] = machine.steps)
+        is_crushed = pushed(machine.world, body) > BALLOON_STRENGTH
+        is_popped = is_crushed || any(spikes -> pops(spikes, balloon), machine.parts.spikes)
+        # Through an opening it flies away, out of the world.
+        is_gone = any(o -> is_through(o, at - Point(0, FLOWN_AWAY)), machine.parts.openings)
+        (is_popped || is_gone) || continue
+        is_gone && !machine.solved && (machine.solved = true; push!(machine.sounds, CHIME))
+        remove_balloon!(machine.world, body)
+        deleteat!(balloons, index)
+        deleteat!(machine.balloon_bodies, index)
+        deleteat!(machine.balloons_moved, index)
+        is_popped && (machine.popped += 1; push!(machine.sounds, POP))
+    end
+    return nothing
 end
 
 # A brick that falls further than this, in pixels, breaks when it lands on something hard.
@@ -285,6 +350,12 @@ end
 "    balls(machine)\n\nThe balls in `machine`, where they are now."
 balls(machine::Machine) = machine.parts.balls
 
+"    balloons(machine)\n\nThe balloons that have not popped."
+balloons(machine::Machine) = machine.parts.balloons
+
+"    popped(machine)\n\nHow many balloons popped."
+popped(machine::Machine) = machine.popped
+
 "    seesaws(machine)\n\nThe seesaws in `machine`, as they are now."
 seesaws(machine::Machine) = machine.parts.seesaws
 
@@ -294,7 +365,7 @@ bricks(machine::Machine) = machine.parts.bricks
 "    rubble(machine)\n\nThe pieces of the bricks that broke, where they are now."
 rubble(machine::Machine) = machine.rubble
 
-"    is_solved(machine)\n\nWhether a ball has been in a basket."
+"    is_solved(machine)\n\nWhether a ball has been in a basket, or a balloon through an opening."
 is_solved(machine::Machine) = machine.solved
 
 "    take_sounds!(machine)\n\nThe sounds made since the last call."

@@ -341,12 +341,25 @@ function shouldUnlockWhatTheCampaignFileSays()
     return nothing
 end
 
+function shouldAskLessWiggleRoomFromWhereTheCampaignSays()
+    #given
+    settings = "b = [\"precision\"]\n"
+
+    #when
+    campaign = campaign_with(settings)
+
+    #then
+    @test Wonderwerk.needed_wiggle_room.(campaign.quests) == [10, 5, 5]
+    return nothing
+end
+
 function shouldRejectCampaignThatUnlocksForAnUnknownQuest()
     @test_throws "no quest" campaign_with("typo = [\"turning\"]\n")
     return nothing
 end
 
 quest_tests = [
+    shouldAskLessWiggleRoomFromWhereTheCampaignSays,
     shouldUnlockWhatTheCampaignFileSays,
     shouldRejectCampaignThatUnlocksForAnUnknownQuest,
     shouldKeepWhatAnEarlierQuestUnlocked,

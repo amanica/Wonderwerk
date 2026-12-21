@@ -10,12 +10,14 @@ struct Speaker
     chime::Raylib.Sound
     clack::Raylib.Sound
     crumble::Raylib.Sound
+    pop::Raylib.Sound
 end
 Speaker() = Speaker(
     Raylib.load_sound(wav(KNOCK)),
     Raylib.load_sound(wav(CHIME)),
     Raylib.load_sound(wav(CLACK)),
     Raylib.load_sound(wav(CRUMBLE)),
+    Raylib.load_sound(wav(POP)),
 )
 
 function play(speaker::Speaker, sounds::Vector{Sound})
@@ -23,6 +25,7 @@ function play(speaker::Speaker, sounds::Vector{Sound})
     CHIME in sounds && Raylib.play(speaker.chime)
     CLACK in sounds && Raylib.play(speaker.clack)
     CRUMBLE in sounds && Raylib.play(speaker.crumble)
+    POP in sounds && Raylib.play(speaker.pop)
     return nothing
 end
 
@@ -30,12 +33,15 @@ is_audible(speaker::Speaker) =
     Raylib.is_playing(speaker.knock) ||
     Raylib.is_playing(speaker.chime) ||
     Raylib.is_playing(speaker.clack) ||
-    Raylib.is_playing(speaker.crumble)
+    Raylib.is_playing(speaker.crumble) ||
+    Raylib.is_playing(speaker.pop)
 
 # A stall slows the game down instead of making it jump.
 const LONGEST_FRAME = 0.05
 
 function show_frame!(game::Game, speaker::Speaker, textures::Textures, seconds::Float64)
+    game.workbench === nothing && ask_for_newer!()
+    keep_asking!()
     handle_input!(game)
     advance!(game, seconds)
     workbench = game.workbench

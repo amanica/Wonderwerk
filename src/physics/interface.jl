@@ -20,6 +20,15 @@ function add_brick! end
 "    remove_brick!(world, body)\n\nTake a block away. Its number is not used again."
 function remove_brick! end
 
+"    add_balloon!(world, at, radius)\n\nAdd a light ball that `accelerate!` can lift; return its body number."
+function add_balloon! end
+
+"    remove_balloon!(world, body)\n\nTake a balloon away. Its number is not used again."
+function remove_balloon! end
+
+"    accelerate!(world, body, by)\n\nSpeed a body up by `by` per second per second in the next step, besides gravity."
+function accelerate! end
+
 "    set_velocity!(world, body, velocity)\n\nLet a body go on with this velocity."
 function set_velocity! end
 
@@ -43,6 +52,9 @@ end
 
 "    contacts(world, body)\n\nWhere a body touched others in the last step."
 function contacts end
+
+"    pushed(world, body)\n\nHow hard others pushed a body in the last step: the speed they would add each second."
+function pushed end
 
 const STEP = 1 / 240
 const GRAVITY = 900.0

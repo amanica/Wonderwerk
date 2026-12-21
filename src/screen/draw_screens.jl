@@ -91,6 +91,8 @@ function draw(game::Game, workbench::Workbench, mouse::Point, textures::Textures
     for basket in parts.baskets
         draw(basket, view, is_solved(workbench))
     end
+    foreach(opening -> draw(opening, view, is_solved(workbench)), parts.openings)
+    foreach(spikes -> draw(spikes, view), parts.spikes)
     shown(named) = on_canvas(view, shown_part(workbench, named))
     if !can_pause(workbench)
         for named in workbench.placed
@@ -114,6 +116,7 @@ function draw(game::Game, workbench::Workbench, mouse::Point, textures::Textures
     for ball in parts.balls
         draw(on_canvas(view, ball), true, textures)
     end
+    foreach(balloon -> draw(balloon, view), parts.balloons)
     end_canvas()
     draw_spots(workbench, mouse)
     draw_scroll_bars(workbench, mouse)
@@ -174,10 +177,8 @@ function draw_bottom_line(words::String, width, window_height)
 end
 
 function draw_quest_list(game::Game, mouse::Point)
-    Raylib.text("Wonderwerk", 60, 30, 40, DARK)
-    Raylib.text(game.campaign.title, 80 + Raylib.text_width("Wonderwerk", 40), 46, 20, FAINT)
     for (index, quest) in enumerate(game.campaign.quests)
-        card = quest_card(index)
+        card = quest_card(game, index)
         is_open = is_unlocked(game, index)
         if is_open
             draw_button(card, mouse)
@@ -198,10 +199,17 @@ function draw_quest_list(game::Game, mouse::Point)
             Raylib.line(at + Point(8, 10), at + Point(26, -14), 5.0, GREEN)
         end
     end
+    bar = list_bar(game)
+    bar === nothing || draw_bar(bar, game.list_grab !== nothing || contains(bar, mouse))
+    # Over the cards that are scrolled away under them.
+    Raylib.box(0, 0, game.window.x, quest_card(1).y - 2, PAPER)
+    Raylib.text("Wonderwerk", 60, 30, 40, DARK)
+    Raylib.text(game.campaign.title, 80 + Raylib.text_width("Wonderwerk", 40), 46, 20, FAINT)
     draw_bottom_line(hint(game), game.window.x, game.window.y)
-    version = version_text()
+    is_newer = has_newer_version()
+    version = is_newer ? update_text(is_packaged()) : version_text()
     width = Raylib.text_width(version, 20)
-    Raylib.text(version, game.window.x - width - 16, game.window.y - HINT_HEIGHT + 11, 20, FAINT)
+    Raylib.text(version, game.window.x - width - 16, game.window.y - HINT_HEIGHT + 11, 20, is_newer ? GREEN : FAINT)
     return nothing
 end
 

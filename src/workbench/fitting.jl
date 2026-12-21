@@ -18,6 +18,8 @@ function obstacles(workbench::Workbench, named::Named)
     foreach(part -> append!(found, outlines(part)), fixed.seesaws)
     foreach(part -> append!(found, outlines(part)), fixed.bricks)
     foreach(part -> append!(found, outlines(part)), fixed.baskets)
+    foreach(part -> append!(found, outlines(part)), fixed.balloons)
+    foreach(part -> append!(found, outlines(part)), fixed.spikes)
     for other in workbench.placed
         other === named || append!(found, outlines(other.part))
     end
