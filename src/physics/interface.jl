@@ -62,5 +62,5 @@ const THICKNESS = 12.0
 const PLANK_TILT = 0.45
 # The part of its weight that holds a rolling ball back.
 const ROLLING_RESISTANCE = 0.06
-# The torque that holds a plank back at its hinge: what a small ball does 2 pixels from the middle.
-const HINGE_FRICTION = 2000.0
+# Stiff, so a seesaw stays where it is until the weights on it are clearly out of balance.
+const HINGE_FRICTION = 200_000.0

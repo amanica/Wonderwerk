@@ -37,6 +37,41 @@ end
 
 game_with(quest, folder) = Game(Campaign("Test", [quest]); folder)
 
+function try_small_quest!(game)
+    click!(game, middle_of(quest_card(1)))
+    start!(game.workbench)
+    advance!(game, 0.1)
+    return nothing
+end
+
+function shouldShowDifficultyOnlyOnceQuestIsTried()
+    #given
+    game = Game(three_small_quests())
+    before = Wonderwerk.shows_difficulty(game, 1)
+
+    #when
+    try_small_quest!(game)
+
+    #then
+    @test !before
+    @test Wonderwerk.shows_difficulty(game, 1)
+    @test !Wonderwerk.shows_difficulty(game, 2)
+    return nothing
+end
+
+function shouldRememberTriedQuestNextTime()
+    #given
+    folder = mktempdir()
+    try_small_quest!(game_with(small_quest(), folder))
+
+    #when
+    game = game_with(small_quest(), folder)
+
+    #then
+    @test Wonderwerk.shows_difficulty(game, 1)
+    return nothing
+end
+
 function shouldRememberSolvedQuestNextTime()
     #given
     folder = joinpath(mktempdir(), "not", "there", "yet")
@@ -98,6 +133,8 @@ progress_tests = [
     shouldKeepHashWhenOnlyWordsChange,
     shouldChangeHashWhenPuzzleChanges,
     shouldRememberSolvedQuestNextTime,
+    shouldShowDifficultyOnlyOnceQuestIsTried,
+    shouldRememberTriedQuestNextTime,
     shouldAskToPlayChangedQuestAgain,
     shouldRememberQuestsThatWereSolvedBefore,
     shouldStillPlayWhenProgressCannotBeSaved,

@@ -22,5 +22,7 @@ Many fast tests at the bottom, few slow ones at the top.
   to commit (`git commit --no-verify` commits anyway). The first run of `bin/test.sh` makes git use
   that hook, unless git already has another hooks folder.
 - Solutions live in the quest files, so a new quest is tested without writing a test.
+- The tests warn, without failing, when a quest is rated clearly easier than the one before it; see
+  [Campaigns](20-campaigns.md#Keeping-the-quests-in-order).
 - The container is Debian 12 with a virtual screen. It is not part of the fast tests, because
   packaging takes a minute and podman is needed.

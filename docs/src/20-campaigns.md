@@ -11,7 +11,9 @@ Only simple parts. Each quest teaches one thing, with hints that move on once th
 what they say. Without input for ten seconds the next hint shows instead. Controls stay hidden until a quest needs them, so that the screen starts simple.
 `campaign.toml` says which quest unlocks which control, for itself and every quest after it. It can
 also unlock `precision`: from then on a solution needs only 5 pixels of wiggle room instead of 10, so
-the player has to place parts more carefully. Making
+the player has to place parts more carefully. A quest that is meant to be fiddly can ask for less
+itself, with `wiggle_room = 2` for instance; "In the way", where bricks must land at the right moment,
+does. Making
 bricks shorter is kept for a later quest.
 
 Every quest has a bonus goal, which earns a crown in the quest list. Mostly a ball has to touch a faint crown
@@ -25,21 +27,64 @@ for balls, because a brick could simply be dropped onto it, and no part can be p
 | Quest | Teaches |
 |---|---|
 | Into the basket | dragging, turning, play and reset, with a single ramp |
-| Bridge the gap | taking a part from the inventory |
-| Just long enough | making planks longer and shorter |
+| Mind the gap | taking a part from the inventory |
+| Out of reach | making planks longer and shorter |
 | Up it goes | the seesaw: a heavy ball lands on it and throws a light one onto a shelf |
-| The long way down | zooming, scrolling and making time go faster, to find two faults that hardly show from afar |
-| Drop a brick | bricks: one dropped on a seesaw throws a ball over a wall, and a ramp brings it to the basket |
-| Build a tower | stacking bricks to fill a gap |
+| The wall | bricks: one dropped on a seesaw throws a ball over a wall, and a ramp brings it to the basket |
+| Far side | stacking bricks to fill a gap |
 | Too big | hard and soft: a brick only breaks when it falls far onto steel or another brick; its rubble pours through a funnel that stops a whole one |
-| Hold together | half bricks, and covering the gaps between bricks: a tower of a whole and a half brick per layer |
+| Over the top | half bricks, and covering the gaps between bricks: a tower of a whole and a half brick per layer |
+| The long way down | zooming, scrolling and making time go faster, to find two faults that hardly show from afar. A big level that can frustrate, so it waits until the player is hooked |
 | Up the chimney | balloons, and balance: a wall that leans over a rising balloon, with its gaps covered and weight on the right, carries it past hanging spikes to the opening |
-| Pop goes the gate | a chain reaction, and squashing a balloon: one brick throws the ball onto a shelf, where a seesaw gate that a trapped balloon holds shut stops it; the other brick lands on the gate and squashes the balloon, and the gate opens. Decoys: a look-alike seesaw whose balloon pops easily but opens nothing, a spare ramp, and hints that ask instead of tell |
+| Shut tight | a chain reaction, and squashing a balloon: one brick throws the ball onto a shelf, where a seesaw gate that a trapped balloon holds shut stops it; the other brick lands on the gate and pops the balloon, and the gate opens. The balloon sits just above a plank: a brick resting on the gate cannot squash it enough, so one has to fall from high up to pop it, and the gate stays shut until it does. The crown is for throwing high and catching the ball with the ramp. Decoys: a look-alike seesaw whose balloon pops easily but opens nothing, and hints that ask instead of tell |
+| In the way | balancing: a seesaw starts tilted over the ball's lane, and either end that dips blocks the ball. Equal weight does not turn it and its hinge is stiff, so the player drops bricks from different heights: weight on the high side turns it, and weight landing on the other side as it comes level stops it there. A post over the hinge leaves no room for a brick in the middle. The bonus is a brick near the middle against one half twice as far out |
 | later | see [Ideas](25-ideas.md) |
+
+### The journey
+
+The tutorial is the player's journey from "what can I touch?" to "I can build a machine". Each stage
+gives a quick win first, then asks a little more of the same thing, and the next stage starts gently
+again.
+
+1. **Hands on** (Into the basket, Mind the gap, Out of reach, Up it goes): move, turn, take and
+   stretch a part, and see a seesaw throw. Every quest is solved within a minute or two, so the
+   player is hooked before anything gets hard.
+2. **Bricks** (The wall, Far side, Too big, Over the top): a brick as a weight, a step, something
+   that breaks, and a wall that has to hold together. The skill grows from dropping one brick to
+   building a tower with the gaps covered.
+3. **Looking closely** (The long way down): a world bigger than the screen, zooming, scrolling and
+   time going faster, to find faults that hardly show from afar. It is fiddly, so it waits until the
+   player is committed.
+4. **Weight and air** (Up the chimney, Shut tight, In the way): balloons that rise, chains of
+   cause and effect, and weight that has to be balanced. From here on parts have to be placed more
+   precisely; these quests use everything learned so far.
+
+A new quest joins the stage whose skill it practises, or starts a new stage if it brings something
+new. The quests page shows a small rev counter for every quest the player has played, green on the
+left and red on the right, with its needle at the quest's `difficulty`, so the climb can be seen
+without spoiling a quest beforehand.
+
+### Keeping the quests in order
+
+A campaign is a journey in which the player learns skills, one at a time, and then uses them together.
+Quests that share a new part or skill stay together: the first one introduces it gently, and the next ones
+build on it. So the difficulty climbs overall, but may dip where something new is introduced; "Far side",
+the first quest about stacking bricks, is easier than "The wall" before it, and stays there. A new quest is
+put where it fits, not at the end: check what it teaches, its controls, its wiggle room and how many steps
+its chain has against its neighbours.
+
+`difficulty(quest)` rates a quest from 0 to 100%, and the tests warn (without failing) when a quest is more
+than 5 points easier than the one before; such a warning asks for a look, and a quest that introduces
+something new may well stay where it is. It mixes how many changes the simplest solution makes (25%), how
+many parts move by themselves (20%), how little wiggle room it allows, from 10 pixels down to none (20%),
+how big its world is, counting in full from five times the usual (15%), how many controls there are (10%)
+and how many parts the player can choose from (10%). It is a rough guide: counting changes makes
+brick laying look hard, and it cannot see how hard a chain reaction is to work out. Factors still to
+add are in [Ideas](25-ideas.md#Rating-the-quests).
 
 ### Why a narrow post teaches interleaving
 
-Bricks in a wall should cover the gaps of the layer below. In "Hold together" each layer of the tower is a whole
+Bricks in a wall should cover the gaps of the layer below. In "Over the top" each layer of the tower is a whole
 and a half brick, and the post under it is narrower than that. Gap on gap makes two separate columns that both
 hang over the edge, so they split apart. Swapping whole and half in each layer ties them together. The ball
 starts far away, so that a loose tower has fallen before it arrives. Ideas that were simulated and dropped:
@@ -88,18 +133,23 @@ plank: other parts land on them, and nothing can be placed on them.
 `problems(quest)` in `src/quests/fairness.jl` checks this, and the tests demand that it finds nothing:
 
 - It does not solve itself.
-- No movable part overlaps another part at the start.
+- No movable part overlaps another part at the start, and no fixed ball or brick starts inside
+  another part.
 - No hint or solution needs a control that the quest hides.
 - It has two solutions that differ in which parts they change, or how. The same part in another
   place does not count.
 - Each solution is carried out with the player's own actions, from the starting position, and works.
 - If it has a bonus goal, one solution meets it and another does not.
 - Each solution has wiggle room: every part in it can be 5 and 10 pixels off, in eight directions,
-  and it still works; after `precision` is unlocked, only 5.
+  and it still works; after `precision` is unlocked, only 5, and less where the quest says so.
 
-Not checked, but asked of every new quest once the tutorial has taught the basics: at least one
-decoy, a part that looks useful but is not, so that the way to solve it is not obvious at a glance.
-[Ideas](25-ideas.md) lists kinds of decoys.
+Not checked, but asked of every new quest:
+
+- Its title and goal say what to achieve, never how. "Get the ball into the basket" is a goal;
+  "Keep it level" or "Drop a brick" gives the answer away. Titles stay vague, and only hints may
+  point the way.
+- Once the tutorial has taught the basics, at least one decoy: a part that looks useful but is not,
+  so that the way to solve it is not obvious at a glance. [Ideas](25-ideas.md) lists kinds of decoys.
 
 ## Our own work only
 

@@ -6,7 +6,7 @@ export Part, Floor, Ball, Ramp, Seesaw, Brick, Basket, Balloon, Opening, Spikes,
 export advance!, balls, balloons, popped, seesaws, bricks, rubble, is_solved, is_at_rest, take_sounds!
 export Sound, KNOCK, CHIME, CLACK, CRUMBLE, POP
 export Quest, Campaign, Hint, Solution, Step, MOVE, TURN, TAKE, RESIZE
-export campaigns, read_quest, problems, wiggle_room
+export campaigns, read_quest, problems, wiggle_room, difficulty, out_of_order
 export Workbench, start_over!, start!, pause!, stop!, is_running, is_paused, is_finished, visible_parts, inventory
 export inventory_boxes, shown_boxes, inventory_area, scroll_inventory!, end_handles
 export grab!, drag!, release!, turn!, put_back!, hover!, click!, tooltip, hint
@@ -48,6 +48,7 @@ include("workbench/pointing.jl")
 include("workbench/hints.jl")
 
 include("quests/fairness.jl")
+include("quests/rating.jl")
 include("progress.jl")
 include("asking.jl")
 include("game.jl")

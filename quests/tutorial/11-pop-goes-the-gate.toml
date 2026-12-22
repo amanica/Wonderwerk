@@ -1,9 +1,9 @@
-title = "Pop goes the gate"
-goal = "Open the gate and get the ball into the basket."
+title = "Shut tight"
+goal = "Get the ball into the basket."
 
 [bonus]
 goal = "Get the ball to touch the crown on its way."
-crown = [588, 280]
+crown = [605, 235]
 
 [[hint]]
 until = "taken"
@@ -50,29 +50,21 @@ length = 280
 # Keeps the left end of the gate up, and so the right end down.
 [[fixed]]
 kind = "balloon"
-at = [360, 253]
+at = [322, 274]
 radius = 22
 
-# Keeps the balloon under the gate.
+# Keeps the balloon in the corner under the gate.
 [[fixed]]
 kind = "ramp"
-at = [294, 210]
+at = [294, 285]
 angle = 90
-length = 190
+length = 80
 
-# The gate pushes the balloon down towards its middle, so it is squashed against this.
+# Leaves the balloon no room, so the gate opens only once it has popped, and then rests here.
 [[fixed]]
 kind = "ramp"
-at = [360, 149]
-angle = 25.8
-length = 133
-
-# The end of the slot the balloon is squashed in.
-[[fixed]]
-kind = "ramp"
-at = [420, 195]
-angle = 90
-length = 34
+at = [322, 241]
+length = 50
 
 # The ball waits on the shelf until the gate opens, and then rolls off it into the basket.
 [[fixed]]
@@ -127,14 +119,15 @@ length = 180
 [[solution]]
 title = "A gentle throw"
 steps = [
-    { take = "brick", to = [820, 300] },
-    { take = "brick 2", to = [380, 460] },
+    { take = "brick", to = [836, 260] },
+    { take = "brick 2", to = [380, 520] },
 ]
 
 [[solution]]
-title = "A brick on its end throws higher"
+title = "A high throw caught by the ramp"
 steps = [
-    { take = "brick", to = [830, 244] },
-    { turn = "brick", clockwise = 2 },
-    { take = "brick 2", to = [380, 460] },
+    { take = "brick", to = [850, 440] },
+    { take = "brick 2", to = [380, 520] },
+    { take = "ramp", to = [610, 285] },
+    { turn = "ramp", clockwise = 1 },
 ]

@@ -209,6 +209,34 @@ function draw_bottom_line(words::String, width, window_height)
     return nothing
 end
 
+"    needle_angle(percent)\n\nWhere the needle of the difficulty dial points: left for easy, up halfway, right for hard."
+needle_angle(percent::Real) = pi * (1 - clamp(percent, 0, 100) / 100)
+
+blend(a::Raylib.Color, b::Raylib.Color, t::Real) = Raylib.Color(
+    round(UInt8, a.red + (Int(b.red) - a.red) * t),
+    round(UInt8, a.green + (Int(b.green) - a.green) * t),
+    round(UInt8, a.blue + (Int(b.blue) - a.blue) * t),
+    0xff,
+)
+
+const DIAL_STEPS = 16
+
+# A rev counter on the line of the title, which is short: green on the left, red on the right.
+function draw_difficulty(card::Area, percent::Real)
+    hub = Point(card.x + card.width - 132, card.y + 20)
+    radius = 13.0
+    on_dial(angle, length) = hub + length * Point(cos(angle), -sin(angle))
+    for step in 1:DIAL_STEPS
+        from, to = pi * (1 - (step - 1) / DIAL_STEPS), pi * (1 - step / DIAL_STEPS)
+        along = (step - 0.5) / DIAL_STEPS
+        color = along < 0.5 ? blend(GREEN, GLOW, 2 * along) : blend(GLOW, RED, 2 * along - 1)
+        Raylib.line(on_dial(from, radius), on_dial(to, radius), 4.0, color)
+    end
+    Raylib.line(hub, on_dial(needle_angle(percent), radius - 1), 2.5, DARK)
+    Raylib.disc(hub, 3.0, DARK)
+    return nothing
+end
+
 function draw_quest_list(game::Game, mouse::Point)
     for (index, quest) in enumerate(game.campaign.quests)
         card = quest_card(game, index)
@@ -226,6 +254,7 @@ function draw_quest_list(game::Game, mouse::Point)
             crowns = crown_area(card)
             draw_crown(middle_of(crowns), CROWN_SIZE, has_crown(game, index) ? GLOW : CROWN_FAINT, has_crown(game, index))
         end
+        shows_difficulty(game, index) && draw_difficulty(card, difficulty(quest))
         if is_done(game, index)
             at = Point(card.x + card.width - 44, card.y + 24)
             Raylib.line(at, at + Point(8, 10), 5.0, GREEN)

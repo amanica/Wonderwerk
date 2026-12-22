@@ -62,6 +62,7 @@ function read_quest(text::String)
         hints=Hint[read_hint(h) for h in list("hint")],
         solutions=Solution[Solution(s["title"], read_step.(s["steps"])) for s in list("solution")],
         bonus=haskey(d, "bonus") ? read_bonus(d["bonus"]) : nothing,
+        wiggle_room=get(d, "wiggle_room", WIGGLE_ROOM),
     )
 end
 
@@ -88,7 +89,8 @@ function with_precision(quests::Vector{Quest}, is_unlocking::Vector{Bool})
     room = WIGGLE_ROOM
     return map(quests, is_unlocking) do q, unlocks
         unlocks && (room = PRECISE_WIGGLE_ROOM)
-        return with_wiggle_room(q, room)
+        # A quest that is meant to be fiddly asks for less itself.
+        return with_wiggle_room(q, min(room, q.wiggle_room))
     end
 end
 

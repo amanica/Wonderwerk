@@ -6,6 +6,8 @@ mutable struct Game
     done::Vector{Bool}
     # Whose bonus goal was met.
     crowns::Vector{Bool}
+    # Which were played at least once.
+    tried::Vector{Bool}
     # Width and height of the window.
     window::Point
     folder::String
@@ -24,7 +26,8 @@ function Game(campaign::Campaign=first(campaigns()); folder::String="")
     done = Bool[quest_hash(quest) in solved for quest in campaign.quests]
     crowned = read_crowned(folder)
     crowns = Bool[quest.bonus !== nothing && bonus_hash(quest) in crowned for quest in campaign.quests]
-    return Game(campaign, 0, nothing, done, crowns, Point(USUAL_WIDTH, USUAL_HEIGHT), folder, 0.0, 0.0, nothing, false)
+    tried = Bool[quest_hash(quest) in read_tried(folder) for quest in campaign.quests]
+    return Game(campaign, 0, nothing, done, crowns, tried, Point(USUAL_WIDTH, USUAL_HEIGHT), folder, 0.0, 0.0, nothing, false)
 end
 
 quest_card(index::Int) = Area(60, 84 + 48 * (index - 1), 700, 44)
@@ -92,6 +95,9 @@ is_done(game::Game, index::Int) = game.done[index]
 "Whether the player ever met the bonus goal of this quest."
 has_crown(game::Game, index::Int) = game.crowns[index]
 
+"Whether the quests page shows how hard a quest is: only once it has been played, so as not to put anyone off."
+shows_difficulty(game::Game, index::Int) = game.tried[index] || game.done[index]
+
 # Where on a quest card its crown is.
 crown_area(card::Area) = Area(card.x + card.width - 88, card.y + 8, 28, 28)
 
@@ -155,6 +161,10 @@ function advance!(game::Game, seconds::Real)
         follow!(workbench, min(seconds, LONGEST_GLIDE))
     end
     game.celebrated = was_solved ? game.celebrated + seconds : 0.0
+    if is_running(workbench) && !game.tried[game.current]
+        game.tried[game.current] = true
+        save_tried(game.folder, workbench.quest)
+    end
     if is_solved(workbench) && !game.done[game.current]
         game.done[game.current] = true
         save_solved(game.folder, workbench.quest)

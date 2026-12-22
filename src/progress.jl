@@ -109,6 +109,10 @@ end
 read_solved(folder::String) = read_hashes(folder, "solved")
 save_solved(folder::String, quest::Quest) = save_hash(folder, "solved", quest_hash(quest), quest)
 
+"The hashes of the quests that were played before, solved or not."
+read_tried(folder::String) = read_hashes(folder, "tried")
+save_tried(folder::String, quest::Quest) = save_hash(folder, "tried", quest_hash(quest), quest)
+
 "The bonus hashes of the quests whose bonus goal was met before."
 read_crowned(folder::String) = read_hashes(folder, "crowned")
 save_crown(folder::String, quest::Quest) = save_hash(folder, "crowned", bonus_hash(quest), quest)

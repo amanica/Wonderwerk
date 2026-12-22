@@ -96,6 +96,30 @@ function shouldRejectSolutionThatPlacesPartOutsideTheBoard()
     return nothing
 end
 
+function shouldRejectQuestWhoseBallStartsInsideAPlank()
+    #given
+    quest = Quest("Test", "Goal"; fixed=[Floor(6), Ramp(300, 200, 0, 200), Ball(300, 205, 12)])
+
+    #when
+    found = problems(quest)
+
+    #then
+    @test mentions(found, "the ball at (300, 205) starts inside another part")
+    return nothing
+end
+
+function shouldAcceptBrickThatStartsRestingOnTheFloor()
+    #given
+    quest = Quest("Test", "Goal"; fixed=[Floor(6), Brick(300, 26, 0)])
+
+    #when
+    found = problems(quest)
+
+    #then
+    @test !mentions(found, "starts inside")
+    return nothing
+end
+
 function shouldRejectQuestThatSolvesItself()
     #given
     quest = drop_quest(; solutions=Solution[], basket_x=100)
@@ -122,6 +146,22 @@ function shouldMeasureHowForgivingSolutionIs()
     #then
     @test wiggle_room(quest, drop_at(300)) > wiggle_room(quest, drop_at(325)) > 0
     @test wiggle_room(quest, drop_at(500)) == 0
+    return nothing
+end
+
+function shouldMeasureWiggleRoomOfFewerThanFivePixels()
+    #given
+    quest = Quest(
+        "Test",
+        "Catch the ball";
+        fixed=[Floor(6), Basket(300, 12, 110, 70)],
+        inventory=["ball" => Ball(0, 0, 18)],
+    )
+    drop_at(x) = Solution("Drop", [Step(TAKE, "ball"; to=Point(x, 300))])
+
+    #then
+    @test wiggle_room(quest, drop_at(300); most=2) == 2
+    @test wiggle_room(quest, drop_at(500); most=2) == 0
     return nothing
 end
 
@@ -315,10 +355,10 @@ function shouldRejectQuestThatStartsWithOverlappingParts()
 end
 
 # A campaign of three quests, of which the second can also be zoomed.
-function campaign_with(unlocks)
+function campaign_with(unlocks; b="")
     return mktempdir() do folder
         write(joinpath(folder, "campaign.toml"), "title = \"C\"\n[unlocks]\n" * unlocks)
-        for (name, more) in ("a" => "", "b" => "controls = [\"zooming\"]\n", "c" => "")
+        for (name, more) in ("a" => "", "b" => "controls = [\"zooming\"]\n" * b, "c" => "")
             write(joinpath(folder, name * ".toml"), "title = \"$name\"\ngoal = \"G\"\n" * more)
         end
         Wonderwerk.read_campaign(folder)
@@ -353,6 +393,18 @@ function shouldAskLessWiggleRoomFromWhereTheCampaignSays()
     return nothing
 end
 
+function shouldLetQuestAskLessWiggleRoomThanItsCampaign()
+    #given
+    settings = "a = [\"precision\"]\n"
+
+    #when
+    campaign = campaign_with(settings; b="wiggle_room = 2\n")
+
+    #then
+    @test Wonderwerk.needed_wiggle_room.(campaign.quests) == [5, 2, 5]
+    return nothing
+end
+
 function shouldRejectCampaignThatUnlocksForAnUnknownQuest()
     @test_throws "no quest" campaign_with("typo = [\"turning\"]\n")
     return nothing
@@ -360,6 +412,8 @@ end
 
 quest_tests = [
     shouldAskLessWiggleRoomFromWhereTheCampaignSays,
+    shouldLetQuestAskLessWiggleRoomThanItsCampaign,
+    shouldMeasureWiggleRoomOfFewerThanFivePixels,
     shouldUnlockWhatTheCampaignFileSays,
     shouldRejectCampaignThatUnlocksForAnUnknownQuest,
     shouldKeepWhatAnEarlierQuestUnlocked,
@@ -378,6 +432,8 @@ quest_tests = [
     shouldRejectSolutionWithPartThePlayerDoesNotHave,
     shouldRejectSolutionThatPlacesPartOutsideTheBoard,
     shouldRejectQuestThatSolvesItself,
+    shouldRejectQuestWhoseBallStartsInsideAPlank,
+    shouldAcceptBrickThatStartsRestingOnTheFloor,
     shouldMeasureHowForgivingSolutionIs,
     shouldReadQuestFromText,
     shouldRefuseUnknownKindOfPart,

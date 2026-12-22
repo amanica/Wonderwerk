@@ -1,7 +1,7 @@
 # Has every control and both kinds of planks, whatever the tutorial looks like.
 practice_quest() = read_quest(read(joinpath(@__DIR__, "..", "quests", "practice.toml"), String))
 
-bridge_quest() = only(q for q in first(campaigns()).quests if q.title == "Bridge the gap")
+bridge_quest() = only(q for q in first(campaigns()).quests if q.title == "Mind the gap")
 
 function shouldHoldStillWhilePaused()
     #given

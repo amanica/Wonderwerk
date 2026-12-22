@@ -22,6 +22,7 @@ include("workbench/hint_tests.jl")
 include("workbench/brick_handling_tests.jl")
 include("workbench/overlap_tests.jl")
 include("quests/quest_tests.jl")
+include("quests/rating_tests.jl")
 include("progress_tests.jl")
 include("game_tests.jl")
 include("bonus_tests.jl")
@@ -49,6 +50,7 @@ const ALL_TESTS = [
     brick_handling_tests
     overlap_tests
     quest_tests
+    rating_tests
     progress_tests
     game_tests
     bonus_tests

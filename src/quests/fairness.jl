@@ -69,13 +69,14 @@ end
     wiggle_room(quest, solution; most)
 
 How many pixels each part of `solution` can be off, in any of eight directions, while it still
-works. Parts are tried one at a time, in steps of 5 pixels, up to `most`.
+works. Parts are tried one at a time, in steps of 5 pixels up to `most`, or of 1 pixel when `most` is less.
 """
 function wiggle_room(quest::Quest, solution::Solution; most::Int=WIDEST_WIGGLE)
     names = unique(step.part for step in solution.steps)
-    for radius in 5:5:most, name in names, eighth in 0:7
+    step = most >= 5 ? 5 : 1
+    for radius in step:step:most, name in names, eighth in 0:7
         off = radius * direction(eighth * pi / 4)
-        solves_when_off(quest, solution, name, off) || return radius - 5
+        solves_when_off(quest, solution, name, off) || return radius - step
     end
     return most
 end
@@ -96,6 +97,20 @@ end
 "    needed_wiggle_room(quest)\n\nHow far, in pixels, each part of a solution may be off and it still solves `quest`."
 needed_wiggle_room(quest::Quest) = quest.wiggle_room
 
+# Fixed balls and bricks move once the machine runs, so one that starts inside another part jumps out.
+function starting_inside(quest::Quest)
+    fixed = quest.fixed
+    every = Part[
+        fixed.floors; fixed.balls; fixed.ramps; fixed.seesaws; fixed.bricks; fixed.baskets; fixed.balloons;
+        fixed.spikes
+    ]
+    others(part) = reduce(vcat, [outlines(other) for other in every if other !== part]; init=Outline[])
+    loose = Movable[fixed.balls; fixed.bricks]
+    return [part for part in loose if deepest_way_out(part, others(part)) !== nothing]
+end
+
+kind_name(part::Part) = lowercase(string(nameof(typeof(part))))
+
 "    problems(quest)\n\nEverything that makes `quest` unfair or unfinished, in words."
 function problems(quest::Quest)
     found = String[]
@@ -114,6 +129,10 @@ function problems(quest::Quest)
     at_start = Workbench(quest)
     for named in at_start.placed
         fits(at_start, named) || push!(found, "\"$(named.name)\" overlaps another part at the start")
+    end
+    for part in starting_inside(quest)
+        at = "($(round(Int, part.x)), $(round(Int, part.y)))"
+        push!(found, "the $(kind_name(part)) at $at starts inside another part")
     end
     solves!(Workbench(quest)) && push!(found, "it solves itself")
     for solution in quest.solutions

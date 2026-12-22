@@ -1,9 +1,9 @@
-title = "Drop a brick"
+title = "The wall"
 goal = "Get the ball over the wall and into the basket."
 
 [bonus]
 goal = "Get the ball to touch the crown on its way."
-crown = [580, 420]
+crown = [535, 395]
 
 [[hint]]
 until = "taken"

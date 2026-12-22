@@ -15,21 +15,25 @@ Once one is used, it moves to [Campaigns](20-campaigns.md).
 
 - **Knock it over**: a heavy ball rolls into a brick standing on its end at the edge of a ledge, and
   it falls onto something below.
+- **Bouncing off balloons**: a brick or ball that bounces off a big balloon a few times, like a
+  trampoline. Tried: with a bouncier contact (0.9) between loose parts and balloons, a half brick
+  bounces about 50 px off a balloon of radius 55. Free balloons get knocked aside, so they would need
+  to be tied to a peg on a string.
 - **Small balloons pop more easily**: the squeeze that pops one counts per unit of its mass, so a
   smaller balloon needs a gentler squash.
 - **Balloon as a counterweight**: a balloon trapped under one arm of a seesaw holds the other end
-  down. "Pop goes the gate" uses it to hold a gate shut; it could as well hold up a lid, a bridge
+  down. "Shut tight" uses it to hold a gate shut; it could as well hold up a lid, a bridge
   or a trapdoor.
-- **A bank shot**: a ramp as a backboard that sends a hard throw back down. In "Pop goes the gate" it
-  only worked within a pixel or two, so it needs a bigger place to land.
+- **A bank shot**: a ramp as a backboard that sends a hard throw back down. "Shut tight" uses
+  a gently sloped one for its crown; a quest could be built around it.
 - **Obstacles in a building quest** that make it harder without letting the player skip
   interleaving the bricks.
 
 ## Decoys
 
-Parts that look useful but are not, so that the way to solve a quest is less obvious. "Pop goes the
-gate" already has hints that ask instead of tell, a spare ramp, and a look-alike seesaw whose
-balloon pops easily but opens nothing. Not used yet:
+Parts that look useful but are not, so that the way to solve a quest is less obvious. "Shut tight"
+already has hints that ask instead of tell, a spare ramp, and a look-alike seesaw whose balloon pops
+easily but opens nothing. Not used yet:
 
 - spikes near a balloon that look like the way to pop it but cannot reach it
 - one brick too many, that jams a seesaw when it is dropped on the wrong arm
@@ -44,3 +48,15 @@ balloon pops easily but opens nothing. Not used yet:
 - A faint paper grid or darker corners on the board.
 - Fewer colours, now that some are nearly the same.
 - A level editor.
+
+## Rating the quests
+
+`difficulty` gives each quest a percentage. Whatever else turns out to make a quest hard goes into it
+as one more factor, for instance:
+
+- how few random arrangements of the inventory solve it (the cheat searches used while designing
+  quests are a start; a few minutes per quest, so not in every test run);
+- how much wiggle room its solutions have beyond what is asked;
+- timing: parts that have to land or meet at the right moment.
+- how much there is to search in a big world: faults that only show up close, as in "The long way
+  down" (its size already counts).

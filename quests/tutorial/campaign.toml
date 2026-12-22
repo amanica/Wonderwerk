@@ -4,6 +4,6 @@ title = "Tutorial"
 [unlocks]
 01-into-the-basket = ["turning"]
 02-bridge-the-gap = ["inventory"]
-05-the-long-way-down = ["speeding"]
+09-the-long-way-down = ["speeding"]
 # From here on parts have to be placed more precisely.
 10-up-the-chimney = ["precision"]

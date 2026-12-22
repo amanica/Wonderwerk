@@ -188,7 +188,7 @@ end
 
 function shouldTipTowardsHeavierBall()
     #given
-    world, plank = plank_with_balls((radius=12, distance=80), (radius=18, distance=80))
+    world, plank = plank_with_balls((radius=12, distance=80), (radius=30, distance=80))
 
     #when
     run!(world, 0.3)
@@ -200,7 +200,7 @@ end
 
 function shouldLiftHeavyBallWithLightBallFurtherOut()
     #given
-    world, plank = plank_with_balls((radius=18, distance=30), (radius=12, distance=110))
+    world, plank = plank_with_balls((radius=30, distance=30), (radius=24, distance=110))
 
     #when
     run!(world, 0.3)
