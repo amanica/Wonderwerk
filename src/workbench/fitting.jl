@@ -24,7 +24,7 @@ function obstacles(workbench::Workbench, named::Named)
         other === named || append!(found, outlines(other.part))
     end
     crown = bonus_crown(workbench.quest.bonus)
-    crown === nothing || push!(found, crown_outline(crown, CROWN_ROOM))
+    crown === nothing || push!(found, crown_outline(crown, crown_size(workbench.quest.bonus), CROWN_ROOM))
     return found
 end
 
@@ -51,7 +51,9 @@ end
 "Whether `part` covers or touches the crown of the bonus goal."
 function overlaps_crown(workbench::Workbench, part::Movable)
     crown = bonus_crown(workbench.quest.bonus)
-    return crown !== nothing && deepest_way_out(part, [crown_outline(crown, CROWN_ROOM)]) !== nothing
+    crown === nothing && return false
+    mark = crown_outline(crown, crown_size(workbench.quest.bonus), CROWN_ROOM)
+    return deepest_way_out(part, [mark]) !== nothing
 end
 
 fits(workbench::Workbench, named::Named) =

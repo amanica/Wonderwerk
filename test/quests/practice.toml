@@ -3,7 +3,7 @@ goal = "Get a ball into the basket."
 
 [[hint]]
 until = "moved"
-text = "Drag a part with a blue outline to another place. The others are fixed."
+text = "Drag a part with a green outline to another place. The others are fixed."
 
 [[hint]]
 until = "turned"

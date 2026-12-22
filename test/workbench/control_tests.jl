@@ -31,14 +31,14 @@ function shouldShowShortcutWhenMouseIsOverPlayButton()
     workbench = Workbench(practice_quest())
 
     #then
-    @test tooltip(workbench, middle_of(PLAY_BUTTON)) == "Play (SPACE)"
+    @test tooltip(workbench, middle_of(PLAY_BUTTON)) == "Play (SPACE, or double-click the background)"
 
     #when
     start!(workbench)
 
     #then
     @test tooltip(workbench, middle_of(PLAY_BUTTON)) == "Pause (SPACE)"
-    @test tooltip(workbench, middle_of(RESET_BUTTON)) == "Rewind, keep my changes (R)"
+    @test tooltip(workbench, middle_of(RESET_BUTTON)) == "Rewind, keep my changes (R, or click the background)"
     @test tooltip(workbench, Point(450, 300)) == ""
     return nothing
 end
@@ -297,7 +297,7 @@ function shouldExplainTheDifferenceBetweenRewindAndStartOver()
     start_over = tooltip(workbench, middle_of(START_OVER_BUTTON))
 
     #then
-    @test rewind == "Rewind, keep my changes (R)"
+    @test rewind == "Rewind, keep my changes (R, or click the background)"
     @test start_over == "Start level over (BACKSPACE)"
     return nothing
 end
@@ -358,7 +358,7 @@ function shouldOfferToPlayAgainOnceEverythingHasStopped()
 
     #then
     @test is_finished(workbench)
-    @test tooltip(workbench, middle_of(PLAY_BUTTON)) == "Play again (SPACE)"
+    @test tooltip(workbench, middle_of(PLAY_BUTTON)) == "Play again (SPACE, or double-click the background)"
     return nothing
 end
 

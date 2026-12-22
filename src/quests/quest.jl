@@ -43,20 +43,34 @@ const USUAL_WORLD = Point(900, 600)
 
 """
 An extra challenge, which earns a crown once the quest is solved. The player may place or change at most
-`most_parts` parts, a ball has to touch the `crown`, if there is one, and at least `broken_bricks` bricks
-have to break.
+`most_parts` parts, a ball has to touch the `crown`, if there is one (a brick instead if `is_for_bricks`;
+`crown_size` makes it bigger), and at least `broken_bricks` bricks have to break.
 """
 struct Bonus
     goal::String
     most_parts::Int
     crown::Union{Nothing,Point}
     broken_bricks::Int
+    is_for_bricks::Bool
+    crown_size::Float64
 end
-Bonus(goal::String; most_parts::Int=typemax(Int), crown=nothing, broken_bricks::Int=0) =
-    Bonus(goal, most_parts, crown, broken_bricks)
+function Bonus(
+    goal::String;
+    most_parts::Int=typemax(Int),
+    crown=nothing,
+    broken_bricks::Int=0,
+    is_for_bricks::Bool=false,
+    crown_size::Real=CROWN_SIZE,
+)
+    return Bonus(goal, most_parts, crown, broken_bricks, is_for_bricks, crown_size)
+end
 
 bonus_crown(bonus::Bonus) = bonus.crown
 bonus_crown(::Nothing) = nothing
+is_crown_for_bricks(bonus::Bonus) = bonus.is_for_bricks
+is_crown_for_bricks(::Nothing) = false
+crown_size(bonus::Bonus) = bonus.crown_size
+crown_size(::Nothing) = CROWN_SIZE
 bonus_goal(bonus::Bonus) = bonus.goal
 bonus_goal(::Nothing) = ""
 
@@ -74,6 +88,8 @@ struct Quest
     bonus::Union{Nothing,Bonus}
     # How far, in pixels, each part of a solution may be off and it still solves the quest.
     wiggle_room::Int
+    # Still being made: playable from a checkout, but neither checked for fairness nor packaged.
+    is_draft::Bool
 end
 
 # Unless the campaign asks for more precision.
@@ -91,6 +107,7 @@ function Quest(
     solutions=Solution[],
     bonus=nothing,
     wiggle_room=WIGGLE_ROOM,
+    is_draft=false,
 )
     named(pairs) = Named[Named(name, part) for (name, part) in pairs]
     return Quest(
@@ -105,6 +122,7 @@ function Quest(
         solutions,
         bonus,
         wiggle_room,
+        is_draft,
     )
 end
 

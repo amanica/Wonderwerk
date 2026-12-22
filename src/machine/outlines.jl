@@ -30,7 +30,7 @@ outlines(f::Floor) =
 
 const CROWN_SIZE = 10.0
 
-crown_outline(at::Point, room::Float64=0.0) = Outline([at], CROWN_SIZE + room)
+crown_outline(at::Point, size::Float64=CROWN_SIZE, room::Float64=0.0) = Outline([at], size + room)
 
 # From where to where the outline reaches in one direction.
 function reach(outline::Outline, along::Point)

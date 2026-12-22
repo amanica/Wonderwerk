@@ -49,9 +49,11 @@ difficulty_words(percent::Real) =
 "    out_of_order(campaign)\n\nThe quests of `campaign` that are clearly easier than the one before, in words."
 function out_of_order(campaign::Campaign)
     found = String[]
-    ratings = difficulty.(campaign.quests)
+    # A draft may not have its solutions yet.
+    quests = filter(quest -> !quest.is_draft, campaign.quests)
+    ratings = difficulty.(quests)
     for index in 2:length(ratings)
-        before, now = campaign.quests[index - 1], campaign.quests[index]
+        before, now = quests[index - 1], quests[index]
         ratings[index] < ratings[index - 1] - ORDER_SLACK || continue
         push!(
             found,

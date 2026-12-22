@@ -78,10 +78,28 @@ function shouldGoBackToTheInventoryWhenThereIsNoRoomNearby()
     return nothing
 end
 
-# The plank would swing into the brick beside it.
+# The brick lies on the right half of the plank, which can only go down.
+function shouldMovePlankAsideWhenTurnedIntoAnother()
+    #given
+    workbench = Workbench([Ramp(300, 300, 0, 200), Brick(370, 326, 0)])
+    plank = only(named for named in workbench.placed if named.part isa Ramp)
+    @assert Wonderwerk.is_turn_blocked(workbench, plank, -1)
+
+    #when
+    turned = turn!(workbench, plank, -1)
+
+    #then
+    @test turned
+    @test plank.part.angle != 0
+    @test Wonderwerk.fits(workbench, plank)
+    @test distance(middle(plank.part), Point(300, 300)) <= Wonderwerk.LONGEST_SLIDE
+    return nothing
+end
+
+# The plank would swing far into the bricks above and below it, with no room nearby.
 function shouldNotTurnPartIntoAnother()
     #given
-    workbench = Workbench([Ramp(300, 300, 0, 200), Brick(300, 340, 0)])
+    workbench = Workbench([Ramp(300, 300, 0, 200), Brick(300, 340, 0), Brick(300, 260, 0)])
 
     #when
     turn!(workbench, Point(230, 300), 6)
@@ -177,6 +195,7 @@ function shouldTellWhichWayAPartCannotTurn()
 end
 
 overlap_tests = [
+    shouldMovePlankAsideWhenTurnedIntoAnother,
     shouldTellWhichWayAPartCannotTurn,
     shouldTellWhileHeldPartOverlapsAnother,
     shouldLiftBrickThatIsTurnedOnTheFloor,

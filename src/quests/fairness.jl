@@ -83,6 +83,22 @@ end
 
 changes(solution::Solution) = sort!(unique([(Int(s.kind), s.part) for s in solution.steps]))
 
+"How far apart the same part has to end up for two solutions that change the same parts to differ."
+const ALIKE_DISTANCE = 100
+
+# Where each part is last put, by name.
+last_places(solution::Solution) =
+    Dict(step.part => step.to for step in solution.steps if step.kind in (MOVE, TAKE))
+
+function are_alike(one::Solution, other::Solution)
+    changes(one) == changes(other) || return false
+    here, there = last_places(one), last_places(other)
+    return all(name -> distance(here[name], there[name]) <= ALIKE_DISTANCE, keys(here))
+end
+
+has_alike(solutions::Vector{Solution}) =
+    any(are_alike(solutions[i], solutions[j]) for i in eachindex(solutions) for j in 1:(i - 1))
+
 # Whether the player has what it takes to do this.
 can_achieve(::Quest, ::Nothing) = true
 function can_achieve(quest::Quest, progress::Progress)
@@ -115,8 +131,8 @@ kind_name(part::Part) = lowercase(string(nameof(typeof(part))))
 function problems(quest::Quest)
     found = String[]
     length(quest.solutions) >= 2 || push!(found, "it needs two solutions")
-    allunique(changes.(quest.solutions)) ||
-        push!(found, "solutions are alike: they do the same things to the same parts")
+    has_alike(quest.solutions) &&
+        push!(found, "solutions are alike: they do the same things to the same parts, in about the same places")
     if quest.bonus !== nothing
         earned = Bool[earns_bonus(quest, solution) for solution in quest.solutions]
         any(earned) || push!(found, "no solution earns the bonus")

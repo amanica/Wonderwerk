@@ -1,6 +1,5 @@
 title = "The long way down"
 goal = "Get the ball all the way down into the basket."
-controls = ["zooming"]
 # Wide enough for the ball to land inside after a wrong turn.
 world = [3000, 6100]
 # No resizing: a longer peg would solve it without looking closely.

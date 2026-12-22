@@ -26,6 +26,10 @@ Once one is used, it moves to [Campaigns](20-campaigns.md).
   or a trapdoor.
 - **A bank shot**: a ramp as a backboard that sends a hard throw back down. "Shut tight" uses
   a gently sloped one for its crown; a quest could be built around it.
+- **Timed gates**: "The gate" has one. Learned: a seesaw end that dips into the ball's lane blocks it
+  only when the ball meets it from outside, as that pushes the seesaw against its stop; met from under
+  the seesaw, the ball lifts the end and gets through. A second seesaw could make a longer sequence of
+  drops.
 - **Obstacles in a building quest** that make it harder without letting the player skip
   interleaving the bricks.
 

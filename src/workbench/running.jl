@@ -119,8 +119,12 @@ function inventory_crown(workbench::Workbench)
     return changed_parts(workbench) <= bonus.most_parts
 end
 
-with_crown(machine::Machine, workbench::Workbench) =
-    (machine.crown = bonus_crown(workbench.quest.bonus); machine)
+function with_crown(machine::Machine, workbench::Workbench)
+    machine.crown = bonus_crown(workbench.quest.bonus)
+    machine.is_crown_for_bricks = is_crown_for_bricks(workbench.quest.bonus)
+    machine.crown_size = crown_size(workbench.quest.bonus)
+    return machine
+end
 
 # Parts from the inventory, and parts that are no longer as the quest has them.
 function changed_parts(workbench::Workbench)

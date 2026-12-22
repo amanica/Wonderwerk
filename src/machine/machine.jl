@@ -62,6 +62,8 @@ mutable struct Machine{W<:World}
     # Where the crown of the bonus goal is, and whether something touched it before the goal was reached.
     crown::Union{Nothing,Point}
     has_touched_crown::Bool
+    is_crown_for_bricks::Bool
+    crown_size::Float64
     # How many bricks there were, and how many had broken when the goal was reached.
     bricks_at_start::Int
     broken_bricks::Int
@@ -117,6 +119,8 @@ function Machine(parts::Layout, world::World)
         Sound[],
         nothing,
         false,
+        false,
+        CROWN_SIZE,
         length(brick_bodies),
         0,
         balloon_bodies,
@@ -222,9 +226,10 @@ end
 function is_touching_crown(machine::Machine)
     crown = machine.crown
     crown === nothing && return false
-    mark = crown_outline(crown)
-    # A brick could simply be dropped onto it.
+    mark = crown_outline(crown, machine.crown_size)
     touches(part) = way_out(only(outlines(part)), mark) !== nothing
+    # Usually a brick could simply be dropped onto it.
+    machine.is_crown_for_bricks && return any(touches, machine.parts.bricks)
     return any(touches, machine.parts.balls) || any(touches, machine.parts.balloons)
 end
 

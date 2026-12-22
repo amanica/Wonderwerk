@@ -42,7 +42,10 @@ read_hint(h) = Hint(haskey(h, "until") ? read_word(Progress, h["until"]) : nothi
 function read_bonus(d)
     crown = haskey(d, "crown") ? to_point(d["crown"]) : nothing
     most_parts, broken_bricks = get(d, "most_parts", typemax(Int)), get(d, "broken_bricks", 0)
-    return Bonus(d["goal"]; most_parts, crown, broken_bricks)
+    toucher = get(d, "crown_for", "ball")
+    toucher in ("ball", "brick") || error("a crown is for a ball or a brick, not $toucher")
+    size = Float64(get(d, "crown_size", CROWN_SIZE))
+    return Bonus(d["goal"]; most_parts, crown, broken_bricks, is_for_bricks=toucher == "brick", crown_size=size)
 end
 
 "    read_quest(text)\n\nThe quest described by `text` in the format of the files in `quests`."
@@ -63,11 +66,12 @@ function read_quest(text::String)
         solutions=Solution[Solution(s["title"], read_step.(s["steps"])) for s in list("solution")],
         bonus=haskey(d, "bonus") ? read_bonus(d["bonus"]) : nothing,
         wiggle_room=get(d, "wiggle_room", WIGGLE_ROOM),
+        is_draft=get(d, "draft", false),
     )
 end
 
 with_controls(q::Quest, controls::Vector{Control}) =
-    Quest(q.title, q.goal, q.world, q.fixed, q.movable, q.inventory, controls, q.hints, q.solutions, q.bonus, q.wiggle_room)
+    Quest(q.title, q.goal, q.world, q.fixed, q.movable, q.inventory, controls, q.hints, q.solutions, q.bonus, q.wiggle_room, q.is_draft)
 
 "    with_unlocks(quests, unlocks)\n\nThe quests, each also with the controls that it or an earlier one unlocks."
 function with_unlocks(quests::Vector{Quest}, unlocks::Vector{Vector{Control}})
@@ -79,7 +83,7 @@ function with_unlocks(quests::Vector{Quest}, unlocks::Vector{Vector{Control}})
 end
 
 with_wiggle_room(q::Quest, room::Int) =
-    Quest(q.title, q.goal, q.world, q.fixed, q.movable, q.inventory, q.controls, q.hints, q.solutions, q.bonus, room)
+    Quest(q.title, q.goal, q.world, q.fixed, q.movable, q.inventory, q.controls, q.hints, q.solutions, q.bonus, room, q.is_draft)
 
 # Unlocked like a control: from then on parts have to be placed this precisely, in pixels.
 const PRECISION = "precision"
@@ -126,6 +130,13 @@ function read_campaign(folder::String)
     return Campaign(settings["title"], with_precision(with_unlocks(quests, unlocks), precise))
 end
 
-const CAMPAIGNS = [read_campaign(joinpath(@__DIR__, "..", "..", "quests", name)) for name in ("tutorial",)]
+const QUESTS = normpath(joinpath(@__DIR__, "..", "..", "quests"))
+const CAMPAIGNS = [read_campaign(joinpath(QUESTS, name)) for name in ("tutorial",)]
 
-campaigns() = CAMPAIGNS
+"    quest_folder(is_packaged)\n\nWhere to read the quests again while playing: only from a checkout, where they may be changed."
+quest_folder(is_packaged::Bool) = is_packaged ? "" : joinpath(QUESTS, "tutorial")
+
+without_drafts(campaign::Campaign) = Campaign(campaign.title, filter(quest -> !quest.is_draft, campaign.quests))
+
+"    campaigns()\n\nEvery campaign; the packaged game leaves out quests that are still drafts."
+campaigns() = IS_TRIMMED ? map(without_drafts, CAMPAIGNS) : CAMPAIGNS

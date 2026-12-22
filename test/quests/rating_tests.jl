@@ -70,7 +70,7 @@ end
 
 function shouldRateEveryQuestFromZeroToHundredPercent()
     #given
-    quests = [quest for campaign in campaigns() for quest in campaign.quests]
+    quests = quests_of_every_campaign()
 
     #when
     ratings = difficulty.(quests)

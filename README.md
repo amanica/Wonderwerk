@@ -13,14 +13,18 @@ On the `main` branch this first fetches the newest version, if there is one. Wit
 your own changes are in the way, it plays the version that is there. `WONDERWERK_UPDATE=no bin/play.sh`
 does not look for a newer one.
 
+Where the window has room, a level plays by itself beside the list of quests, one after another, as it
+is before anything is changed: the open quests and the next locked one. Pointing at one of those shows it.
+
 The main screen shows which version runs: the last commit and its time, with "+ changes" when files
 differ from it. The game asks GitHub, at most once an hour, whether there is a newer build. The packaged
 game then offers a link to download it; from a checkout it says to start again, which updates it.
 
-Parts with a blue outline can be dragged; the others are fixed. Point at one for its round
+Parts with a green outline can be dragged; the others are fixed. Blue marks the part under the mouse or chosen. Point at one for its round
 buttons, or click or tap it to keep them there until you click beside it. Drag the handles at the ends of a plank to make it longer or shorter. Parts cannot overlap: one that
 is dropped a little into another slides out of it, or else goes back; while it is in the way its
-outline is red, and so is a turn arrow when the part would run into another. A faint crown in a level is a bonus: get a ball to touch it on its way. A crown that is filled means the bonus goal is met so far. Changing a part
+outline is red, and so is a turn arrow when the part would run into another. Turning it anyway moves
+it out of the way too, or else it does not turn. A faint crown in a level is a bonus: get a ball to touch it on its way. A crown that is filled means the bonus goal is met so far. Changing a part
 rewinds by itself.
 
 With a finger, buttons and handles react to a wider area around them.
@@ -34,6 +38,7 @@ stays where you point. In large levels a slider makes time go up to eight times 
 |---|---|
 | SPACE | play or pause; play again once everything has stopped |
 | R, or tap the background | rewind, keeping your changes; right after starting over, R or the rewind button brings your build back |
+| double-click the background | play from the start |
 | BACKSPACE | start the level over |
 | Q, E | turn the plank or brick under the mouse, or else the selected one, anticlockwise, clockwise |
 | X | put the part under the mouse, or else the selected one, in the inventory |

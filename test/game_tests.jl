@@ -379,7 +379,178 @@ function shouldSayHowToGetTheUpdate()
     return nothing
 end
 
+# A copy of the tutorial, for the game to read again while it is being changed.
+function copied_quests()
+    folder = mktempdir()
+    tutorial = joinpath(pkgdir(Wonderwerk), "quests", "tutorial")
+    for file in readdir(tutorial)
+        cp(joinpath(tutorial, file), joinpath(folder, file))
+    end
+    return folder
+end
+
+function retitle_first_quest(folder, title)
+    file = joinpath(folder, "01-into-the-basket.toml")
+    text = replace(read(file, String), r"^title = .*$"m => "title = \"$title\""; count=1)
+    write(file, text)
+    return nothing
+end
+
+function shouldReadTheQuestsAgainWhenGoingBackToThem()
+    #given
+    folder = copied_quests()
+    game = Game(Wonderwerk.read_campaign(folder); quest_folder=folder)
+    Wonderwerk.open_quest!(game, 1)
+    retitle_first_quest(folder, "Changed while playing")
+
+    #when
+    Wonderwerk.choose_quest!(game)
+
+    #then
+    @test first(game.campaign.quests).title == "Changed while playing"
+    return nothing
+end
+
+function shouldKeepTheQuestsWhenTheyCannotBeReadAgain()
+    #given
+    folder = copied_quests()
+    game = Game(Wonderwerk.read_campaign(folder); quest_folder=folder)
+    title = first(game.campaign.quests).title
+    Wonderwerk.open_quest!(game, 1)
+    write(joinpath(folder, "01-into-the-basket.toml"), "title = ")
+
+    #when
+    redirect_stdout(devnull) do
+        Wonderwerk.choose_quest!(game)
+    end
+
+    #then
+    @test first(game.campaign.quests).title == title
+    return nothing
+end
+
+function shouldNotReadTheQuestsAgainWithoutAFolder()
+    #given
+    folder = copied_quests()
+    game = Game(Wonderwerk.read_campaign(folder))
+    title = first(game.campaign.quests).title
+    Wonderwerk.open_quest!(game, 1)
+    retitle_first_quest(folder, "Changed while playing")
+
+    #when
+    Wonderwerk.choose_quest!(game)
+
+    #then
+    @test first(game.campaign.quests).title == title
+    return nothing
+end
+
+function change_first_goal(folder, goal)
+    file = joinpath(folder, "01-into-the-basket.toml")
+    write(file, replace(read(file, String), r"^goal = .*$"m => "goal = \"$goal\""; count=1))
+    return nothing
+end
+
+function shouldReadTheQuestAgainWhenStartingItOver()
+    #given
+    folder = copied_quests()
+    game = Game(Wonderwerk.read_campaign(folder); quest_folder=folder)
+    Wonderwerk.open_quest!(game, 1)
+    change_first_goal(folder, "Changed while playing")
+
+    #when
+    click!(game, middle_of(START_OVER_BUTTON))
+
+    #then
+    @test game.workbench.quest.goal == "Changed while playing"
+    @test game.current == 1
+    return nothing
+end
+
+function shouldFindTheQuestByItsPlaceWhenItsTitleChanged()
+    #given
+    folder = copied_quests()
+    game = Game(Wonderwerk.read_campaign(folder); quest_folder=folder)
+    Wonderwerk.open_quest!(game, 1)
+    retitle_first_quest(folder, "Changed while playing")
+
+    #when
+    Wonderwerk.start_over!(game)
+
+    #then
+    @test game.workbench.quest.title == "Changed while playing"
+    return nothing
+end
+
+function shouldStartOverOnTheSameWorkbenchWithoutAQuestFolder()
+    #given
+    game = Game(three_small_quests())
+    Wonderwerk.open_quest!(game, 1)
+    workbench = game.workbench
+
+    #when
+    click!(game, middle_of(START_OVER_BUTTON))
+
+    #then
+    @test game.workbench === workbench
+    @test workbench.before_start_over !== nothing
+    return nothing
+end
+
+function shouldOnlyReadQuestsAgainFromACheckout()
+    #given
+    packaged, from_source = true, false
+
+    #then
+    @test Wonderwerk.quest_folder(packaged) == ""
+    @test isfile(joinpath(Wonderwerk.quest_folder(from_source), "campaign.toml"))
+    return nothing
+end
+
+with_draft() = Campaign("Test", [small_quest(; title="A"), small_quest(; title="B"), Quest("Draft", "G"; is_draft=true)])
+
+function shouldOpenADraftBeforeTheQuestsAreSolved()
+    #given
+    game = Game(with_draft())
+
+    #then
+    @test [is_unlocked(game, index) for index in 1:3] == [true, false, true]
+    return nothing
+end
+
+function shouldCountTheCampaignSolvedWithoutItsDrafts()
+    #given
+    game = Game(with_draft())
+
+    #when
+    foreach(record -> record.solved = true, game.records[1:2])
+
+    #then
+    @test Wonderwerk.is_campaign_solved(game)
+    return nothing
+end
+
+function shouldLeaveDraftsOutOfTheOrderAndThePackage()
+    #given
+    campaign = with_draft()
+
+    #then
+    @test out_of_order(campaign) == String[]
+    @test [quest.title for quest in Wonderwerk.without_drafts(campaign).quests] == ["A", "B"]
+    return nothing
+end
+
 game_tests = [
+    shouldOpenADraftBeforeTheQuestsAreSolved,
+    shouldCountTheCampaignSolvedWithoutItsDrafts,
+    shouldLeaveDraftsOutOfTheOrderAndThePackage,
+    shouldReadTheQuestsAgainWhenGoingBackToThem,
+    shouldKeepTheQuestsWhenTheyCannotBeReadAgain,
+    shouldNotReadTheQuestsAgainWithoutAFolder,
+    shouldOnlyReadQuestsAgainFromACheckout,
+    shouldReadTheQuestAgainWhenStartingItOver,
+    shouldFindTheQuestByItsPlaceWhenItsTitleChanged,
+    shouldStartOverOnTheSameWorkbenchWithoutAQuestFolder,
     shouldSayHowToGetTheUpdate,
     shouldAskForANewerVersionAtMostOnceAnHour,
     shouldTellWhenTheNewestBuildIsAnotherCommit,

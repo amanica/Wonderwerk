@@ -17,8 +17,8 @@ does. Making
 bricks shorter is kept for a later quest.
 
 Every quest has a bonus goal, which earns a crown in the quest list. Mostly a ball has to touch a faint crown
-on its way, which the obvious solution misses; in brick quests it is fewer bricks, and in Too big
-breaking both bricks. Earning it makes a crown grow out of the middle of the screen.
+on its way, which the obvious solution misses; in brick quests it is fewer bricks, in Too big
+breaking both bricks, and in The gate a brick dropped past a crown high up. Earning it makes a crown grow out of the middle of the screen.
 When the goal counts parts, a crown beside the word Inventory stays lit while the player is within it.
 Once a brick breaks, a count shows in the top left of the board; with a goal of breaking bricks, a
 crown beside it lights up when enough have broken. The crown counts only
@@ -38,6 +38,7 @@ for balls, because a brick could simply be dropped onto it, and no part can be p
 | Up the chimney | balloons, and balance: a wall that leans over a rising balloon, with its gaps covered and weight on the right, carries it past hanging spikes to the opening |
 | Shut tight | a chain reaction, and squashing a balloon: one brick throws the ball onto a shelf, where a seesaw gate that a trapped balloon holds shut stops it; the other brick lands on the gate and pops the balloon, and the gate opens. The balloon sits just above a plank: a brick resting on the gate cannot squash it enough, so one has to fall from high up to pop it, and the gate stays shut until it does. The crown is for throwing high and catching the ball with the ramp. Decoys: a look-alike seesaw whose balloon pops easily but opens nothing, and hints that ask instead of tell |
 | In the way | balancing: a seesaw starts tilted over the ball's lane, and either end that dips blocks the ball. Equal weight does not turn it and its hinge is stiff, so the player drops bricks from different heights: weight on the high side turns it, and weight landing on the other side as it comes level stops it there. A post over the hinge leaves no room for a brick in the middle. The bonus is a brick near the middle against one half twice as far out |
+| The gate | timing: a seesaw gate shuts the lane; a brick has to tip it as the ball arrives. One brick on the gate and the other dropped from far up, or both bricks balanced on the gate; both found by playing it. Little wiggle room (3 pixels). The crown hangs high up, for a dropped brick to touch, and is four times the usual size so that it shows with the whole tall level in sight. Decoys: a spare ramp too short to carry the ball over the gate, and hints that ask instead of tell |
 | later | see [Ideas](25-ideas.md) |
 
 ### The journey
@@ -54,7 +55,7 @@ again.
    building a tower with the gaps covered.
 3. **Looking closely** (The long way down): a world bigger than the screen, zooming, scrolling and
    time going faster, to find faults that hardly show from afar. It is fiddly, so it waits until the
-   player is committed.
+   player is committed. From here on every quest can be zoomed.
 4. **Weight and air** (Up the chimney, Shut tight, In the way): balloons that rise, chains of
    cause and effect, and weight that has to be balanced. From here on parts have to be placed more
    precisely; these quests use everything learned so far.
@@ -99,18 +100,28 @@ starts far away, so that a loose tower has fallen before it arrives. Ideas that 
 ## Quest files
 
 Each quest is a file in `quests/<campaign>/`, played in the order of the file names. They are read
-while the game is compiled, so the packaged game needs no extra files. `01-into-the-basket.toml` is
+while the game is compiled, so the packaged game needs no extra files. Played from a checkout, the game
+reads them again whenever it goes back to the list of quests or a quest is started over, so a change
+shows without restarting the game; a file it cannot read leaves the quests as they were and prints why. `01-into-the-basket.toml` is
 a complete example.
+
+Played from a checkout, the game also logs what the player does, in a file for each quest and day in
+`~/.wonderwerk/log/`, such as `20261223-the-gate.log`: an action a line after the time, as
+`2026-12-23T10:37:19 take "brick 1" to [612, 340]`. The actions are `open`, `take`, `move`, `turn`,
+`resize`, `put back`, `play`, `solved`, `reset` and `close`; a part is logged once it is let go, not
+while it is dragged. Quest titles in a campaign are different, as these files and the progress files
+are named after them.
 
 | Section | Holds |
 |---|---|
 | `title`, `goal` | what the player reads |
 | `world` | width and height of the level; `[900, 600]` if left out |
+| `draft` | `true` while the quest is still being made: it is always open, says "draft" on its card, and is left out of the fairness and order checks and of the packaged game |
 | `controls` | what the player can do besides dragging and playing: `turning`, `inventory`, `resizing`, `zooming`, `speeding`. In a campaign only those this quest alone has, besides what `campaign.toml` unlocks; on its own all of them if left out |
-| `[bonus]` | `goal` in words, and `crown` (where a ball has to touch it), `most_parts` (how many parts the player may place or change) or `broken_bricks` (how many have to break first) |
+| `[bonus]` | `goal` in words, and `crown` (where a ball has to touch it; a brick instead with `crown_for = "brick"`; bigger with `crown_size`, 10 if left out), `most_parts` (how many parts the player may place or change) or `broken_bricks` (how many have to break first) |
 | `[[hint]]` | advice, shown until the player has `moved`, `turned`, `taken`, `started`, `reset`, `resized`, `selected` a part, `zoomed` in or `sped_up`; without `until` it stays until the quest is solved |
 | `[[fixed]]` | parts the player cannot change; planks get bolts |
-| `[[movable]]` | named parts on the board that the player may change, drawn with a blue outline |
+| `[[movable]]` | named parts on the board that the player may change, drawn with a green outline |
 | `[[inventory]]` | named parts the player may add |
 | `[[solution]]` | named steps: `move` and `take` with `to`, `turn` with `clockwise` or `anticlockwise`, `resize` with the new `length` (the left end stays in place) |
 
@@ -138,8 +149,8 @@ plank: other parts land on them, and nothing can be placed on them.
 - No movable part overlaps another part at the start, and no fixed ball or brick starts inside
   another part.
 - No hint or solution needs a control that the quest hides.
-- It has two solutions that differ in which parts they change, or how. The same part in another
-  place does not count.
+- It has two solutions that differ in which parts they change, or how. The same part in a nearby
+  place does not count; more than 100 pixels away, as a brick dropped from far higher up, it does.
 - Each solution is carried out with the player's own actions, from the starting position, and works.
 - If it has a bonus goal, one solution meets it and another does not.
 - Each solution has wiggle room: every part in it can be 5 and 10 pixels off, in eight directions,

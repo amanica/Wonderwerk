@@ -52,6 +52,8 @@ include("quests/rating.jl")
 include("progress.jl")
 include("asking.jl")
 include("game.jl")
+include("play_log.jl")
+include("preview.jl")
 include("celebration.jl")
 
 include("screen/raylib.jl")

@@ -25,6 +25,8 @@ include("quests/quest_tests.jl")
 include("quests/rating_tests.jl")
 include("progress_tests.jl")
 include("game_tests.jl")
+include("preview_tests.jl")
+include("play_log_tests.jl")
 include("bonus_tests.jl")
 include("workbench/view_tests.jl")
 
@@ -53,6 +55,8 @@ const ALL_TESTS = [
     rating_tests
     progress_tests
     game_tests
+    preview_tests
+    play_log_tests
     bonus_tests
     view_tests
 ]

@@ -168,6 +168,12 @@ start_shift(by::Point, zoom=1) = @ccall libraylib.BeginMode2D(
 )::Cvoid
 end_shift() = @ccall libraylib.EndMode2D()::Cvoid
 
+# Nothing is drawn outside the box between these two.
+start_clip(x, y, width, height) = @ccall libraylib.BeginScissorMode(
+    round(Cint, x)::Cint, round(Cint, y)::Cint, round(Cint, width)::Cint, round(Cint, height)::Cint
+)::Cvoid
+end_clip() = @ccall libraylib.EndScissorMode()::Cvoid
+
 # Needs an open window.
 function load_texture(png::Vector{UInt8})
     image = @ccall libraylib.LoadImageFromMemory(

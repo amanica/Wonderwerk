@@ -7,7 +7,7 @@ picture(::Seesaw, at::Point) = Seesaw(at.x, at.y - 12, 0, 126)
 function draw_inventory(workbench::Workbench, mouse::Point, textures::Textures)
     for box in shown_boxes(workbench)
         area = box.area
-        draw_button(area, mouse)
+        draw_button(area, mouse, INVENTORY_BOX)
         draw(picture(box.part, middle_of(area) + Point(-20, 0)), false, textures)
         amount = string("×", box.count)
         right = area.x + area.width - 8
@@ -89,7 +89,7 @@ end
 
 draw_bar(::Nothing, ::Bool) = nothing
 draw_bar(bar::Area, is_pointed::Bool) =
-    Raylib.rounded_box(bar.x, bar.y, bar.width, bar.height, bar.width / 2, is_pointed ? MOVABLE : FAINT)
+    Raylib.rounded_box(bar.x, bar.y, bar.width, bar.height, bar.width / 2, is_pointed ? SELECTION : FAINT)
 
 function draw_scroll_bars(workbench::Workbench, mouse::Point)
     used = workbench.tool == NO_TOOL ? tool_at(workbench, mouse) : workbench.tool
@@ -99,10 +99,26 @@ function draw_scroll_bars(workbench::Workbench, mouse::Point)
 end
 
 function draw(game::Game, workbench::Workbench, mouse::Point, textures::Textures)
+    draw_level(workbench, textures)
+    view = workbench.view
+    draw_spots(workbench, mouse)
+    draw_scroll_bars(workbench, mouse)
+    draw_map_panel(workbench, mouse)
+    draw_broken_count(workbench)
+    area = board(view)
+    draw_bottom_line(hint(workbench), area.width, view.height)
+    draw_panel(game, workbench, mouse, textures)
+    has_control(workbench, INVENTORY) && draw_inventory(workbench, mouse, textures)
+    draw_held(workbench, textures)
+    return nothing
+end
+
+"    draw_level(workbench, textures, at)\n\nDraw the parts on the board, with its top left at `at` on the screen."
+function draw_level(workbench::Workbench, textures::Textures, at::Point=Point(0, 0))
     parts = visible_parts(workbench)
     fixed = workbench.quest.fixed
     view = workbench.view
-    start_canvas(view)
+    start_canvas(view, at)
     workbench.held === nothing || draw_edge(view)
     foreach(floor -> draw(floor, view), parts.floors)
     for basket in parts.baskets
@@ -119,7 +135,7 @@ function draw(game::Game, workbench::Workbench, mouse::Point, textures::Textures
     end
     highlighted = workbench.held === nothing ? workbench.pointed : workbench.held
     is_in_the_way = workbench.held !== nothing && overlaps(workbench)
-    highlighted === nothing || outline(shown(highlighted), is_in_the_way ? RED : MOVABLE, 5)
+    highlighted === nothing || outline(shown(highlighted), is_in_the_way ? RED : SELECTION, 5)
     draw_bonus_crown(workbench)
     for (index, ramp) in enumerate(parts.ramps)
         draw(on_canvas(view, ramp), index <= length(fixed.ramps), textures)
@@ -136,15 +152,6 @@ function draw(game::Game, workbench::Workbench, mouse::Point, textures::Textures
     end
     foreach(balloon -> draw(balloon, view), parts.balloons)
     end_canvas()
-    draw_spots(workbench, mouse)
-    draw_scroll_bars(workbench, mouse)
-    draw_map_panel(workbench, mouse)
-    draw_broken_count(workbench)
-    area = board(view)
-    draw_bottom_line(hint(workbench), area.width, view.height)
-    draw_panel(game, workbench, mouse, textures)
-    has_control(workbench, INVENTORY) && draw_inventory(workbench, mouse, textures)
-    draw_held(workbench, textures)
     return nothing
 end
 
@@ -153,7 +160,9 @@ function draw_bonus_crown(workbench::Workbench)
     crown === nothing && return nothing
     machine = workbench.machine
     touched = machine !== nothing && machine.has_touched_crown
-    draw_crown(to_canvas(workbench.view, crown), CROWN_SIZE, touched ? GLOW : CROWN_FAINT, touched)
+    size = crown_size(workbench.quest.bonus)
+    width = 2.0 * size / CROWN_SIZE
+    draw_crown(to_canvas(workbench.view, crown), size, touched ? GLOW : CROWN_FAINT, touched, width)
     return nothing
 end
 
@@ -268,12 +277,39 @@ function draw_campaign_title(game::Game)
     return nothing
 end
 
-function draw_quest_list(game::Game, mouse::Point)
+# The level beside the list, as it plays by itself, under its title and goal.
+function draw_preview(game::Game, textures::Textures)
+    area, picture, workbench = preview_area(game), preview_picture(game), game.preview.workbench
+    (area === nothing || picture === nothing || workbench === nothing) && return nothing
+    draw_card(area, CARD)
+    index, quest = game.preview.index, previewed_quest(game)
+    is_open = is_unlocked(game, index)
+    inset = PREVIEW_MARGIN / 2
+    Raylib.text(quest.title, area.x + inset, area.y + inset, 30, is_open ? DARK : FAINT)
+    is_open || draw_padlock(Point(area.x + inset + Raylib.text_width(quest.title, 30) + 30, area.y + inset + 22))
+    for (k, line) in enumerate(first(wrapped(quest.goal, area.width - 2 * inset, 20), 3))
+        Raylib.text(line, area.x + inset, area.y + inset + 40 + 24 * (k - 1), 20, FAINT)
+    end
+    Raylib.box(picture.x, picture.y, picture.width, picture.height, PAPER)
+    Raylib.start_clip(picture.x, picture.y, picture.width, picture.height)
+    draw_level(workbench, textures, Point(picture.x, picture.y))
+    # Greyed out and marked, so that it is not taken for a quest to play here.
+    Raylib.box(picture.x, picture.y, picture.width, picture.height, PREVIEW_HAZE)
+    size = round(Int, clamp(picture.width / 6, 40, 160))
+    mark = "PREVIEW"
+    at = middle_of(picture) - 0.5 * Point(Raylib.text_width(mark, size), size)
+    Raylib.text(mark, at.x, at.y, size, PREVIEW_MARK)
+    Raylib.end_clip()
+    return nothing
+end
+
+function draw_quest_list(game::Game, mouse::Point, textures::Textures)
+    draw_preview(game, textures)
     for (index, quest) in enumerate(game.campaign.quests)
         card = quest_card(game, index)
         is_open = is_unlocked(game, index)
         if is_open
-            draw_button(card, mouse)
+            draw_quest_card(card, mouse)
         else
             draw_card(card, PANEL; has_shadow=false)
             draw_padlock(icon_spot(card, 3))
@@ -285,7 +321,9 @@ function draw_quest_list(game::Game, mouse::Point)
             crowns = crown_area(card)
             draw_crown(middle_of(crowns), CROWN_SIZE, has_crown(game, index) ? GLOW : CROWN_FAINT, has_crown(game, index))
         end
-        shows_difficulty(game, index) && draw_difficulty(card, difficulty(quest))
+        # A draft may have no solutions yet, which the dial needs.
+        quest.is_draft && Raylib.text("draft", icon_spot(card, 1).x - 80, card.y + 12, 20, ORANGE)
+        !quest.is_draft && shows_difficulty(game, index) && draw_difficulty(card, difficulty(quest))
         if is_done(game, index)
             # The tick is 26 wide and 24 high.
             at = icon_spot(card, 3) + Point(-13, 2)
@@ -309,7 +347,7 @@ end
 
 function draw(game::Game, mouse::Point, textures::Textures)
     workbench = game.workbench
-    workbench === nothing ? draw_quest_list(game, mouse) : draw(game, workbench, mouse, textures)
+    workbench === nothing ? draw_quest_list(game, mouse, textures) : draw(game, workbench, mouse, textures)
     draw_confetti(game)
     size = crown_burst(game)
     size > 0 && draw_crown(0.5 * game.window, size, GLOW, false, clamp(size / 30, 4.0, 16.0))

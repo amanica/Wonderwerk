@@ -90,16 +90,29 @@ function drag!(workbench::Workbench, to::Point)
     return nothing
 end
 
+# Two taps on the background within this many seconds play from the start.
+const DOUBLE_TAP = 0.4
+
 # Selects the tapped part, or nothing after a tap on empty space.
 function finish_tap!(workbench::Workbench)
     workbench.press === nothing && return nothing
     workbench.press = nothing
-    # A tap on the background rewinds, as R does.
-    workbench.held === nothing && workbench.tool == EMPTY_SPACE && stop!(workbench)
+    workbench.held === nothing && workbench.tool == EMPTY_SPACE && return tap_background!(workbench)
     workbench.selected = workbench.held
     workbench.held === nothing || achieve!(workbench, SELECTED)
     workbench.pointed = workbench.held
     workbench.held = nothing
+    return nothing
+end
+
+# The first tap rewinds, as R does; the second plays.
+function tap_background!(workbench::Workbench)
+    stop!(workbench)
+    workbench.selected = nothing
+    workbench.pointed = nothing
+    is_double = workbench.since_tap <= DOUBLE_TAP
+    workbench.since_tap = is_double ? Inf : 0.0
+    is_double && start!(workbench)
     return nothing
 end
 
@@ -170,7 +183,7 @@ turned(ramp::Ramp, turns::Int) = ramp.angle - turns * TURN_STEP
 turned(seesaw::Seesaw, turns::Int) =
     clamp(seesaw.angle - turns * TURN_STEP, -SEESAW_TURNS * TURN_STEP, SEESAW_TURNS * TURN_STEP)
 
-"    is_turn_blocked(workbench, named, turns)\n\nWhether turning would run the part into another, so that it cannot turn."
+"    is_turn_blocked(workbench, named, turns)\n\nWhether turning would run the part into another, so that it has to move aside or cannot turn."
 function is_turn_blocked(workbench::Workbench, named::Named, turns::Int)
     part = named.part
     angle = turned(part, turns)
@@ -192,8 +205,8 @@ function turn!(workbench::Workbench, named::Named, turns::Int)
     angle ≈ part.angle && return false
     rewind!(workbench)
     before, part.angle = part.angle, angle
-    # A brick that lies on something has to rise to turn at all.
-    if !(part isa Brick ? slide_to_fit!(workbench, named) : fits(workbench, named))
+    # Like dropping a part: what turns into another moves out of the way, if there is room nearby.
+    if !slide_to_fit!(workbench, named)
         part.angle = before
         return false
     end

@@ -20,7 +20,7 @@ text = "Wood is too soft for that. Steel and other bricks are hard."
 
 [[hint]]
 until = "moved"
-text = "Parts with a blue outline can be dragged, also higher up."
+text = "Parts with a green outline can be dragged, also higher up."
 
 [[fixed]]
 kind = "floor"

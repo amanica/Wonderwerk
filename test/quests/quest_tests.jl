@@ -1,4 +1,5 @@
-quests_of_every_campaign() = [quest for campaign in campaigns() for quest in campaign.quests]
+# Drafts are still being made.
+quests_of_every_campaign() = [quest for campaign in campaigns() for quest in campaign.quests if !quest.is_draft]
 
 function shouldStateTheGoalOfEveryQuest()
     #given
@@ -56,6 +57,19 @@ function shouldRejectSolutionsThatOnlyDifferInPosition()
 
     #then
     @test mentions(found, "alike")
+    return nothing
+end
+
+# Dropping a brick from far higher up is another way, though it is the same brick.
+function shouldAcceptSolutionsThatPlaceTheSamePartsFarApart()
+    #given
+    quest = drop_quest(; solutions=[move_ramp(Point(120, 300)), move_ramp(Point(420, 300))])
+
+    #when
+    found = problems(quest)
+
+    #then
+    @test !mentions(found, "alike")
     return nothing
 end
 
@@ -365,6 +379,33 @@ function campaign_with(unlocks; b="")
     end
 end
 
+# Once zooming has been shown, every later quest may be looked at closely.
+function shouldLetEveryQuestFromTheFirstZoomingOneOnZoom()
+    #given
+    quests = first(campaigns()).quests
+
+    #when
+    first_zoom = findfirst(quest -> Wonderwerk.ZOOMING in quest.controls, quests)
+
+    #then
+    @test first_zoom !== nothing
+    @test all(quest -> Wonderwerk.ZOOMING in quest.controls, quests[first_zoom:end])
+    return nothing
+end
+
+# Progress and play logs are kept in a file named after the quest.
+function shouldNameEveryQuestOfACampaignDifferently()
+    #given
+    for campaign in campaigns()
+        #when
+        names = [Wonderwerk.slug(quest.title) for quest in campaign.quests]
+
+        #then
+        @test allunique(names)
+    end
+    return nothing
+end
+
 function shouldUnlockWhatTheCampaignFileSays()
     #given
     unlocks = "a = [\"turning\"]\nc = [\"inventory\", \"speeding\"]\n"
@@ -414,6 +455,8 @@ quest_tests = [
     shouldAskLessWiggleRoomFromWhereTheCampaignSays,
     shouldLetQuestAskLessWiggleRoomThanItsCampaign,
     shouldMeasureWiggleRoomOfFewerThanFivePixels,
+    shouldLetEveryQuestFromTheFirstZoomingOneOnZoom,
+    shouldNameEveryQuestOfACampaignDifferently,
     shouldUnlockWhatTheCampaignFileSays,
     shouldRejectCampaignThatUnlocksForAnUnknownQuest,
     shouldKeepWhatAnEarlierQuestUnlocked,
@@ -428,6 +471,7 @@ quest_tests = [
     shouldFindNoProblemsInAnyQuest,
     shouldRejectQuestWithOnlyOneSolution,
     shouldRejectSolutionsThatOnlyDifferInPosition,
+    shouldAcceptSolutionsThatPlaceTheSamePartsFarApart,
     shouldRejectSolutionThatDoesNotSolve,
     shouldRejectSolutionWithPartThePlayerDoesNotHave,
     shouldRejectSolutionThatPlacesPartOutsideTheBoard,

@@ -24,5 +24,5 @@ The width is free; 256 pixels means that the pattern repeats every 128 pixels in
 
 - Only our own drawings, or pictures with a licence that fits GPL 3; list those in
   `packaging/THIRD-PARTY.md`. The current ones were made for this game.
-- Do not use colour alone to show what can be moved. The game adds the blue outline and the bolts
+- Do not use colour alone to show what can be moved. The game adds the green outline and the bolts
   itself, so leave them out of the picture.

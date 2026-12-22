@@ -1,3 +1,13 @@
+"The level that plays by itself beside the list of quests: one after another, or the one under the mouse."
+mutable struct Preview
+    index::Int
+    workbench::Union{Nothing,Workbench}
+    # Seconds since it began to show this quest.
+    seconds::Float64
+    pointed::Union{Nothing,Int}
+end
+Preview() = Preview(1, nothing, 0.0, nothing)
+
 "The whole game: choosing a quest, or playing one on a workbench."
 mutable struct Game
     campaign::Campaign
@@ -17,13 +27,30 @@ mutable struct Game
     # Where the mouse took the handle of the list's bar, and how far the list was scrolled then.
     list_grab::Union{Nothing,Tuple{Float64,Float64}}
     was_down::Bool
+    # Where the quests are read again on the way back to them; empty to keep them as they are.
+    quest_folder::String
+    preview::Preview
+    # Where what the player does is logged; empty not to log.
+    log_folder::String
+    # The parts and the run as they were last logged.
+    logged::Vector{Named}
+    logged_run::Union{Nothing,Machine}
 end
 
-"    Game(campaign; folder)\n\nRemembers what the player did in `folder`, or not at all if that is empty."
-function Game(campaign::Campaign=first(campaigns()); folder::String="")
+"""
+    Game(campaign; folder, quest_folder, log_folder)
+
+Remembers what the player did in `folder`, or not at all if that is empty. Reads the quests again from
+`quest_folder` whenever the player goes back to them, so that changes to the files show at once. Logs
+what the player does in `log_folder`, unless that is empty.
+"""
+function Game(campaign::Campaign=first(campaigns()); folder::String="", quest_folder::String="", log_folder::String="")
     records = QuestRecord[load_record(folder, campaign, quest) for quest in campaign.quests]
     move_old_progress!(folder, campaign, records)
-    return Game(campaign, 0, nothing, records, nothing, Point(USUAL_WIDTH, USUAL_HEIGHT), folder, 0.0, 0.0, nothing, false)
+    return Game(
+        campaign, 0, nothing, records, nothing, Point(USUAL_WIDTH, USUAL_HEIGHT), folder, 0.0, 0.0, nothing, false,
+        quest_folder, Preview(), log_folder, Named[], nothing,
+    )
 end
 
 quest_card(index::Int) = Area(60, 84 + 48 * (index - 1), 700, 44)
@@ -91,12 +118,16 @@ is_done(game::Game, index::Int) = game.records[index].solved
 "Whether the player ever met the bonus goal of this quest."
 has_crown(game::Game, index::Int) = game.records[index].crowned
 
-"Whether every quest of the campaign is solved."
-is_campaign_solved(game::Game) = all(record -> record.solved, game.records)
+is_draft(game::Game, index::Int) = game.campaign.quests[index].is_draft
+
+"Whether every quest of the campaign is solved, besides drafts."
+is_campaign_solved(game::Game) = all(index -> is_draft(game, index) || is_done(game, index), eachindex(game.records))
 
 "Whether the campaign has bonus goals, and all of them were met."
 function is_campaign_crowned(game::Game)
-    with_bonus = [index for (index, quest) in enumerate(game.campaign.quests) if quest.bonus !== nothing]
+    with_bonus = [
+        index for (index, quest) in enumerate(game.campaign.quests) if quest.bonus !== nothing && !quest.is_draft
+    ]
     return !isempty(with_bonus) && all(index -> has_crown(game, index), with_bonus)
 end
 
@@ -121,8 +152,9 @@ function crown_area(card::Area)
     return Area(at.x - 14, at.y - 14, 28, 28)
 end
 
-"A quest opens once all before it are solved. A solved one stays open if an earlier one changes."
-is_unlocked(game::Game, index::Int) = is_done(game, index) || all(i -> is_done(game, i), 1:(index - 1))
+"A quest opens once all before it are solved. A solved one stays open if an earlier one changes; a draft is always open, to try it out."
+is_unlocked(game::Game, index::Int) =
+    is_draft(game, index) || is_done(game, index) || all(i -> is_draft(game, i) || is_done(game, i), 1:(index - 1))
 
 # The quest whose card is at `at`, or nothing.
 function card_at(game::Game, at::Point)
@@ -138,6 +170,8 @@ function open_quest!(game::Game, index::Int)
     resize!(workbench.view, game.window.x, game.window.y)
     fit!(workbench.view)
     game.workbench = workbench
+    game.logged, game.logged_run = copy.(workbench.placed), nothing
+    log_play!(game, "open")
     return nothing
 end
 
@@ -152,7 +186,50 @@ end
 
 function choose_quest!(game::Game)
     game.workbench === nothing || save_record(game, game.current)
+    log_changes!(game)
+    log_play!(game, "close")
     game.workbench = nothing
+    read_quests_again!(game)
+    return nothing
+end
+
+# A file that cannot be read leaves the quests as they were, so that it can be fixed while playing.
+# Reading TOML cannot be trimmed, and the packaged game has no quest files to read anyway.
+function read_quests_again!(game::Game)
+    (IS_TRIMMED || isempty(game.quest_folder)) && return nothing
+    campaign = try
+        read_campaign(game.quest_folder)
+    catch problem
+        println("Could not read the quests again: ", sprint(showerror, problem))
+        return nothing
+    end
+    kept = Dict(quest.title => record for (quest, record) in zip(game.campaign.quests, game.records))
+    game.records = map(campaign.quests) do quest
+        isempty(game.folder) || return load_record(game.folder, campaign, quest)
+        return get(kept, quest.title, QuestRecord())
+    end
+    game.campaign = campaign
+    scroll_quests!(game, 0)
+    return nothing
+end
+
+"""
+    start_over!(game)
+
+Undo all changes to the quest on the workbench. From a checkout, read it again first, so that a change to
+its file shows: found by its title, or else by its place in the list.
+"""
+function start_over!(game::Game)
+    workbench = game.workbench
+    workbench === nothing && return nothing
+    if IS_TRIMMED || isempty(game.quest_folder)
+        start_over!(workbench)
+        return nothing
+    end
+    read_quests_again!(game)
+    quests = game.campaign.quests
+    index = something(findfirst(quest -> quest.title == workbench.quest.title, quests), game.current)
+    open_quest!(game, min(index, length(quests)))
     return nothing
 end
 
@@ -175,7 +252,8 @@ end
 
 function advance!(game::Game, seconds::Real)
     workbench = game.workbench
-    workbench === nothing && return nothing
+    workbench === nothing && return advance_preview!(game, seconds)
+    log_changes!(game)
     record = game.records[game.current]
     record.seconds += seconds
     machine = workbench.machine
@@ -191,6 +269,7 @@ function advance!(game::Game, seconds::Real)
         follow!(workbench, min(seconds, LONGEST_GLIDE))
     end
     game.celebrated = was_solved ? game.celebrated + seconds : 0.0
+    is_solved(workbench) && !was_solved && log_play!(game, "solved")
     if is_solved(workbench) && !record.solved
         record.solved = true
         record.seconds_to_solve, record.runs_to_solve = record.seconds, record.runs
@@ -213,6 +292,8 @@ function click!(game::Game, at::Point)
         choose_quest!(game)
     elseif can_go_on(game) && contains(NEXT_BUTTON, to_panel(workbench, at))
         next_quest!(game)
+    elseif contains(START_OVER_BUTTON, to_panel(workbench, at))
+        start_over!(game)
     else
         click!(workbench, at)
     end
@@ -227,7 +308,7 @@ function tooltip(game::Game, at::Point)
         is_open || return "First solve the quests above"
         index === nothing && return ""
         quest, card = game.campaign.quests[index], quest_card(game, index)
-        is_on_dial = shows_difficulty(game, index) && distance(at, icon_spot(card, 1)) < DIAL_REACH
+        is_on_dial = !quest.is_draft && shows_difficulty(game, index) && distance(at, icon_spot(card, 1)) < DIAL_REACH
         is_on_dial && return "How hard this quest is: $(difficulty_words(difficulty(quest)))"
         is_on_crown = contains(crown_area(card), at)
         return quest.bonus !== nothing && is_on_crown ? "Bonus: $(bonus_goal(quest.bonus))" : ""

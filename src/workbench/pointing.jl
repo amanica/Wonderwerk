@@ -190,7 +190,7 @@ function tooltip(workbench::Workbench, at::Point)
     is_on_crown =
         crown !== nothing &&
         contains(board(workbench.view), at) &&
-        distance(to_world(workbench.view, at), crown) < CROWN_SIZE + CROWN_ROOM
+        distance(to_world(workbench.view, at), crown) < crown_size(workbench.quest.bonus) + CROWN_ROOM
     is_on_crown && return "Bonus: $(bonus_goal(workbench.quest.bonus))"
     is_on_parts_crown =
         inventory_crown(workbench) !== nothing &&
@@ -205,10 +205,11 @@ function tooltip(workbench::Workbench, at::Point)
     in_panel = to_panel(workbench, at)
     if contains(PLAY_BUTTON, in_panel)
         can_pause(workbench) && return "Pause (SPACE)"
-        return is_finished(workbench) ? "Play again (SPACE)" : "Play (SPACE)"
+        play = is_finished(workbench) ? "Play again" : "Play"
+        return "$play (SPACE, or double-click the background)"
     end
     is_on_slider(workbench, at) && return "Drag to make time go faster"
-    contains(RESET_BUTTON, in_panel) && return "Rewind, keep my changes (R)"
+    contains(RESET_BUTTON, in_panel) && return "Rewind, keep my changes (R, or click the background)"
     contains(START_OVER_BUTTON, in_panel) && return "Start level over (BACKSPACE)"
     spot = spot_at(workbench, at)
     if spot !== nothing

@@ -43,6 +43,15 @@ function draw_button(area::Area, mouse::Point, usual::Raylib.Color=CARD)
     return nothing
 end
 
+# Outlined in blue under the mouse instead of filled with yellow, which would hide a lit crown.
+function draw_quest_card(card::Area, mouse::Point)
+    is_pointed = contains(card, mouse)
+    draw_card(card, is_pointed ? SELECTION : DARK)
+    edge = is_pointed ? 4 : 2
+    Raylib.rounded_box(card.x + edge, card.y + edge, card.width - 2 * edge, card.height - 2 * edge, CORNER - edge, CARD)
+    return nothing
+end
+
 function draw_text_button(area::Area, words::String, mouse::Point, usual::Raylib.Color=CARD)
     draw_button(area, mouse, usual)
     x = middle_of(area).x - Raylib.text_width(words, 20) / 2
@@ -90,10 +99,10 @@ function draw_speed_slider(workbench::Workbench)
     y = area.y + area.height - 8
     words = string("×", speed(workbench))
     Raylib.text(words, middle_of(area).x - Raylib.text_width(words, 20) / 2, area.y, 20, DARK)
-    Raylib.box(area.x, y - 2, area.width, 4, DARK)
-    Raylib.box(area.x, y - 2, knob - area.x, 4, MOVABLE)
+    Raylib.box(area.x, y - 2, area.width, 4, FAINT)
+    Raylib.box(area.x, y - 2, knob - area.x, 4, DARK)
     Raylib.disc(Point(knob, y), 8.0, DARK)
-    Raylib.disc(Point(knob, y), 6.0, MOVABLE)
+    Raylib.disc(Point(knob, y), 6.0, CARD)
     return nothing
 end
 

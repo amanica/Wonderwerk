@@ -2,7 +2,8 @@
 # They are drawn on a canvas that raylib zooms, with `(0, 0)` at the bottom left of the board and `y`
 # pointing down, so `y` and angles are the other way round than in the world.
 
-start_canvas(view::View) = Raylib.start_shift(Point(0, board(view).height), view.zoom)
+# `at` is where the top left of the board is on the screen.
+start_canvas(view::View, at::Point=Point(0, 0)) = Raylib.start_shift(at + Point(0, board(view).height), view.zoom)
 end_canvas() = Raylib.end_shift()
 to_canvas(view::View, p::Point) = Point(p.x - view.corner.x, view.corner.y - p.y)
 
@@ -76,19 +77,23 @@ function draw_crown(at::Point, size, color::Raylib.Color, is_filled::Bool, width
 end
 
 function draw(basket::Basket, view::View, solved::Bool)
-    draw_flag(to_canvas(view, Point(basket.x, basket.y)), -(basket.height + 36) * view.zoom, solved, view)
+    rise = basket.height + 36 * flag_scale(view)
+    draw_flag(to_canvas(view, Point(basket.x, basket.y)), -rise, solved, view)
     for (from, to) in sides(basket)
         Raylib.line(to_canvas(view, from), to_canvas(view, to), THICKNESS, solved ? GREEN : STEEL_EDGE)
     end
     return nothing
 end
 
+# Zoomed far out the flag stays big enough on the screen to find the goal by.
+flag_scale(view::View) = max(1.0, 0.7 / view.zoom)
+
 # Marks where the quest is won: a pole of `length` (negative is up) with a pennant at its end.
 function draw_flag(foot::Point, length::Real, solved::Bool, view::View)
     tip = foot + Point(0, length)
-    Raylib.line(foot, tip, 3.0, DARK)
-    back = tip - Point(0, sign(length) * 18 * view.zoom)
-    point = 0.5 * (tip + back) + Point(26 * view.zoom, 0)
+    Raylib.line(foot, tip, 3.0 * flag_scale(view), DARK)
+    back = tip - Point(0, sign(length) * 18 * flag_scale(view))
+    point = 0.5 * (tip + back) + Point(26 * flag_scale(view), 0)
     top, bottom = tip.y < back.y ? (tip, back) : (back, tip)
     Raylib.triangle(top, bottom, point, solved ? GREEN : RED)
     return nothing
@@ -159,7 +164,7 @@ function draw(opening::Opening, view::View, solved::Bool)
     for k in 0:2:floor(Int, opening.width / 8) - 1
         Raylib.line(left + Point(8k, 0), left + Point(8k + 6, 0), 2.0, color)
     end
-    draw_flag(to_canvas(view, Point(opening.x, opening.y)), 44 * view.zoom, solved, view)
+    draw_flag(to_canvas(view, Point(opening.x, opening.y)), 44 * flag_scale(view), solved, view)
     return nothing
 end
 

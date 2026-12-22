@@ -41,8 +41,8 @@ a part is held. When the window is too short for everything in the panel, the pa
 down as a whole, with a thin bar along its right edge. A long title, goal or bonus pushes the buttons
 and the inventory down; the drawing measures the words, as only it can, and the layout uses that.
 
-A small panel lies on top of the board, in its bottom right corner, with the zoom buttons. When the
-level does not fit, a minimap stands above them. Its border moves the whole panel, but never over a
+A small panel lies on top of the board, in its bottom right corner, with the zoom buttons, in every
+quest that has zooming. When the level does not fit, as once zoomed in, a minimap stands above them. Its border moves the whole panel, but never over a
 scroll bar. All planks look alike on the minimap, so that it gives nothing away.
 
 While the machine runs, the view then flies after a ball like a drone: the further the ball is
@@ -57,6 +57,14 @@ the others the view slowly picks it up again.
 
 At a higher speed the game takes more of the same steps for each frame, so a machine ends the same way.
 
+## The preview beside the quest list
+
+`src/preview.jl` keeps a workbench of its own for the room beside the list of quests (`preview_area`),
+fitted to show the whole level. It stands still for a moment, then runs the quest as it starts, without
+the player's changes, so it shows what the quest is like without how to solve it. Only open quests are shown, and the first locked one as a taste of what comes next. After
+`PREVIEW_SECONDS` the next of those follows; the quest under the mouse plays again instead. Drawing
+the level takes the top left of the board (`draw_level`), and is clipped to the preview.
+
 ## Mouse and touch
 
 raylib reports one finger as a mouse. A press on the board is a tap until it slips more than a few pixels:
@@ -67,8 +75,8 @@ without hovering, and does not rewind the machine.
 
 `machine/outlines.jl` describes where each part is solid, and `workbench/fitting.jl` uses that when the player lets
 go of a part, turns it or drags its end. A dropped part slides up to 30 pixels to the nearest place where it fits;
-otherwise it goes back. A turned brick may rise that far too, because one that lies on something cannot turn
-without it. The physics engine is not asked, as nothing moves yet.
+otherwise it goes back. A turned part slides that far too (a brick that lies on something cannot turn
+without rising), or else it does not turn. A red turn arrow only warns that the part will have to move. The physics engine is not asked, as nothing moves yet.
 
 ## Physics interface
 
@@ -98,7 +106,8 @@ the engine it was tested on, and changing engine means solving all puzzles again
 `bin/package.sh` compiles the game with `juliac --trim=safe`. That asks for concrete types, and for
 loading the C libraries by name, because the `_jll` packages could not be trimmed on Julia 1.13.
 The preference `bundled_libraries`, set only in `packaging/Project.toml`, switches to loading by
-name.
+name. It also sets `IS_TRIMMED`, which leaves out what cannot be trimmed and the packaged game does
+not need, such as reading the quest files again.
 
 ### Asking GitHub for a newer build
 

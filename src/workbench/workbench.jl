@@ -64,6 +64,8 @@ mutable struct Workbench
     skipped_hints::Int
     # What was built before starting over, while nothing has changed since.
     before_start_over::Union{Nothing,Tuple{Vector{Named},Vector{Named}}}
+    # Seconds since the background was last tapped.
+    since_tap::Float64
 end
 
 Workbench(quest::Quest) = Workbench(
@@ -94,6 +96,7 @@ Workbench(quest::Quest) = Workbench(
     0,
     0,
     nothing,
+    Inf,
 )
 
 # Without a quest, every part that can move may be moved.

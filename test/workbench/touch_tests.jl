@@ -390,6 +390,51 @@ function shouldRewindWhenBackgroundIsTapped()
     return nothing
 end
 
+function shouldPlayFromTheStartWhenBackgroundIsTappedTwice()
+    for running in (false, true)
+        #given
+        workbench = Workbench(practice_quest())
+        running && (start!(workbench); advance!(workbench, 3.0))
+
+        #when
+        tap!(workbench, empty_spot(workbench))
+        follow!(workbench, 0.2)
+        tap!(workbench, empty_spot(workbench))
+
+        #then
+        @test Wonderwerk.is_running(workbench)
+        @test workbench.machine.steps == 0
+    end
+    return nothing
+end
+
+function shouldNotPlayWhenBackgroundTapsAreFarApartInTime()
+    #given
+    workbench = Workbench(practice_quest())
+
+    #when
+    tap!(workbench, empty_spot(workbench))
+    follow!(workbench, 1.0)
+    tap!(workbench, empty_spot(workbench))
+
+    #then
+    @test !Wonderwerk.is_running(workbench)
+    return nothing
+end
+
+function shouldNotPlayWhenAPartIsTappedTwice()
+    #given
+    workbench = Workbench(practice_quest())
+
+    #when
+    tap!(workbench, ramp_spot(workbench))
+    tap!(workbench, ramp_spot(workbench))
+
+    #then
+    @test !Wonderwerk.is_running(workbench)
+    return nothing
+end
+
 # Dragging the background looks elsewhere, and the machine runs on.
 function shouldNotRewindWhenBackgroundIsDragged()
     #given
@@ -409,6 +454,9 @@ end
 touch_tests = [
     shouldRewindWhenBackgroundIsTapped,
     shouldNotRewindWhenBackgroundIsDragged,
+    shouldPlayFromTheStartWhenBackgroundIsTappedTwice,
+    shouldNotPlayWhenBackgroundTapsAreFarApartInTime,
+    shouldNotPlayWhenAPartIsTappedTwice,
     shouldMoveOnFromSelectHintOnceAPartIsTapped,
     shouldTellFingerFromMouse,
     shouldPressRoundButtonWhenFingerLandsBesideIt,

@@ -80,6 +80,44 @@ function shouldEarnBonusWhenABallTouchesTheStar()
     return nothing
 end
 
+# Only where a brick can get, such as high up, where it has to be dropped from.
+function shouldEarnBonusWhenABrickTouchesACrownForBricks()
+    #given
+    for (crown, expected) in ((Point(400, 150), true), (Point(100, 150), false))
+        workbench = Workbench(Quest(
+            "T", "G"; fixed=[Floor(6), Ball(100, 300, 18), Basket(100, 12, 110, 70), Brick(400, 300, 0)],
+            bonus=Bonus("Crown"; crown, is_for_bricks=true),
+        ))
+
+        #when
+        play_for!(workbench, 4.0)
+
+        #then
+        @test is_solved(workbench)
+        @test has_earned_bonus(workbench) == expected
+    end
+    return nothing
+end
+
+# A bigger crown is easier to see from afar, and to touch.
+function shouldEarnBonusWhenABallTouchesABiggerCrown()
+    #given
+    for (crown_size, expected) in ((10.0, false), (60.0, true))
+        workbench = Workbench(Quest(
+            "T", "G"; fixed=[Floor(6), Ball(100, 300, 18), Basket(100, 12, 110, 70)],
+            bonus=Bonus("Crown"; crown=Point(160, 150), crown_size),
+        ))
+
+        #when
+        play_for!(workbench, 4.0)
+
+        #then
+        @test is_solved(workbench)
+        @test has_earned_bonus(workbench) == expected
+    end
+    return nothing
+end
+
 # Otherwise a part placed against the crown would touch it without moving.
 function shouldKeepPartsAwayFromTheStar()
     #given
@@ -228,6 +266,10 @@ function shouldReadBonusFromQuestFile()
     @test quest_with(""; extra=bonus).bonus == Bonus("Touch the crown"; most_parts=2, crown=Point(300, 250))
     @test quest_with(""; extra="[bonus]\ngoal = \"Break\"\nbroken_bricks = 2").bonus ==
           Bonus("Break"; broken_bricks=2)
+    @test quest_with(""; extra="[bonus]\ngoal = \"High\"\ncrown = [1, 2]\ncrown_for = \"brick\"").bonus ==
+          Bonus("High"; crown=Point(1, 2), is_for_bricks=true)
+    @test quest_with(""; extra="[bonus]\ngoal = \"Big\"\ncrown = [1, 2]\ncrown_size = 30").bonus ==
+          Bonus("Big"; crown=Point(1, 2), crown_size=30.0)
     @test quest_with("").bonus === nothing
     return nothing
 end
@@ -335,6 +377,8 @@ bonus_tests = [
     shouldEarnBonusWithFewParts,
     shouldCountChangedPartsForBonus,
     shouldEarnBonusWhenABallTouchesTheStar,
+    shouldEarnBonusWhenABrickTouchesACrownForBricks,
+    shouldEarnBonusWhenABallTouchesABiggerCrown,
     shouldKeepPartsAwayFromTheStar,
     shouldEarnBonusByBreakingBricks,
     shouldCountBrokenBricksBesideACrownThatLightsWhenEnoughBroke,

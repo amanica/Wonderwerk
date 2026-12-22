@@ -5,7 +5,7 @@ function draw_map_panel(workbench::Workbench, mouse::Point)
     edge = map_panel(view)
     is_held = workbench.tool == MAP_EDGE || tool_at(workbench, mouse) == MAP_EDGE
     Raylib.box(edge.x, edge.y, edge.width, edge.height, DARK)
-    Raylib.box(edge.x + 2, edge.y + 2, edge.width - 4, edge.height - 4, is_held ? MOVABLE : PANEL)
+    Raylib.box(edge.x + 2, edge.y + 2, edge.width - 4, edge.height - 4, is_held ? SELECTION : PANEL)
     draw_minimap(workbench)
     has_zoom && draw_zoom_buttons(view, mouse)
     return nothing

@@ -1,0 +1,95 @@
+title = "The gate"
+goal = "Get the ball into the basket."
+world = [1000, 2700]
+# The bricks have to land as the ball arrives, which leaves little room.
+wiggle_room = 3
+
+[bonus]
+goal = "Get a brick to touch the crown on its way."
+crown = [444, 1500]
+crown_for = "brick"
+# Big enough to see with the whole tall level in sight.
+crown_size = 20
+
+[[hint]]
+until = "taken"
+text = "The ball cannot get past the seesaw by itself. What would open it?"
+
+[[hint]]
+until = "started"
+text = "Watch when the ball reaches the seesaw. Press SPACE."
+
+[[hint]]
+until = "reset"
+text = "Too early, or too late? What takes longer to land?"
+
+[[fixed]]
+kind = "floor"
+height = 6
+
+[[fixed]]
+kind = "ball"
+at = [60, 338]
+radius = 18
+
+[[fixed]]
+kind = "ramp"
+at = [150, 230]
+angle = -40
+length = 260
+
+# Uphill to the gate, so that a ball that bounces off it rolls back and settles away from it.
+[[fixed]]
+kind = "ramp"
+at = [330, 110]
+angle = 8
+length = 260
+
+# Its left end shuts the way; the ball pushes it only harder against its stop.
+[[fixed]]
+kind = "seesaw"
+at = [520, 192]
+angle = 25
+length = 300
+
+# Below the right end of the seesaw, where a brick that slides off it lands.
+[[fixed]]
+kind = "ramp"
+at = [660, 120]
+angle = 0
+length = 320
+
+[[fixed]]
+kind = "basket"
+at = [920, 6]
+width = 130
+height = 50
+
+# Keeps a fast ball from flying past the basket.
+[[fixed]]
+kind = "ramp"
+at = [988, 150]
+angle = 90
+length = 280
+
+[[inventory]]
+name = "brick 1"
+kind = "brick"
+
+[[inventory]]
+name = "brick 2"
+kind = "brick"
+
+# Looks as if it could carry the ball over the gate, but it is too short.
+[[inventory]]
+name = "ramp"
+kind = "ramp"
+length = 120
+
+[[solution]]
+title = "Dropped from high up"
+steps = [{ take = "brick 2", to = [548, 256] }, { take = "brick 1", to = [444, 2529] }]
+
+[[solution]]
+title = "Two bricks on the gate"
+steps = [{ take = "brick 2", to = [561, 269] }, { take = "brick 1", to = [481, 301] }]

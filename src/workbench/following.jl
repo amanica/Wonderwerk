@@ -108,6 +108,7 @@ function follow!(workbench::Workbench, seconds::Real)
     waited = seconds / speed(workbench)
     wait_for_hint!(workbench, waited)
     workbench.quiet += waited
+    workbench.since_tap += waited
     # Otherwise the board would slip away under the finger, or the view from where the minimap is held.
     workbench.press === nothing && workbench.tool != MAP || return nothing
     glide_on!(workbench, seconds)

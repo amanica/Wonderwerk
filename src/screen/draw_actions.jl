@@ -40,7 +40,7 @@ end
 # An arrow with two heads along the plank.
 function draw_handle(at::Point, plank::Movable, is_chosen::Bool)
     Raylib.disc(at, HANDLE_RADIUS, DARK)
-    Raylib.disc(at, HANDLE_RADIUS - 2, is_chosen ? MOVABLE : CARD)
+    Raylib.disc(at, HANDLE_RADIUS - 2, is_chosen ? SELECTION : CARD)
     arrow = is_chosen ? CARD : DARK
     along = direction(-plank.angle)
     across = Point(-along.y, along.x)
@@ -74,7 +74,7 @@ function draw_spots(workbench::Workbench, mouse::Point)
         else
             clockwise = spot.action == TURN_CLOCKWISE
             blocked = is_turn_blocked(workbench, pointed, clockwise ? 1 : -1)
-            draw_turn_arrow(spot.at, clockwise, blocked ? RED : MOVABLE)
+            draw_turn_arrow(spot.at, clockwise, blocked ? RED : GREEN)
         end
     end
     return nothing
