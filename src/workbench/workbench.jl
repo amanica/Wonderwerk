@@ -20,7 +20,7 @@ end
 Mouse() = Mouse(Point(0, 0), false, false, false, false)
 
 # The seconds without input before the view follows again, and those in which it picks up speed.
-const QUIET = 1.0
+const QUIET = 0.5
 const PICKING_UP = 1.0
 const LONG_QUIET = QUIET + PICKING_UP
 
@@ -44,8 +44,6 @@ mutable struct Workbench
     # Where on the screen the board was pressed, until the mouse really moves.
     press::Union{Nothing,Point}
     stretch::Union{Nothing,Stretch}
-    # How many boxes of the inventory are scrolled out of sight at the top.
-    skipped_boxes::Int
     # What the mouse holds until it is released, and where that is compared to the mouse.
     tool::ViewTool
     tool_grip::Point
@@ -83,7 +81,6 @@ Workbench(quest::Quest) = Workbench(
     nothing,
     nothing,
     nothing,
-    0,
     NO_TOOL,
     Point(0, 0),
     LONG_QUIET,

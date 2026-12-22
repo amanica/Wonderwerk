@@ -26,7 +26,9 @@ rewinds by itself.
 With a finger, buttons and handles react to a wider area around them.
 
 When zoomed in, the view follows the ball while playing. It starts at once when you press play, waits while
-you use the mouse or scroll, and goes on after a second without input. In large levels a slider makes time go up to eight times faster.
+you scroll, drag or point at something, and goes on half a second later. Moving the mouse over nothing,
+using the panel on the right or moving the minimap does not stop it; while you hold the minimap the view
+stays where you point. In large levels a slider makes time go up to eight times faster.
 
 | Key | Does |
 |---|---|
@@ -36,8 +38,8 @@ you use the mouse or scroll, and goes on after a second without input. In large 
 | Q, E | turn the plank or brick under the mouse, or else the selected one, anticlockwise, clockwise |
 | X | put the part under the mouse, or else the selected one, in the inventory |
 | N, ESC | next quest, back to the quests |
-| mouse wheel, arrow keys | scroll the list of quests (or drag its bar), or the level when it is larger than the window; Shift and the wheel go sideways. The scroll bars and the empty space can be dragged too. Over the inventory, the wheel scrolls that |
-| Ctrl and mouse wheel, Ctrl+0 | zoom, show the whole level; also with the buttons at the bottom right. When zoomed in, click or drag on the minimap to look elsewhere, or drag its border to move it |
+| mouse wheel, arrow keys | scroll the list of quests (or drag its bar), or the level when it is larger than the window; Shift and the wheel go sideways. The scroll bars and the empty space can be dragged too. Over the panel on the right, the wheel scrolls that when the window is short |
+| Ctrl and mouse wheel, Ctrl+0 | zoom, show the whole level; also with the buttons under the minimap. When zoomed in, click or drag on the minimap to look elsewhere; drag its border to move it with the buttons |
 
 ### On a computer without Julia
 

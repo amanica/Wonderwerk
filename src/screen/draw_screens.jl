@@ -13,14 +13,25 @@ function draw_inventory(workbench::Workbench, mouse::Point, textures::Textures)
         right = area.x + area.width - 8
         Raylib.text(amount, right - Raylib.text_width(amount, 20), area.y + 21, 20, DARK)
     end
-    hidden = most_skipped(workbench)
-    if hidden > 0
-        area, fitting = inventory_area(workbench.view), boxes_that_fit(workbench.view)
-        step = area.height / (hidden + fitting)
-        top = area.y + step * skipped_boxes(workbench)
-        Raylib.rounded_box(area.x + area.width + 5, top, 6, step * fitting, 3, FAINT)
-    end
     return nothing
+end
+
+# A thin bar along the right of the panel, when it scrolls, showing which part of it is in sight.
+function draw_panel_bar(workbench::Workbench)
+    most = most_panel_scroll(workbench)
+    most > 0 || return nothing
+    area, length = panel(workbench.view), panel_length(workbench)
+    top = area.height * panel_scroll(workbench) / length
+    Raylib.rounded_box(area.x + area.width - 9, top + 4, 6, area.height * area.height / length - 8, 3, FAINT)
+    return nothing
+end
+
+# How far down the words at the top of the panel reach, before or after the quest is solved.
+function words_bottom(quest::Quest, below_title::Real)
+    goal = below_title + 34 + wrapped_height(quest.goal, 188, 20)
+    bonus = quest.bonus === nothing ? "And the bonus!" : "Bonus: $(bonus_goal(quest.bonus))"
+    solved = below_title + 10 + wrapped_height("It works! Well done.", 188, 20) + wrapped_height(bonus, 188, 20)
+    return max(goal, solved)
 end
 
 function draw_panel(game::Game, workbench::Workbench, mouse::Point, textures::Textures)
@@ -28,10 +39,12 @@ function draw_panel(game::Game, workbench::Workbench, mouse::Point, textures::Te
     draw_shade(Point(area.x, area.y), Point(-1, 0), area.height)
     Raylib.box(area.x, area.y, area.width, area.height, PANEL)
     left = USUAL_WIDTH - PANEL_WIDTH
-    Raylib.start_shift(Point(area.x - left, 0))
-    mouse = to_panel(workbench.view, mouse)
+    Raylib.start_shift(Point(area.x - left, -panel_scroll(workbench)))
     quest = workbench.quest
+    draw_close_button(to_panel_top(workbench, mouse), is_close_highlighted(game) ? pulsing_green(game) : CARD)
     below = draw_wrapped(quest.title, left + 16, 14, 156, 20, DARK)
+    # The same for both, so that the buttons do not jump when the quest is solved.
+    workbench.view.panel_push = max(0.0, words_bottom(quest, below) + 6 - PLAY_BUTTON.y)
     if is_solved(workbench)
         below = draw_wrapped("It works! Well done.", left + 16, below + 10, 188, 20, GREEN)
         bonus = quest.bonus
@@ -44,9 +57,11 @@ function draw_panel(game::Game, workbench::Workbench, mouse::Point, textures::Te
         Raylib.text("Goal", left + 16, below + 10, 20, FAINT)
         draw_wrapped(quest.goal, left + 16, below + 34, 188, 20, DARK)
     end
+    Raylib.end_shift()
+    Raylib.start_shift(Point(area.x - left, workbench.view.panel_push - panel_scroll(workbench)))
+    mouse = to_panel(workbench, mouse)
     draw_play_button(workbench, mouse)
     draw_reset_button(mouse)
-    draw_close_button(mouse, is_close_highlighted(game) ? pulsing_green(game) : CARD)
     has_control(workbench, SPEEDING) && draw_speed_slider(workbench)
     draw_text_button(START_OVER_BUTTON, "Restart", mouse)
     can_go_on(game) && draw_text_button(NEXT_BUTTON, "Next", mouse, is_next_highlighted(game) ? pulsing_green(game) : CARD)
@@ -58,6 +73,7 @@ function draw_panel(game::Game, workbench::Workbench, mouse::Point, textures::Te
         draw_crown(middle_of(INVENTORY_CROWN), CROWN_SIZE, lit ? GLOW : CROWN_FAINT, lit)
     end
     Raylib.end_shift()
+    draw_panel_bar(workbench)
     return nothing
 end
 
@@ -122,13 +138,12 @@ function draw(game::Game, workbench::Workbench, mouse::Point, textures::Textures
     end_canvas()
     draw_spots(workbench, mouse)
     draw_scroll_bars(workbench, mouse)
-    draw_minimap(workbench, mouse)
+    draw_map_panel(workbench, mouse)
     draw_broken_count(workbench)
     area = board(view)
     draw_bottom_line(hint(workbench), area.width, view.height)
     draw_panel(game, workbench, mouse, textures)
     has_control(workbench, INVENTORY) && draw_inventory(workbench, mouse, textures)
-    has_control(workbench, ZOOMING) && draw_zoom_buttons(view, mouse)
     draw_held(workbench, textures)
     return nothing
 end

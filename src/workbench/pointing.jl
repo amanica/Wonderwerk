@@ -96,16 +96,25 @@ end
 # there: further away than this within one frame.
 const LEAP = 40.0
 
+# Something the player may be about to use, or reading about.
+is_pointing_at_something(workbench::Workbench, at::Point) =
+    is_clickable(workbench, at) || !isempty(tooltip(workbench, at))
+
 "    sense_finger!(workbench, at, is_down)\n\nTell in every frame where the mouse is, to find out whether it is used and whether it is a finger."
 function sense_finger!(workbench::Workbench, at::Point, is_down::Bool)
     mouse = workbench.mouse
     moved = distance(at, mouse.at)
     mouse.has_started &= is_down
-    # A hand that clicks play moves the mouse a little, which is no wish to look elsewhere.
-    is_on_play = contains(PLAY_BUTTON, to_panel(workbench.view, at))
-    if !is_on_play && (moved > 0 || (is_down && !mouse.has_started))
+    # Playing, changing the speed and the like are no wish to look elsewhere.
+    is_on_panel = contains(panel(workbench.view), at)
+    # The minimap only shows where things are; the view goes on following the ball.
+    is_on_map = workbench.tool in (MAP, MAP_EDGE) || tool_at(workbench, at) in (MAP, MAP_EDGE)
+    is_used = is_down ? moved > 0 || !mouse.has_started : moved > 0 && is_pointing_at_something(workbench, at)
+    if !is_on_panel && !is_on_map && is_used
         workbench.quiet = 0.0
     end
+    # Who moves the mouse is not stuck, even when the view goes on following.
+    moved > 0 && (workbench.idle = 0.0)
     if !mouse.is_down
         if moved > LEAP
             mouse.has_leapt = true
@@ -131,7 +140,7 @@ function click!(workbench::Workbench, at::Point)
     spot = spot_at(workbench, at)
     handle = handle_at(workbench, at)
     pointed = workbench.pointed
-    in_panel = to_panel(workbench.view, at)
+    in_panel = to_panel(workbench, at)
     zoom_action = zoom_action_at(workbench, at)
     if zoom_action !== nothing
         act!(workbench, zoom_action)
@@ -186,14 +195,14 @@ function tooltip(workbench::Workbench, at::Point)
     is_on_parts_crown =
         inventory_crown(workbench) !== nothing &&
         has_control(workbench, INVENTORY) &&
-        contains(INVENTORY_CROWN, to_panel(workbench.view, at))
+        contains(INVENTORY_CROWN, to_panel(workbench, at))
     is_on_parts_crown && return "Bonus: $(bonus_goal(workbench.quest.bonus))"
     is_on_broken_crown =
         broken_count(workbench) !== nothing &&
         broken_crown(workbench) !== nothing &&
         contains(BROKEN_CROWN, at)
     is_on_broken_crown && return "Bonus: $(bonus_goal(workbench.quest.bonus))"
-    in_panel = to_panel(workbench.view, at)
+    in_panel = to_panel(workbench, at)
     if contains(PLAY_BUTTON, in_panel)
         can_pause(workbench) && return "Pause (SPACE)"
         return is_finished(workbench) ? "Play again (SPACE)" : "Play (SPACE)"

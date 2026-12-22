@@ -115,23 +115,6 @@ function shouldStopFollowingWhenPlayerScrolls()
     return nothing
 end
 
-function shouldStopFollowingWhenPlayerUsesTheMinimap()
-    #given
-    workbench = zoomed_in(tall_quest())
-    start!(workbench)
-    watch!(workbench, 3)
-
-    #when
-    click!(workbench, middle_of(minimap_area(workbench.view)))
-    release!(workbench)
-    corner = workbench.view.corner
-    watch!(workbench, 0.5)
-
-    #then
-    @test workbench.view.corner == corner
-    return nothing
-end
-
 # One ball lands at once on the far left; the other rolls for long on the far right.
 function shouldGoToAnotherBallWhenTheFirstOneStops()
     #given
@@ -299,9 +282,9 @@ function shouldStartFollowingAgainSlowly()
     return nothing
 end
 
-# Anything the player does with the mouse keeps the view still, however long it takes.
+# Holding the mouse button down keeps the view still, however long it takes.
 function shouldNotFollowWhileTheMouseIsUsed()
-    for (is_down, speed) in ((false, 3), (true, 3), (true, 0))
+    for (is_down, speed) in ((true, 3), (true, 0))
         #given
         workbench = zoomed_in(tall_quest())
         start!(workbench)
@@ -324,6 +307,156 @@ function shouldNotFollowWhileTheMouseIsUsed()
     return nothing
 end
 
+# Where nothing is to be pointed at.
+move_over_nothing!(workbench, frame) = Wonderwerk.sense_finger!(workbench, Point(20 + 3 * (frame % 40), 300), false)
+
+function shouldKeepFollowingWhileTheMouseOnlyMoves()
+    #given
+    workbench = zoomed_in(tall_quest())
+    start!(workbench)
+    watch!(workbench, 3)
+    corner = workbench.view.corner
+
+    #when
+    for frame in 1:round(Int, 1 / FRAME)
+        move_over_nothing!(workbench, frame)
+        watch!(workbench, FRAME)
+    end
+
+    #then
+    @test workbench.view.corner != corner
+    return nothing
+end
+
+function shouldWaitAMomentAfterTheMouseWentOverSomething()
+    #given
+    workbench = zoomed_in(tall_quest())
+    start!(workbench)
+    watch!(workbench, 3)
+    button = middle_of(zoom_button(workbench.view, SHOW_ALL))
+
+    #when
+    Wonderwerk.sense_finger!(workbench, button, false)
+    Wonderwerk.sense_finger!(workbench, button + Point(2, 0), false)
+    move_over_nothing!(workbench, 0)
+    corner = workbench.view.corner
+    watch!(workbench, 0.4)
+    still = workbench.view.corner
+
+    #then
+    @test still == corner
+
+    #when
+    watch!(workbench, 1)
+
+    #then
+    @test workbench.view.corner != still
+    return nothing
+end
+
+# Press, move and let go as a hand does it, from `from` to `to`.
+function use_mouse!(workbench, from, to)
+    Wonderwerk.sense_finger!(workbench, from, false)
+    Wonderwerk.sense_finger!(workbench, from, true)
+    click!(workbench, from)
+    for k in 1:5
+        at = from + k / 5 * (to - from)
+        Wonderwerk.sense_finger!(workbench, at, true)
+        drag!(workbench, at)
+        explore!(workbench, at)
+    end
+    Wonderwerk.sense_finger!(workbench, to, false)
+    release!(workbench)
+    return nothing
+end
+
+function shouldKeepFollowingAfterLookingAtTheMinimap()
+    for drag in (Point(0, 0), Point(0, 30))
+        #given
+        workbench = zoomed_in(tall_quest())
+        start!(workbench)
+        watch!(workbench, 3)
+        on_map = middle_of(minimap_area(workbench.view))
+
+        #when
+        use_mouse!(workbench, on_map, on_map + drag)
+        corner = workbench.view.corner
+        watch!(workbench, 0.3)
+
+        #then
+        @test workbench.view.corner != corner
+    end
+    return nothing
+end
+
+function shouldLookWhereTheMinimapIsHeldUntilLetGo()
+    #given
+    workbench = zoomed_in(tall_quest())
+    start!(workbench)
+    watch!(workbench, 3)
+    on_map = middle_of(minimap_area(workbench.view))
+    Wonderwerk.sense_finger!(workbench, on_map, false)
+    Wonderwerk.sense_finger!(workbench, on_map, true)
+    click!(workbench, on_map)
+    held = workbench.view.corner
+
+    #when
+    for _ in 1:round(Int, 1 / FRAME)
+        Wonderwerk.sense_finger!(workbench, on_map, true)
+        explore!(workbench, on_map)
+        watch!(workbench, FRAME)
+    end
+
+    #then
+    @test workbench.view.corner == held
+
+    #when
+    Wonderwerk.sense_finger!(workbench, on_map, false)
+    release!(workbench)
+    watch!(workbench, 0.2)
+
+    #then
+    @test workbench.view.corner != held
+    return nothing
+end
+
+function shouldKeepFollowingWhileThePanelIsUsed()
+    #given
+    workbench = zoomed_in(tall_quest())
+    start!(workbench)
+    watch!(workbench, 3)
+    slider = from_panel(workbench, middle_of(SPEED_SLIDER))
+    corner = workbench.view.corner
+
+    #when
+    use_mouse!(workbench, slider - Point(30, 0), slider + Point(20, 0))
+    watch!(workbench, 0.2)
+
+    #then
+    @test speed(workbench) > 1
+    @test workbench.view.corner != corner
+    return nothing
+end
+
+function shouldKeepFollowingAfterTheMinimapWasMoved()
+    #given
+    workbench = zoomed_in(tall_quest())
+    start!(workbench)
+    watch!(workbench, 3)
+    area = map_panel(workbench.view)
+    border = Point(area.x + 3, area.y + 3)
+
+    #when
+    use_mouse!(workbench, border, border - Point(100, 50))
+    corner = workbench.view.corner
+    watch!(workbench, 0.3)
+
+    #then
+    @test map_panel(workbench.view) != area
+    @test workbench.view.corner != corner
+    return nothing
+end
+
 function shouldNotFollowRightAfterZooming()
     #given
     workbench = zoomed_in(tall_quest())
@@ -333,7 +466,7 @@ function shouldNotFollowRightAfterZooming()
     #when
     zoom!(workbench, 1.5, middle_of(board(workbench.view)))
     corner = workbench.view.corner
-    watch!(workbench, 0.5)
+    watch!(workbench, 0.4)
 
     #then
     @test workbench.view.corner == corner
@@ -382,34 +515,18 @@ function shouldFollowAtOnceWhenTheMouseTremblesOnThePlayButton()
     return nothing
 end
 
-# Only the button itself is spared.
-function shouldWaitWhenTheMouseMovesAwayFromThePlayButton()
-    #given
-    workbench = zoomed_in(tall_quest())
-    at = middle_of(PLAY_BUTTON)
-    Wonderwerk.sense_finger!(workbench, at, true)
-    click!(workbench, at)
-    Wonderwerk.sense_finger!(workbench, at, false)
-    corner = workbench.view.corner
-
-    #when
-    for frame in 1:8
-        Wonderwerk.sense_finger!(workbench, at - Point(200 + 40 * frame, 0), false)
-        watch!(workbench, FRAME)
-    end
-
-    #then
-    @test workbench.view.corner == corner
-    return nothing
-end
-
 following_tests = [
     shouldFollowAtOnceWhenTheMouseTremblesOnThePlayButton,
-    shouldWaitWhenTheMouseMovesAwayFromThePlayButton,
     shouldFollowAtOnceWhenPlayIsClicked,
     shouldFollowAgainAfterASecondWithoutInput,
     shouldStartFollowingAgainSlowly,
     shouldNotFollowWhileTheMouseIsUsed,
+    shouldKeepFollowingWhileTheMouseOnlyMoves,
+    shouldWaitAMomentAfterTheMouseWentOverSomething,
+    shouldKeepFollowingAfterLookingAtTheMinimap,
+    shouldLookWhereTheMinimapIsHeldUntilLetGo,
+    shouldKeepFollowingWhileThePanelIsUsed,
+    shouldKeepFollowingAfterTheMinimapWasMoved,
     shouldNotFollowRightAfterZooming,
     shouldEaseIntoMotionAsTheBallLeavesTheMiddle,
     shouldFlyWithoutJolts,
@@ -420,6 +537,5 @@ following_tests = [
     shouldNotScrollWhenTheWholeLevelIsInSight,
     shouldNotFollowWhilePaused,
     shouldStopFollowingWhenPlayerScrolls,
-    shouldStopFollowingWhenPlayerUsesTheMinimap,
     shouldGoToAnotherBallWhenTheFirstOneStops,
 ]

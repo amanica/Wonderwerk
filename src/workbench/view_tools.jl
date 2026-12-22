@@ -1,14 +1,15 @@
-# The minimap and the scroll bars lie on top of the board and move the view. So does dragging empty space.
+# The map panel and the scroll bars lie on top of the board and move the view. So does dragging empty space.
 
 "The part of the minimap or the scroll bar that is at `at` on the screen."
 function tool_at(workbench::Workbench, at::Point)
-    tool = map_tool_at(minimap_area(workbench.view), at)
+    has_map_panel = minimap_area(workbench.view) !== nothing || has_control(workbench, ZOOMING)
+    tool = has_map_panel ? map_tool_at(workbench.view, at) : NO_TOOL
     return tool == NO_TOOL ? bar_tool_at(workbench.view, at) : tool
 end
 
 function tool_grip(view::View, tool::ViewTool, at::Point)
-    area = minimap_area(view)
-    tool == MAP_EDGE && area !== nothing && return Point(area.x, area.y) - at
+    area = map_panel(view)
+    tool == MAP_EDGE && return Point(area.x, area.y) - at
     bar = up_bar(view)
     tool == UP_BAR && bar !== nothing && return Point(0, grip_on(bar.y, bar.height, at.y))
     bar = across_bar(view)
@@ -48,7 +49,7 @@ function explore!(workbench::Workbench, at::Point)
         return nothing
     end
     tool == EMPTY_SPACE && is_tap!(workbench, at) && return nothing
-    workbench.quiet = 0.0
+    tool == MAP || (workbench.quiet = 0.0)
     workbench.to_scroll = Point(0, 0)
     if tool == MAP
         look_at_map!(view, at)

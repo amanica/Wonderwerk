@@ -37,17 +37,23 @@ which part of the world is on the screen, and converts positions for drawing and
 window can be resized, and the world can be scrolled and zoomed. A level opens with all of it in
 view, as large as possible. The panel, the text and the round buttons keep their size. Around a world
 that is smaller than the window, the background and the floor simply go on; the edge shows only while
-a part is held.
+a part is held. When the window is too short for everything in the panel, the panel scrolls up and
+down as a whole, with a thin bar along its right edge. A long title, goal or bonus pushes the buttons
+and the inventory down; the drawing measures the words, as only it can, and the layout uses that.
 
-When the level does not fit, a minimap lies on top of the board. Its border moves it, but never over a scroll bar. All planks look
-alike on it, so that it gives nothing away.
+A small panel lies on top of the board, in its bottom right corner, with the zoom buttons. When the
+level does not fit, a minimap stands above them. Its border moves the whole panel, but never over a
+scroll bar. All planks look alike on the minimap, so that it gives nothing away.
 
 While the machine runs, the view then flies after a ball like a drone: the further the ball is
 from the middle, the harder it speeds up, and it brakes before the end of the world. It
 stays with that ball until it stops, and only then goes to another that still moves, so it does not
-hop about when much happens at once. Scrolling by hand, dragging a scroll bar or empty space, or using the minimap
-stops this, and so does moving the mouse, except over the play button: playing follows at once. After
-a second without input the view slowly picks it up again.
+hop about when much happens at once. Scrolling by hand, dragging a scroll bar or empty space, zooming,
+or holding the mouse button down stops this, and so does moving the mouse onto something that can be
+clicked or explains itself. Moving the mouse over nothing does not, nor does anything in the panel
+on the right (playing follows at once), nor moving the minimap. While the minimap is held the view
+stays where it points, and follows the ball again once it is let go. Half a second after the last of
+the others the view slowly picks it up again.
 
 At a higher speed the game takes more of the same steps for each frame, so a machine ends the same way.
 

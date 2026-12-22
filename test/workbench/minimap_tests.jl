@@ -53,11 +53,11 @@ function is_inside(area, outer)
            outer.y <= area.y && bottom_of(area) <= bottom_of(outer)
 end
 
-function shouldShowMinimapOnTheBoardWithoutTakingRoomFromTheInventory()
+function shouldShowMinimapOnTheBoardWithoutMovingTheInventory()
     for (width, height) in ((1020, 560), (1120, 640), (1890, 1052))
         #given
         workbench = tall_workbench(; width, height)
-        inventory_before = inventory_area(workbench.view)
+        inventory_before = [box.area for box in inventory_boxes(workbench)]
 
         #when
         zoom!(workbench, 8, middle_of(board(workbench.view)))
@@ -67,7 +67,7 @@ function shouldShowMinimapOnTheBoardWithoutTakingRoomFromTheInventory()
         @test is_inside(area, board(workbench.view))
         @test area.height / area.width ≈ 6100 / 1800
         @test area.height >= 180
-        @test inventory_area(workbench.view) == inventory_before
+        @test [box.area for box in inventory_boxes(workbench)] == inventory_before
     end
     return nothing
 end
@@ -247,7 +247,7 @@ end
 minimap_tests = [
     shouldKeepMinimapOffTheScrollBars,
     shouldShowMinimapOnlyWhenTheLevelDoesNotFit,
-    shouldShowMinimapOnTheBoardWithoutTakingRoomFromTheInventory,
+    shouldShowMinimapOnTheBoardWithoutMovingTheInventory,
     shouldMoveMinimapByItsBorder,
     shouldKeepMovedMinimapOnTheBoard,
     shouldNotGrabPartsBehindTheMinimap,

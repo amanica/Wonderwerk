@@ -47,7 +47,6 @@ function start_over!(workbench::Workbench)
     workbench.pointed = nothing
     workbench.selected = nothing
     workbench.stretch = nothing
-    workbench.skipped_boxes = 0
     workbench.tool = NO_TOOL
     return nothing
 end

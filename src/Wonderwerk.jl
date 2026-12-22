@@ -8,13 +8,13 @@ export Sound, KNOCK, CHIME, CLACK, CRUMBLE, POP
 export Quest, Campaign, Hint, Solution, Step, MOVE, TURN, TAKE, RESIZE
 export campaigns, read_quest, problems, wiggle_room, difficulty, out_of_order
 export Workbench, start_over!, start!, pause!, stop!, is_running, is_paused, is_finished, visible_parts, inventory
-export inventory_boxes, shown_boxes, inventory_area, scroll_inventory!, end_handles
+export inventory_boxes, shown_boxes, scroll_panel!, panel_scroll, from_panel, end_handles
 export grab!, drag!, release!, turn!, put_back!, hover!, click!, tooltip, hint
 export action_spots, TURN_ANTICLOCKWISE, PUT_BACK, TURN_CLOCKWISE
 export PLAY_BUTTON, RESET_BUTTON, START_OVER_BUTTON, NEXT_BUTTON
 export CLOSE_BUTTON, SPEED_SLIDER, speed, is_close_highlighted
 export zoom_button, ZOOM_OUT, SHOW_ALL, ZOOM_IN
-export minimap_area, minimap_frame, explore!, follow!, scroll_smoothly!, up_bar, across_bar
+export minimap_area, map_panel, minimap_frame, explore!, follow!, scroll_smoothly!, up_bar, across_bar
 export View, board, panel, to_screen, to_world, scroll!, wheel_scroll, zoom!, fit!, wheel_zoom
 export quest_hash, Game, is_choosing, is_done, is_unlocked, quest_card, confetti, is_next_highlighted
 

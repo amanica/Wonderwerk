@@ -162,56 +162,52 @@ function shouldGiveBackThePartThatWasPutAwayLast()
     return nothing
 end
 
-# Three kinds of parts, in the smallest window, with the whole level in sight as when it opens.
+# Three kinds of parts, in a window too short for them all, with the whole level in sight.
 function crowded_workbench()
     workbench = Workbench(quest_with_many_spares())
-    resize!(workbench.view, 1020, 560)
+    resize!(workbench.view, 1020, 500)
     fit!(workbench.view)
     return workbench
 end
 shown_kinds(workbench) = [typeof(box.part) for box in shown_boxes(workbench)]
 
-function shouldKeepInventoryAboveTheZoomButtons()
+function shouldShowEveryInventoryBoxOneBelowTheOther()
     #given
     workbench = crowded_workbench()
 
-    for (width, height) in ((1020, 560), (1120, 640), (1890, 1052))
-        #when
-        resize!(workbench.view, width, height)
-        area = inventory_area(workbench.view)
+    #when
+    boxes = shown_boxes(workbench)
 
-        #then
-        @test bottom_of(area) <= zoom_button(workbench.view, ZOOM_IN).y
-        @test !isempty(shown_boxes(workbench))
-        @test all(box -> box.area.y >= area.y, shown_boxes(workbench))
-        @test all(box -> bottom_of(box.area) <= bottom_of(area), shown_boxes(workbench))
-    end
+    #then
+    @test shown_kinds(workbench) == [Ramp, Seesaw, Ball]
+    @test all(k -> boxes[k + 1].area.y > bottom_of(boxes[k].area), 1:(length(boxes) - 1))
     return nothing
 end
 
-function shouldScrollToTheRestOfTheInventory()
+function shouldScrollThePanelDownToTheRestOfTheInventory()
     #given
     workbench = crowded_workbench()
-    @test shown_kinds(workbench) == [Ramp, Seesaw]
+    view = workbench.view
+    @test bottom_of(last(shown_boxes(workbench)).area) > view.height
 
     #when
-    scroll_inventory!(workbench, 99)
+    scroll_panel!(workbench, 999)
 
     #then
-    @test shown_kinds(workbench) == [Seesaw, Ball]
+    @test bottom_of(last(shown_boxes(workbench)).area) <= view.height
 
     #when
-    scroll_inventory!(workbench, -99)
+    scroll_panel!(workbench, -999)
 
     #then
-    @test shown_kinds(workbench) == [Ramp, Seesaw]
+    @test panel_scroll(workbench) == 0
     return nothing
 end
 
-function shouldTakePartFromScrolledInventory()
+function shouldTakePartFromTheScrolledPanel()
     #given
     workbench = crowded_workbench()
-    scroll_inventory!(workbench, 99)
+    scroll_panel!(workbench, 999)
 
     #when
     click_box!(workbench, Ball)
@@ -219,32 +215,68 @@ function shouldTakePartFromScrolledInventory()
 
     #then
     @test length(visible_parts(workbench).balls) == 1
-    @test shown_kinds(workbench) == [Ramp, Seesaw]
     return nothing
 end
 
-function shouldShowWholeInventoryWhenItFits()
+function shouldPressPanelButtonsWhereTheScrollLeftThem()
     #given
     workbench = crowded_workbench()
-    scroll_inventory!(workbench, 99)
+    view = workbench.view
+    scroll_panel!(workbench, 50)
+
+    #when
+    click!(workbench, from_panel(workbench, middle_of(PLAY_BUTTON)))
+
+    #then
+    @test is_running(workbench)
+    return nothing
+end
+
+function shouldNotScrollThePanelWhenItFits()
+    #given
+    workbench = crowded_workbench()
+    scroll_panel!(workbench, 999)
 
     #when
     resize!(workbench.view, 1890, 1052)
 
     #then
-    @test shown_kinds(workbench) == [Ramp, Seesaw, Ball]
+    @test panel_scroll(workbench) == 0
+    return nothing
+end
+
+# Long words above the buttons push them, and the inventory, down; the close button stays at the top.
+function shouldMoveButtonsBelowLongWords()
+    #given
+    workbench = crowded_workbench()
+    view = workbench.view
+    before = [box.area.y for box in shown_boxes(workbench)]
+    most = Wonderwerk.most_panel_scroll(workbench)
+
+    #when
+    view.panel_push = 60
+
+    #then
+    @test [box.area.y for box in shown_boxes(workbench)] == before .+ 60
+    @test Wonderwerk.most_panel_scroll(workbench) == most + 60
+    click!(workbench, from_panel(workbench, middle_of(PLAY_BUTTON)))
+    @test is_running(workbench)
+    close = middle_of(CLOSE_BUTTON) + Point(panel(view).x - (Wonderwerk.USUAL_WIDTH - Wonderwerk.PANEL_WIDTH), 0)
+    @test Wonderwerk.is_on_close(workbench, close)
     return nothing
 end
 
 inventory_tests = [
+    shouldMoveButtonsBelowLongWords,
     shouldShowEachKindOnceWithItsNumber,
     shouldShowHalfBricksApartFromWholeOnes,
     shouldTakeOneOfItsKindAtATime,
     shouldGiveBackThePartThatWasPutAwayLast,
-    shouldKeepInventoryAboveTheZoomButtons,
-    shouldScrollToTheRestOfTheInventory,
-    shouldTakePartFromScrolledInventory,
-    shouldShowWholeInventoryWhenItFits,
+    shouldShowEveryInventoryBoxOneBelowTheOther,
+    shouldScrollThePanelDownToTheRestOfTheInventory,
+    shouldTakePartFromTheScrolledPanel,
+    shouldPressPanelButtonsWhereTheScrollLeftThem,
+    shouldNotScrollThePanelWhenItFits,
     shouldPutPartBackWhenDroppedOutsideTheBoard,
     shouldTakePartFromInventoryAndDragIt,
     shouldPutHeldPartBackInInventory,

@@ -108,8 +108,8 @@ function follow!(workbench::Workbench, seconds::Real)
     waited = seconds / speed(workbench)
     wait_for_hint!(workbench, waited)
     workbench.quiet += waited
-    # Otherwise the board would slip away under the finger.
-    workbench.press === nothing || return nothing
+    # Otherwise the board would slip away under the finger, or the view from where the minimap is held.
+    workbench.press === nothing && workbench.tool != MAP || return nothing
     glide_on!(workbench, seconds)
     machine, view = workbench.machine, workbench.view
     fits = !can_scroll_up(view) && !can_scroll_across(view)

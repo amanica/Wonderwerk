@@ -1,12 +1,21 @@
-# All planks look alike here, so that the minimap does not give away what is wrong with one.
-function draw_minimap(workbench::Workbench, mouse::Point)
+function draw_map_panel(workbench::Workbench, mouse::Point)
     view = workbench.view
-    area, frame = minimap_area(view), minimap_frame(view)
-    (area === nothing || frame === nothing) && return nothing
-    edge = with_border(area)
+    has_zoom = has_control(workbench, ZOOMING)
+    has_zoom || minimap_area(view) !== nothing || return nothing
+    edge = map_panel(view)
     is_held = workbench.tool == MAP_EDGE || tool_at(workbench, mouse) == MAP_EDGE
     Raylib.box(edge.x, edge.y, edge.width, edge.height, DARK)
     Raylib.box(edge.x + 2, edge.y + 2, edge.width - 4, edge.height - 4, is_held ? MOVABLE : PANEL)
+    draw_minimap(workbench)
+    has_zoom && draw_zoom_buttons(view, mouse)
+    return nothing
+end
+
+# All planks look alike here, so that the minimap does not give away what is wrong with one.
+function draw_minimap(workbench::Workbench)
+    view = workbench.view
+    area, frame = minimap_area(view), minimap_frame(view)
+    (area === nothing || frame === nothing) && return nothing
     Raylib.box(area.x - 1, area.y - 1, area.width + 2, area.height + 2, DARK)
     Raylib.box(area.x, area.y, area.width, area.height, PAPER)
     parts = visible_parts(workbench)

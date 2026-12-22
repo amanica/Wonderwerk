@@ -1,19 +1,29 @@
 # Returns the height at which the text ends.
 function draw_wrapped(words::String, x, y, width, size, color::Raylib.Color)
-    line = ""
+    for line in wrapped(words, width, size)
+        Raylib.text(line, x, y, size, color)
+        y += size + 4
+    end
+    return y
+end
+
+"The lines `words` take up in a column `width` wide."
+function wrapped(words::String, width, size)
+    lines, line = String[], ""
     for word in split(words, ' ')
         longer = isempty(line) ? String(word) : string(line, " ", word)
         if Raylib.text_width(longer, size) > width && !isempty(line)
-            Raylib.text(line, x, y, size, color)
-            y += size + 4
+            push!(lines, line)
             line = String(word)
         else
             line = longer
         end
     end
-    Raylib.text(line, x, y, size, color)
-    return y + size + 4
+    push!(lines, line)
+    return lines
 end
+
+wrapped_height(words::String, width, size) = length(wrapped(words, width, size)) * (size + 4)
 
 # How far shadows fall, down and to the right, and how round the corners of buttons and cards are.
 const SHADOW_OFFSET = Point(3, 4)

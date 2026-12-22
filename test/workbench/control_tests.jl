@@ -545,20 +545,56 @@ end
 # The width on the screen of 100 pixels in the world.
 shown_size(view) = to_screen(view, Point(100, 0)).x - to_screen(view, Point(0, 0)).x
 
-function shouldKeepZoomButtonsAtTheBottomRight()
+function shouldKeepZoomButtonsOnTheBoardJustBelowTheMinimap()
     #given
     workbench = tower_workbench()
 
     for (width, height) in ((1020, 560), (1890, 1052))
         #when
         resize!(workbench.view, width, height)
+        zoom!(workbench, 4, middle_of(board(workbench.view)))
         buttons = [zoom_button(workbench.view, action) for action in zoom_actions()]
+        map = minimap_area(workbench.view)
 
         #then
-        @test all(b -> b.x >= panel(workbench.view).x && b.x + b.width <= width, buttons)
-        @test all(b -> height - 60 <= b.y && b.y + b.height <= height, buttons)
+        @test all(b -> is_inside(b, board(workbench.view)), buttons)
+        @test all(b -> 0 < b.y - bottom_of(map) < 20, buttons)
+        @test all(b -> is_inside(b, map_panel(workbench.view)), buttons)
         @test buttons[1].x < buttons[2].x < buttons[3].x
     end
+    return nothing
+end
+
+function shouldMoveZoomButtonsWithTheMinimap()
+    #given
+    workbench = tower_workbench()
+    zoom!(workbench, 4, middle_of(board(workbench.view)))
+    before = zoom_button(workbench.view, SHOW_ALL)
+
+    #when
+    workbench.view.map_corner = Point(100, 200)
+
+    #then
+    after = zoom_button(workbench.view, SHOW_ALL)
+    map = minimap_area(workbench.view)
+    @test after != before
+    @test 0 < after.y - bottom_of(map) < 20
+    return nothing
+end
+
+function shouldKeepZoomButtonsInTheBottomRightOfTheBoardWithoutMinimap()
+    #given
+    workbench = tower_workbench()
+
+    #when
+    buttons = [zoom_button(workbench.view, action) for action in zoom_actions()]
+
+    #then
+    shown = board(workbench.view)
+    @test minimap_area(workbench.view) === nothing
+    @test all(b -> is_inside(b, shown), buttons)
+    @test all(b -> bottom_of(shown) - bottom_of(b) < 40, buttons)
+    @test shown.width - (last(buttons).x + last(buttons).width) < 40
     return nothing
 end
 
@@ -627,7 +663,9 @@ end
 control_tests = [
     shouldUndoStartOverWithRewindRightAfterIt,
     shouldNotUndoStartOverOnceSomethingChanged,
-    shouldKeepZoomButtonsAtTheBottomRight,
+    shouldKeepZoomButtonsOnTheBoardJustBelowTheMinimap,
+    shouldMoveZoomButtonsWithTheMinimap,
+    shouldKeepZoomButtonsInTheBottomRightOfTheBoardWithoutMinimap,
     shouldZoomAroundTheMiddleWithTheButtons,
     shouldShowTheWholeLevelWithTheButton,
     shouldExplainTheZoomButtons,

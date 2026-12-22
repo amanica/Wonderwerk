@@ -1,4 +1,5 @@
-# The whole level in small, on top of the board, when it does not fit there. Its border moves it.
+# A panel on top of the board with the zoom buttons, and above them the whole level in small when it does
+# not fit on the board. Its border moves it.
 
 const LEAST_MAP_HEIGHT = 180.0
 const MOST_MAP_HEIGHT = 260.0
@@ -6,19 +7,42 @@ const MAP_BORDER = 8.0
 # Between the map and the edge of the board, with room for the scroll bars.
 const MAP_MARGIN = 24.0
 
-"Where the minimap is on the screen, without its border, or nothing when the whole level is in sight."
-function minimap_area(view::View)
+const ZOOM_BUTTON = Point(38, 26)
+const ZOOM_SPACE = 6.0
+const ZOOM_ROW = Point(3 * ZOOM_BUTTON.x + 2 * ZOOM_SPACE, ZOOM_BUTTON.y)
+# Between the map and the zoom buttons.
+const ZOOM_GAP = 8.0
+
+# The size of the minimap on the screen, or nothing when the whole level is in sight.
+function map_size(view::View)
     can_scroll_up(view) || can_scroll_across(view) || return nothing
     shown = board(view)
     height = clamp(0.45 * shown.height, LEAST_MAP_HEIGHT, MOST_MAP_HEIGHT)
     scale = min(0.3 * shown.width / view.world.x, height / view.world.y)
-    size = scale * view.world
-    usual = Point(shown.width, shown.height) - size - Point(MAP_MARGIN, MAP_MARGIN)
+    return scale * view.world
+end
+
+"Where the panel with the map and the zoom buttons is on the screen, border and all."
+function map_panel(view::View)
+    size = map_size(view)
+    inside = size === nothing ? ZOOM_ROW : Point(max(size.x, ZOOM_ROW.x), size.y + ZOOM_GAP + ZOOM_ROW.y)
+    outside = inside + Point(2 * MAP_BORDER, 2 * MAP_BORDER)
+    shown = board(view)
+    usual = Point(shown.width, shown.height) - outside - Point(MAP_MARGIN - MAP_BORDER, MAP_MARGIN - MAP_BORDER)
     corner = something(view.map_corner, usual)
     # Whole pixels keep the picture sharp.
-    x = clamp(round(corner.x), MAP_BORDER, floor(room(view).x - size.x - MAP_BORDER))
-    y = clamp(round(corner.y), MAP_BORDER, floor(room(view).y - size.y - MAP_BORDER))
-    return Area(x, y, size.x, size.y)
+    x = clamp(round(corner.x), 0, floor(room(view).x - outside.x))
+    y = clamp(round(corner.y), 0, floor(room(view).y - outside.y))
+    return Area(x, y, outside.x, outside.y)
+end
+
+"Where the minimap is on the screen, without its border, or nothing when the whole level is in sight."
+function minimap_area(view::View)
+    size = map_size(view)
+    size === nothing && return nothing
+    area = map_panel(view)
+    x = area.x + MAP_BORDER + round((area.width - 2 * MAP_BORDER - size.x) / 2)
+    return Area(x, area.y + MAP_BORDER, size.x, size.y)
 end
 
 to_minimap(view::View, area::Area, p::Point) = Point(
@@ -37,16 +61,12 @@ function minimap_frame(view::View)
     return Area(top_left.x, top_left.y, size.x, size.y)
 end
 
-with_border(area::Area) = Area(
-    area.x - MAP_BORDER,
-    area.y - MAP_BORDER,
-    area.width + 2 * MAP_BORDER,
-    area.height + 2 * MAP_BORDER,
-)
-
-map_tool_at(::Nothing, ::Point) = NO_TOOL
-map_tool_at(area::Area, at::Point) =
-    contains(area, at) ? MAP : contains(with_border(area), at) ? MAP_EDGE : NO_TOOL
+function map_tool_at(view::View, at::Point)
+    map = minimap_area(view)
+    map !== nothing && contains(map, at) && return MAP
+    is_on_button = zoom_action_at(view, at) !== nothing
+    return contains(map_panel(view), at) && !is_on_button ? MAP_EDGE : NO_TOOL
+end
 
 function look_at_map!(view::View, at::Point)
     area = minimap_area(view)

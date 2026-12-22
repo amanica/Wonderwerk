@@ -209,9 +209,9 @@ function click!(game::Game, at::Point)
     if workbench === nothing
         index = card_at(game, at)
         index !== nothing && is_unlocked(game, index) && open_quest!(game, index)
-    elseif contains(CLOSE_BUTTON, to_panel(workbench.view, at))
+    elseif is_on_close(workbench, at)
         choose_quest!(game)
-    elseif can_go_on(game) && contains(NEXT_BUTTON, to_panel(workbench.view, at))
+    elseif can_go_on(game) && contains(NEXT_BUTTON, to_panel(workbench, at))
         next_quest!(game)
     else
         click!(workbench, at)
@@ -232,8 +232,8 @@ function tooltip(game::Game, at::Point)
         is_on_crown = contains(crown_area(card), at)
         return quest.bonus !== nothing && is_on_crown ? "Bonus: $(bonus_goal(quest.bonus))" : ""
     end
-    contains(CLOSE_BUTTON, to_panel(workbench.view, at)) && return "Back to the quests (ESC)"
-    can_go_on(game) && contains(NEXT_BUTTON, to_panel(workbench.view, at)) && return "Next quest (N)"
+    is_on_close(workbench, at) && return "Back to the quests (ESC)"
+    can_go_on(game) && contains(NEXT_BUTTON, to_panel(workbench, at)) && return "Next quest (N)"
     return tooltip(workbench, at)
 end
 

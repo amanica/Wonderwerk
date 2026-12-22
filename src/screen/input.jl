@@ -14,9 +14,10 @@ is_clickable(workbench::Workbench, at::Point) =
     box_at(workbench, at) !== nothing ||
     zoom_action_at(workbench, at) !== nothing ||
     is_on_slider(workbench, at) ||
+    is_on_close(workbench, at) ||
     any(
-        area -> contains(area, to_panel(workbench.view, at)),
-        (PLAY_BUTTON, RESET_BUTTON, START_OVER_BUTTON, CLOSE_BUTTON),
+        area -> contains(area, to_panel(workbench, at)),
+        (PLAY_BUTTON, RESET_BUTTON, START_OVER_BUTTON),
     )
 
 const KEY_SCROLL = 12.0
@@ -32,8 +33,8 @@ function handle_scrolling!(workbench::Workbench, at::Point)
     if either_down(Raylib.LEFT_CONTROL, Raylib.RIGHT_CONTROL)
         zoom!(workbench, wheel_zoom(wheel), at)
         Raylib.is_key_pressed(Int('0')) && act!(workbench, SHOW_ALL)
-    elseif has_control(workbench, INVENTORY) && contains(inventory_area(view), at)
-        scroll_inventory!(workbench, -Int(sign(wheel.y)))
+    elseif contains(panel(view), at)
+        scroll_panel!(workbench, -PANEL_WHEEL_STEP * wheel.y)
     else
         is_shifted = either_down(Raylib.LEFT_SHIFT, Raylib.RIGHT_SHIFT)
         scroll_smoothly!(workbench, 1 / view.zoom * wheel_scroll(view, wheel, is_shifted))

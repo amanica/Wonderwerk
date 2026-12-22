@@ -21,10 +21,14 @@ mutable struct View
     is_fitted::Bool
     # Where the player put the top left of the minimap on the screen.
     map_corner::Union{Nothing,Point}
+    # How far the panel is scrolled down, as the player asked; less while there is less to see.
+    panel_scroll::Float64
+    # How far the words at the top of the panel push everything below them down.
+    panel_push::Float64
 end
 
 function View(world::Point, width::Real, height::Real)
-    view = View(world, width, height, Point(0, 0), 1, false, nothing)
+    view = View(world, width, height, Point(0, 0), 1, false, nothing, 0.0, 0.0)
     scroll!(view, Point(0, lowest(view)))
     return view
 end
@@ -133,9 +137,13 @@ end
 # In the order in which their buttons stand.
 @enum ZoomAction ZOOM_OUT SHOW_ALL ZOOM_IN
 
-"Where a zoom button is on the screen: at the bottom of the panel, whatever the window's size."
-zoom_button(view::View, action::ZoomAction) =
-    Area(panel(view).x + 78 + 44 * Int(action), view.height - 38, 38, 26)
+"Where a zoom button is on the screen: in a row at the bottom of the map panel."
+function zoom_button(view::View, action::ZoomAction)
+    area = map_panel(view)
+    left = area.x + round((area.width - ZOOM_ROW.x) / 2)
+    top = area.y + area.height - MAP_BORDER - ZOOM_ROW.y
+    return Area(left + (ZOOM_BUTTON.x + ZOOM_SPACE) * Int(action), top, ZOOM_BUTTON.x, ZOOM_BUTTON.y)
+end
 
 function zoom_action_at(view::View, at::Point)
     for action in (ZOOM_OUT, SHOW_ALL, ZOOM_IN)
