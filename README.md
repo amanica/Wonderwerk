@@ -60,13 +60,17 @@ The game draws with OpenGL 3.3. If the graphics card is too old for that, it fir
 warnings and then starts again by itself, drawing on the processor. That needs Mesa, which nearly every
 Linux desktop has. It remembers that, and from then on starts that way straight away.
 
-From a checkout, `bin/install.sh` adds `bin/play.sh` to the menu.
+From a checkout, `bin/install.sh` adds `bin/play.sh` to the menu. The first time, `bin/play.sh`
+downloads and compiles for a few minutes and shows how far it is.
 
 ### On Windows
 
-Not tried on a real Windows computer yet. The setup program above is for 64-bit Windows 10 or newer. It
-installs for one user and needs no administrator. Windows may warn about an unknown publisher, because
-the program is not signed.
+The setup program above is for 64-bit Windows 10 or newer. It installs for one user and needs no
+administrator. Windows may warn about an unknown publisher, because the program is not signed.
+
+From a checkout, with Julia installed through juliaup, `bin\play.cmd` plays. The first time it downloads
+and compiles for a few minutes and shows how far it is. Warnings that a "tarball content" or "tree hash"
+does not match are harmless there: Windows lets Julia make no symbolic links without developer mode.
 
 ## Developing
 
