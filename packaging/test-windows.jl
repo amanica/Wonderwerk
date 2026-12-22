@@ -15,11 +15,22 @@ end
 
 # A computer without a graphics card needs Mesa to draw. Players get no Mesa: their card does it.
 function add_software_drawing(program::String)
-    libraries = joinpath(Raylib_jll.Mesa_jll.artifact_dir, "bin")
-    for name in readdir(libraries)
-        endswith(name, ".dll") && cp(joinpath(libraries, name), joinpath(dirname(program), name))
+    folder, mesa = dirname(program), Raylib_jll.Mesa_jll
+    # Without what Mesa needs, Windows quietly takes its own OpenGL instead, which cannot draw here.
+    needed = (:Expat_jll, :Zlib_jll, :CompilerSupportLibraries_jll)
+    jlls = [mesa; [getproperty(mesa, name) for name in needed if isdefined(mesa, name)]]
+    for jll in jlls
+        libraries = joinpath(jll.artifact_dir, "bin")
+        isdir(libraries) || continue
+        for name in readdir(libraries)
+            # The game's own copies stay.
+            if endswith(name, ".dll") && !isfile(joinpath(folder, name))
+                cp(joinpath(libraries, name), joinpath(folder, name))
+                println("Added ", name, " from ", nameof(jll))
+            end
+        end
     end
-    cp(joinpath(libraries, "opengl32sw.dll"), joinpath(dirname(program), "opengl32.dll"))
+    cp(joinpath(joinpath(mesa.artifact_dir, "bin"), "opengl32sw.dll"), joinpath(folder, "opengl32.dll"))
     return nothing
 end
 
