@@ -62,7 +62,9 @@ again.
 A new quest joins the stage whose skill it practises, or starts a new stage if it brings something
 new. The quests page shows a small rev counter for every quest the player has played, green on the
 left and red on the right, with its needle at the quest's `difficulty`, so the climb can be seen
-without spoiling a quest beforehand.
+without spoiling a quest beforehand. Pointing at it says how hard the quest is in a word or two, from
+"easy" to "super hard", and no more. Once every quest of a campaign is solved, its name turns green
+with a tick beside it, and a crown joins it once every bonus goal is met too.
 
 ### Keeping the quests in order
 

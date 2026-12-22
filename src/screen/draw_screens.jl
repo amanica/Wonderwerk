@@ -41,8 +41,8 @@ function draw_panel(game::Game, workbench::Workbench, mouse::Point, textures::Te
             draw_wrapped("Bonus: $(bonus_goal(bonus))", left + 16, below, 188, 20, FAINT)
         end
     else
-        Raylib.text("Goal", left + 16, below + 8, 10, FAINT)
-        draw_wrapped(quest.goal, left + 16, below + 22, 188, 20, DARK)
+        Raylib.text("Goal", left + 16, below + 10, 20, FAINT)
+        draw_wrapped(quest.goal, left + 16, below + 34, 188, 20, DARK)
     end
     draw_play_button(workbench, mouse)
     draw_reset_button(mouse)
@@ -223,7 +223,8 @@ const DIAL_STEPS = 16
 
 # A rev counter on the line of the title, which is short: green on the left, red on the right.
 function draw_difficulty(card::Area, percent::Real)
-    hub = Point(card.x + card.width - 132, card.y + 20)
+    # The dial is a half circle, so its hub sits below the middle.
+    hub = icon_spot(card, 1) + Point(0, 5)
     radius = 13.0
     on_dial(angle, length) = hub + length * Point(cos(angle), -sin(angle))
     for step in 1:DIAL_STEPS
@@ -237,6 +238,21 @@ function draw_difficulty(card::Area, percent::Real)
     return nothing
 end
 
+# Beside the name of the game; once every quest is solved it is green with a tick, and a crown joins it
+# once every bonus goal is met too.
+function draw_campaign_title(game::Game)
+    solved = is_campaign_solved(game)
+    left = 80 + Raylib.text_width("Wonderwerk", 40)
+    title = game.campaign.title
+    Raylib.text(title, left, 46, 20, solved ? GREEN : FAINT)
+    solved || return nothing
+    at = Point(left + Raylib.text_width(title, 20) + 14, 58)
+    Raylib.line(at, at + Point(8, 10), 5.0, GREEN)
+    Raylib.line(at + Point(8, 10), at + Point(26, -14), 5.0, GREEN)
+    is_campaign_crowned(game) && draw_crown(at + Point(50, -2), CROWN_SIZE, GLOW, true)
+    return nothing
+end
+
 function draw_quest_list(game::Game, mouse::Point)
     for (index, quest) in enumerate(game.campaign.quests)
         card = quest_card(game, index)
@@ -245,7 +261,7 @@ function draw_quest_list(game::Game, mouse::Point)
             draw_button(card, mouse)
         else
             draw_card(card, PANEL; has_shadow=false)
-            draw_padlock(Point(card.x + card.width - 32, card.y + 28))
+            draw_padlock(icon_spot(card, 3))
         end
         Raylib.text(quest.title, card.x + 20, card.y + 2, 20, is_open ? DARK : FAINT)
         Raylib.text(quest.goal, card.x + 20, card.y + 23, 20, FAINT)
@@ -256,7 +272,8 @@ function draw_quest_list(game::Game, mouse::Point)
         end
         shows_difficulty(game, index) && draw_difficulty(card, difficulty(quest))
         if is_done(game, index)
-            at = Point(card.x + card.width - 44, card.y + 24)
+            # The tick is 26 wide and 24 high.
+            at = icon_spot(card, 3) + Point(-13, 2)
             Raylib.line(at, at + Point(8, 10), 5.0, GREEN)
             Raylib.line(at + Point(8, 10), at + Point(26, -14), 5.0, GREEN)
         end
@@ -266,7 +283,7 @@ function draw_quest_list(game::Game, mouse::Point)
     # Over the cards that are scrolled away under them.
     Raylib.box(0, 0, game.window.x, quest_card(1).y - 2, PAPER)
     Raylib.text("Wonderwerk", 60, 30, 40, DARK)
-    Raylib.text(game.campaign.title, 80 + Raylib.text_width("Wonderwerk", 40), 46, 20, FAINT)
+    draw_campaign_title(game)
     draw_bottom_line(hint(game), game.window.x, game.window.y)
     is_newer = has_newer_version()
     version = is_newer ? update_text(is_packaged()) : version_text()

@@ -81,7 +81,8 @@ command to use. The package, `test`, `docs` and `packaging` form one Julia works
 | `julia --project=packaging packaging/test-windows.jl` | on Windows: installs it in a temporary folder and lets it play |
 | `julia +1.13 --project=docs docs/make.jl` | builds the docs |
 
-Solved quests are remembered in `~/.wonderwerk`. Delete that folder to start afresh.
+What you did in each quest (solved, crowned, how long and how many tries) is remembered in
+`~/.wonderwerk`, one file per quest. Delete that folder to start afresh.
 
 To change how things look, see [Pictures](docs/src/40-pictures.md).
 

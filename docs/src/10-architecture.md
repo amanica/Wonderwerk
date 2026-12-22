@@ -23,7 +23,7 @@ Chipmunk adapter   (later perhaps: Box2D, or our own engine in Julia)
 | `machine/` | the parts and the running machine |
 | `quests/` | quests, reading them from `quests/`, and checking that they are fair |
 | `workbench/` | arranging parts, buttons, hints, playing and pausing |
-| `progress.jl` | remembering which quests are solved |
+| `progress.jl` | remembering what the player did in each quest |
 | `game.jl` | choosing a quest and going to the next |
 | `screen/` | raylib, drawing, sounds, mouse and keys; only `raylib.jl` calls raylib |
 | `self_test.jl`, `command.jl` | the unattended check and the command line |
@@ -108,11 +108,37 @@ game carries libcurl and what it needs from Julia's own folder (`packaging/copy-
 Chipmunk has straight ropes, conveyor belts and geared wheels. Ropes over pulleys are ours. Ropes
 made of links stretch badly under heavy loads, so they are for light things and decoration.
 
-## Remembering solved quests
+## Remembering what the player did
 
-`~/.wonderwerk/solved` has a line for each solved quest: a hash, and the title for people to read. The
-hash covers the size of the world and all parts with their positions, and no words. So a quest has to
-be solved again only if the puzzle itself changed. A new kind of part, or a new property of one, has
+Each quest the player has played has its own file, `~/.wonderwerk/<campaign>/<quest>.txt`, named
+after the titles in lower case with dashes. It has one `key value` per line, which a person can read:
+
+```text
+title In the way
+puzzle 4f1c9a0e2b7d6c35
+bonus 9e0b1d2c3a4f5e6d
+solved yes
+crowned no
+seconds 812.4
+runs 23
+seconds_to_solve 640.2
+runs_to_solve 17
+seconds_to_crown 0.0
+runs_to_crown 0
+check 1a2b3c4d5e6f7a8b
+```
+
+`seconds` is how long the quest was open and `runs` how often its machine was started; the same is
+noted when it was first solved and when its crown was first earned (0 until then). These show how
+hard players find a quest. The last line is a check of all the others: a file that was changed by hand
+is ignored, and the quest starts afresh. Anyone can read how the check is made, so it only stops casual
+changes; without a secret, which open source cannot keep, nothing stops more.
+
+The puzzle hash covers the size of the world and all parts with their positions, and no words; the
+bonus hash also covers the bonus goal. So a quest has to be solved again only if the puzzle itself
+changed, and its crown earned again only if the bonus goal changed. A file whose puzzle hash does not
+match is ignored. Older versions kept lists of hashes in `solved`, `crowned` (once `starred`) and
+`tried`; the game moves them into the quest files and removes them. A new kind of part, or a new property of one, has
 to be added to `numbers` in `progress.jl`; doing that for an existing kind changes the hashes.
 
 ## Later

@@ -60,3 +60,15 @@ as one more factor, for instance:
 - timing: parts that have to land or meet at the right moment.
 - how much there is to search in a big world: faults that only show up close, as in "The long way
   down" (its size already counts).
+
+## Players' stats
+
+Each quest file in `~/.wonderwerk` notes how long a player battled with a quest, and how many runs it
+took to solve it and to earn its crown. Gathered from many players, that shows which quests are hard
+and where the campaign is out of order, and could become a factor in `difficulty`. Ways to gather it,
+always by the player's choice and without names:
+
+- **Copy by hand:** for now, copy the folder from the computers the kids play on.
+- **A button that opens a GitHub issue** with the numbers filled in, which the player can read before
+  sending. It needs no secret in the game, but a GitHub account.
+- **A form or small web service** that takes the numbers without an account. It needs somewhere to run.

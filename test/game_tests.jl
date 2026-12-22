@@ -309,7 +309,7 @@ function shouldOpenTheQuestUnderTheMouseAfterScrolling()
     #given
     game = Game(; folder=mktempdir())
     resize!(game, Wonderwerk.LEAST_WIDTH, Wonderwerk.LEAST_HEIGHT)
-    game.done .= true
+    foreach(record -> record.solved = true, game.records)
     last_quest = length(game.campaign.quests)
     Wonderwerk.scroll_quests!(game, 10_000)
 

@@ -63,6 +63,7 @@ function play_game()
         show_frame!(game, speaker, textures, min(Raylib.frame_seconds(), LONGEST_FRAME))
         Raylib.end_frame()
     end
+    game.workbench === nothing || save_record(game, game.current)
     Raylib.close_window()
     return true
 end

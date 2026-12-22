@@ -40,6 +40,12 @@ end
 
 area(size::Point) = size.x * size.y
 
+const DIFFICULTY_WORDS = ("easy", "not too hard", "tricky", "hard", "super hard")
+
+"    difficulty_words(percent)\n\nHow hard a quest rated `percent` is, in a word or two that give nothing away."
+difficulty_words(percent::Real) =
+    DIFFICULTY_WORDS[clamp(floor(Int, percent / (100 / length(DIFFICULTY_WORDS))) + 1, 1, length(DIFFICULTY_WORDS))]
+
 "    out_of_order(campaign)\n\nThe quests of `campaign` that are clearly easier than the one before, in words."
 function out_of_order(campaign::Campaign)
     found = String[]

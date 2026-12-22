@@ -3,11 +3,10 @@ mutable struct Game
     campaign::Campaign
     current::Int
     workbench::Union{Nothing,Workbench}
-    done::Vector{Bool}
-    # Whose bonus goal was met.
-    crowns::Vector{Bool}
-    # Which were played at least once.
-    tried::Vector{Bool}
+    # What the player did in each quest.
+    records::Vector{QuestRecord}
+    # The machine of the last run that was counted.
+    counted_run::Union{Nothing,Machine}
     # Width and height of the window.
     window::Point
     folder::String
@@ -20,14 +19,11 @@ mutable struct Game
     was_down::Bool
 end
 
-"    Game(campaign; folder)\n\nRemembers solved quests in `folder`, or not at all if that is empty."
+"    Game(campaign; folder)\n\nRemembers what the player did in `folder`, or not at all if that is empty."
 function Game(campaign::Campaign=first(campaigns()); folder::String="")
-    solved = read_solved(folder)
-    done = Bool[quest_hash(quest) in solved for quest in campaign.quests]
-    crowned = read_crowned(folder)
-    crowns = Bool[quest.bonus !== nothing && bonus_hash(quest) in crowned for quest in campaign.quests]
-    tried = Bool[quest_hash(quest) in read_tried(folder) for quest in campaign.quests]
-    return Game(campaign, 0, nothing, done, crowns, tried, Point(USUAL_WIDTH, USUAL_HEIGHT), folder, 0.0, 0.0, nothing, false)
+    records = QuestRecord[load_record(folder, campaign, quest) for quest in campaign.quests]
+    move_old_progress!(folder, campaign, records)
+    return Game(campaign, 0, nothing, records, nothing, Point(USUAL_WIDTH, USUAL_HEIGHT), folder, 0.0, 0.0, nothing, false)
 end
 
 quest_card(index::Int) = Area(60, 84 + 48 * (index - 1), 700, 44)
@@ -90,19 +86,43 @@ function point_at_list!(game::Game, at::Point, is_down::Bool)
 end
 
 is_choosing(game::Game) = game.workbench === nothing
-is_done(game::Game, index::Int) = game.done[index]
+is_done(game::Game, index::Int) = game.records[index].solved
 
 "Whether the player ever met the bonus goal of this quest."
-has_crown(game::Game, index::Int) = game.crowns[index]
+has_crown(game::Game, index::Int) = game.records[index].crowned
+
+"Whether every quest of the campaign is solved."
+is_campaign_solved(game::Game) = all(record -> record.solved, game.records)
+
+"Whether the campaign has bonus goals, and all of them were met."
+function is_campaign_crowned(game::Game)
+    with_bonus = [index for (index, quest) in enumerate(game.campaign.quests) if quest.bonus !== nothing]
+    return !isempty(with_bonus) && all(index -> has_crown(game, index), with_bonus)
+end
+
+"    quest_record(game, index)\n\nWhat the player did in a quest: whether it is solved, and how long and how many runs it took."
+quest_record(game::Game, index::Int) = game.records[index]
+
+save_record(game::Game, index::Int) =
+    save_record(game.folder, game.campaign, game.campaign.quests[index], game.records[index])
 
 "Whether the quests page shows how hard a quest is: only once it has been played, so as not to put anyone off."
-shows_difficulty(game::Game, index::Int) = game.tried[index] || game.done[index]
+shows_difficulty(game::Game, index::Int) = game.records[index].runs > 0 || is_done(game, index)
 
 # Where on a quest card its crown is.
-crown_area(card::Area) = Area(card.x + card.width - 88, card.y + 8, 28, 28)
+# The middle of the difficulty dial, the crown and the tick or padlock at the end of a card, evenly spaced.
+icon_spot(card::Area, slot::Int) = Point(card.x + card.width - 40 - 36 * (3 - slot), card.y + card.height / 2)
+
+# How near the middle of the difficulty dial the mouse has to be to ask about it.
+const DIAL_REACH = 16
+
+function crown_area(card::Area)
+    at = icon_spot(card, 2)
+    return Area(at.x - 14, at.y - 14, 28, 28)
+end
 
 "A quest opens once all before it are solved. A solved one stays open if an earlier one changes."
-is_unlocked(game::Game, index::Int) = game.done[index] || all(game.done[1:(index - 1)])
+is_unlocked(game::Game, index::Int) = is_done(game, index) || all(i -> is_done(game, i), 1:(index - 1))
 
 # The quest whose card is at `at`, or nothing.
 function card_at(game::Game, at::Point)
@@ -112,6 +132,7 @@ function card_at(game::Game, at::Point)
 end
 
 function open_quest!(game::Game, index::Int)
+    game.workbench === nothing || save_record(game, game.current)
     game.current = index
     workbench = Workbench(game.campaign.quests[index])
     resize!(workbench.view, game.window.x, game.window.y)
@@ -130,13 +151,14 @@ function Base.resize!(game::Game, width::Real, height::Real)
 end
 
 function choose_quest!(game::Game)
+    game.workbench === nothing || save_record(game, game.current)
     game.workbench = nothing
     return nothing
 end
 
 can_go_on(game::Game) =
     !is_choosing(game) &&
-    game.done[game.current] &&
+    is_done(game, game.current) &&
     game.current < length(game.campaign.quests) &&
     is_unlocked(game, game.current + 1)
 
@@ -154,6 +176,14 @@ end
 function advance!(game::Game, seconds::Real)
     workbench = game.workbench
     workbench === nothing && return nothing
+    record = game.records[game.current]
+    record.seconds += seconds
+    machine = workbench.machine
+    if machine !== nothing && machine !== game.counted_run
+        game.counted_run = machine
+        record.runs += 1
+        save_record(game, game.current)
+    end
     was_solved = is_solved(workbench)
     # Like a film that plays faster: every step is the same, so the outcome is too.
     for _ in 1:speed(workbench)
@@ -161,17 +191,15 @@ function advance!(game::Game, seconds::Real)
         follow!(workbench, min(seconds, LONGEST_GLIDE))
     end
     game.celebrated = was_solved ? game.celebrated + seconds : 0.0
-    if is_running(workbench) && !game.tried[game.current]
-        game.tried[game.current] = true
-        save_tried(game.folder, workbench.quest)
+    if is_solved(workbench) && !record.solved
+        record.solved = true
+        record.seconds_to_solve, record.runs_to_solve = record.seconds, record.runs
+        save_record(game, game.current)
     end
-    if is_solved(workbench) && !game.done[game.current]
-        game.done[game.current] = true
-        save_solved(game.folder, workbench.quest)
-    end
-    if has_earned_bonus(workbench) && !game.crowns[game.current]
-        game.crowns[game.current] = true
-        save_crown(game.folder, workbench.quest)
+    if has_earned_bonus(workbench) && !record.crowned
+        record.crowned = true
+        record.seconds_to_crown, record.runs_to_crown = record.seconds, record.runs
+        save_record(game, game.current)
     end
     return nothing
 end
@@ -197,9 +225,12 @@ function tooltip(game::Game, at::Point)
         index = card_at(game, at)
         is_open = index === nothing || is_unlocked(game, index)
         is_open || return "First solve the quests above"
-        bonus = index === nothing ? nothing : game.campaign.quests[index].bonus
-        is_on_crown = index !== nothing && contains(crown_area(quest_card(game, index)), at)
-        return bonus !== nothing && is_on_crown ? "Bonus: $(bonus_goal(bonus))" : ""
+        index === nothing && return ""
+        quest, card = game.campaign.quests[index], quest_card(game, index)
+        is_on_dial = shows_difficulty(game, index) && distance(at, icon_spot(card, 1)) < DIAL_REACH
+        is_on_dial && return "How hard this quest is: $(difficulty_words(difficulty(quest)))"
+        is_on_crown = contains(crown_area(card), at)
+        return quest.bonus !== nothing && is_on_crown ? "Bonus: $(bonus_goal(quest.bonus))" : ""
     end
     contains(CLOSE_BUTTON, to_panel(workbench.view, at)) && return "Back to the quests (ESC)"
     can_go_on(game) && contains(NEXT_BUTTON, to_panel(workbench.view, at)) && return "Next quest (N)"
@@ -218,7 +249,7 @@ end
 function hint(game::Game)
     workbench = game.workbench
     workbench === nothing || return hint(workbench)
-    all(game.done) && return "All solved! Click a quest to play it again."
+    is_campaign_solved(game) && return "All solved! Click a quest to play it again."
     return "Click a quest to play it."
 end
 

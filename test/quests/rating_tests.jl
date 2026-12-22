@@ -144,7 +144,15 @@ function shouldPointDialNeedleFromLeftForEasyToRightForHard()
     return nothing
 end
 
+function shouldSayHowHardInAWordOrTwo()
+    #then
+    @test Wonderwerk.difficulty_words.([5.0, 30.0, 50.0, 70.0, 95.0]) ==
+          ["easy", "not too hard", "tricky", "hard", "super hard"]
+    return nothing
+end
+
 rating_tests = [
+    shouldSayHowHardInAWordOrTwo,
     shouldPointDialNeedleFromLeftForEasyToRightForHard,
     shouldRateQuestInBiggerWorldAsHarder,
     shouldRateQuestThatNeedsMorePartsAsHarder,

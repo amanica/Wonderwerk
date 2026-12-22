@@ -52,7 +52,7 @@ function self_test(picture::String)
     dragged =
         workbench !== nothing &&
         any(n -> n.name == step.part && distance(middle(n.part), step.to) < 2, workbench.placed)
-    remembered = quest_hash(quest) in read_solved(folder)
+    remembered = load_record(folder, game.campaign, quest).solved
     rm(folder; recursive=true, force=true)
     has_sound = Raylib.has_sound()
     Raylib.close_window()
