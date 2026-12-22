@@ -48,9 +48,17 @@ Download the newest build, made after each push to `main`:
 - Linux: [wonderwerk-linux-x86_64.run](https://github.com/amanica/Wonderwerk/releases/download/latest/wonderwerk-linux-x86_64.run)
 - Windows: [wonderwerk-windows-x86_64-setup.exe](https://github.com/amanica/Wonderwerk/releases/download/latest/wonderwerk-windows-x86_64-setup.exe)
 
+On Linux, a browser saves the file without permission to run it. Either run it with `sh`, or download and
+play in one go from a terminal:
+
+```sh
+curl -LO https://github.com/amanica/Wonderwerk/releases/download/latest/wonderwerk-linux-x86_64.run
+sh wonderwerk-linux-x86_64.run
+```
+
 Or make it yourself: `bin/package.sh` makes `dist/wonderwerk-linux-x86_64.run` for 64-bit Linux from about 2022 or
-newer, such as MX Linux 23. Copy that one file to the other computer, make it executable and run
-it. The first time, it installs the game into `~/.local/share/wonderwerk` and adds it to the menu,
+newer, such as MX Linux 23. Copy that one file to the other computer and run it with `sh`, or make it
+executable and run it. The first time, it installs the game into `~/.local/share/wonderwerk` and adds it to the menu,
 with an icon, under Games; then it plays. Later, start it from the menu; the downloaded file can go.
 A newer file installs over the old version the same way. `--install` installs without playing.
 
