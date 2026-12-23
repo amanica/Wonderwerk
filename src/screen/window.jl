@@ -2,8 +2,11 @@
 const LEAST_WIDTH = 1020
 const LEAST_HEIGHT = 560
 
-open_window(title::String) =
+function open_window(title::String)
     Raylib.open_window(USUAL_WIDTH, USUAL_HEIGHT, LEAST_WIDTH, LEAST_HEIGHT, title)
+    Raylib.is_window_ready() && Raylib.set_window_icon(ICON_PICTURE)
+    return nothing
+end
 
 struct Speaker
     knock::Raylib.Sound

@@ -20,6 +20,7 @@ Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 UninstallDisplayIcon={app}\bin\wonderwerk.exe
+SetupIconFile=wonderwerk.ico
 OutputDir=..\dist\windows
 OutputBaseFilename=wonderwerk-windows-x86_64-setup
 

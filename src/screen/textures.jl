@@ -8,6 +8,8 @@ end
 
 const WOOD_PICTURE = read_picture("wood.png")
 const STEEL_PICTURE = read_picture("steel.png")
+# Made from packaging/wonderwerk.svg.
+const ICON_PICTURE = read_picture("icon.png")
 
 struct Textures
     wood::Raylib.Texture

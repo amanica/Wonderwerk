@@ -175,6 +175,16 @@ start_clip(x, y, width, height) = @ccall libraylib.BeginScissorMode(
 )::Cvoid
 end_clip() = @ccall libraylib.EndScissorMode()::Cvoid
 
+"    set_window_icon(png)\n\nShow the picture in a PNG file's bytes as the window's icon, such as in the taskbar."
+function set_window_icon(png::Vector{UInt8})
+    image = @ccall libraylib.LoadImageFromMemory(
+        ".png"::Cstring, png::Ptr{UInt8}, length(png)::Cint
+    )::Image
+    @ccall libraylib.SetWindowIcon(image::Image)::Cvoid
+    @ccall libraylib.UnloadImage(image::Image)::Cvoid
+    return nothing
+end
+
 # Needs an open window.
 function load_texture(png::Vector{UInt8})
     image = @ccall libraylib.LoadImageFromMemory(
