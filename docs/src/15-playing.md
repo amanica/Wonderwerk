@@ -1,0 +1,72 @@
+# Playing
+
+How the game behaves, in more detail than the README. How it is built is in
+[Developing](35-developing.md) and [Architecture](10-architecture.md). In the game, the **?** button in a quest, the
+**Help** button on the quest list, or H or F1 show the controls.
+
+## Quests
+
+Each quest has a goal, mostly to get the ball into the basket, and an inventory of parts to do it with.
+Quests open one after another: a quest opens once all before it are solved.
+
+Where the window has room, a level plays by itself beside the list of quests, one after another, as it
+is before anything is changed: the open quests and the next locked one. Pointing at one of those shows it.
+
+## Parts
+
+Parts with a green outline can be dragged; the others are fixed. Blue marks the part under the mouse or
+chosen. Point at one for its round buttons, or click or tap it to keep them there until you click beside
+it. Drag the handles at the ends of a plank to make it longer or shorter.
+
+Parts cannot overlap: one that is dropped a little into another slides out of it, or else goes back;
+while it is in the way its outline is red, and so is a turn arrow when the part would run into another.
+Turning it anyway moves it out of the way too, or else it does not turn. Changing a part rewinds by
+itself.
+
+A faint crown in a level is a bonus: get a ball to touch it on its way. A crown that is filled means the
+bonus goal is met so far.
+
+With a finger, buttons and handles react to a wider area around them.
+
+## Large levels
+
+When zoomed in, the view follows the ball while playing. It starts at once when you press play, waits
+while you scroll, drag or point at something, and goes on half a second later. Moving the mouse over
+nothing, using the panel on the right or moving the minimap does not stop it; while you hold the minimap
+the view stays where you point. In large levels a slider makes time go up to eight times faster.
+
+## Controls
+
+| Key | Does |
+|---|---|
+| SPACE | play or pause; play again once everything has stopped |
+| R, or click the background | rewind, keeping your changes; right after starting over, R or the rewind button brings your build back |
+| double-click the background | play from the start |
+| BACKSPACE | start the level over |
+| Q, E | turn the plank or brick under the mouse, or else the selected one, anticlockwise, clockwise |
+| X | put the part under the mouse, or else the selected one, in the inventory |
+| N | next quest |
+| ESC | close the help, or else go back to the quests |
+| H, F1 | show or hide the help; any click also hides it |
+| mouse wheel, arrow keys | scroll the list of quests (or drag its bar), or the level when it is larger than the window; Shift and the wheel go sideways. The scroll bars and the empty space can be dragged too. Over the panel on the right, the wheel scrolls that when the window is short |
+| Ctrl and mouse wheel, Ctrl+0 | zoom, show the whole level; also with the buttons under the minimap. When zoomed in, click or drag on the minimap to look elsewhere; drag its border to move it with the buttons |
+
+## Progress
+
+What you did in each quest (solved, crowned, how long and how many tries) is remembered in
+`~/.wonderwerk`, one file per quest. Delete that folder to start afresh.
+
+## Updates
+
+The quest list shows which version runs. When there is a newer one, it says so: the downloaded game
+offers a link to download it, and the game from source gets it when started again.
+
+## When it does not start
+
+Run the downloaded file with `--self-test`: it then plays by itself and reports what fails. With
+`--install` it installs without playing.
+
+On an old graphics card the game first prints some GLFW warnings and then starts again by itself,
+drawing more slowly on the processor. From then on it starts that way straight away.
+
+On Windows, a warning about an unknown publisher is expected: the program is not signed.

@@ -127,7 +127,12 @@ The game draws with OpenGL 3.3. When the graphics card is too old for that, `pac
 starts it again drawing on the processor with Mesa, which nearly every Linux desktop has, and remembers
 to start that way from then on.
 
-The Windows setup program installs for one user and needs no administrator.
+The Windows setup program installs for one user and needs no administrator. GitHub builds it, because
+JuliaC cannot compile for Windows from Linux, and tries it with `packaging/test-windows.jl`. Its build
+machine has no graphics card, and Windows' own OpenGL cannot draw the game, so the pipeline puts Mesa's
+`opengl32.dll` and `libgallium_wgl.dll` from [mesa-dist-win](https://github.com/pal1000/mesa-dist-win)
+next to the game there, at a fixed version with its checksum. The old Mesa that comes with Julia's
+packages could not draw there either.
 
 ### Asking GitHub for a newer build
 

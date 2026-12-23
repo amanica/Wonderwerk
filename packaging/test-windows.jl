@@ -1,7 +1,6 @@
 # Installs the game from dist/windows like a player would, and lets it play by itself.
 #     julia --project=packaging packaging/test-windows.jl
-
-using Raylib_jll: Raylib_jll
+# SOFTWARE_DRAWING names a folder with Mesa's opengl32.dll and libgallium_wgl.dll, to draw without a graphics card.
 
 const DIST = joinpath(dirname(@__DIR__), "dist", "windows")
 const SETUP = joinpath(DIST, "wonderwerk-windows-x86_64-setup.exe")
@@ -14,23 +13,10 @@ function install(folder::String)
 end
 
 # A computer without a graphics card needs Mesa to draw. Players get no Mesa: their card does it.
-function add_software_drawing(program::String)
-    folder, mesa = dirname(program), Raylib_jll.Mesa_jll
-    # Without what Mesa needs, Windows quietly takes its own OpenGL instead, which cannot draw here.
-    needed = (:Expat_jll, :Zlib_jll, :CompilerSupportLibraries_jll)
-    jlls = [mesa; [getproperty(mesa, name) for name in needed if isdefined(mesa, name)]]
-    for jll in jlls
-        libraries = joinpath(jll.artifact_dir, "bin")
-        isdir(libraries) || continue
-        for name in readdir(libraries)
-            # The game's own copies stay.
-            if endswith(name, ".dll") && !isfile(joinpath(folder, name))
-                cp(joinpath(libraries, name), joinpath(folder, name))
-                println("Added ", name, " from ", nameof(jll))
-            end
-        end
+function add_software_drawing(program::String, mesa::String)
+    for name in ("opengl32.dll", "libgallium_wgl.dll")
+        cp(joinpath(mesa, name), joinpath(dirname(program), name))
     end
-    cp(joinpath(joinpath(mesa.artifact_dir, "bin"), "opengl32sw.dll"), joinpath(folder, "opengl32.dll"))
     return nothing
 end
 
@@ -58,5 +44,6 @@ function check(lines::Vector{String})
 end
 
 program = install(joinpath(mktempdir(), "Wonderwerk"))
-get(ENV, "SOFTWARE_DRAWING", "") == "yes" && add_software_drawing(program)
+mesa = get(ENV, "SOFTWARE_DRAWING", "")
+isempty(mesa) || add_software_drawing(program, mesa)
 check(play(program))
