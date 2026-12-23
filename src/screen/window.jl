@@ -65,7 +65,7 @@ function play_game()
     open_window("Wonderwerk")
     Raylib.is_window_ready() || return NO_WINDOW
     Raylib.maximize_window()
-    game = Game(; folder=progress_folder(), quest_folder=quest_folder(is_packaged()), log_folder=log_folder(is_packaged()))
+    game = Game(; folder=progress_folder(), puzzle_folder=puzzle_folder(is_packaged()), log_folder=log_folder(is_packaged()))
     speaker = Speaker()
     textures = Textures()
     while !Raylib.should_close() && !should_restart(game, UPDATE_STAGE[])

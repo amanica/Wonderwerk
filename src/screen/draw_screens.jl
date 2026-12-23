@@ -26,10 +26,10 @@ function draw_panel_bar(workbench::Workbench)
     return nothing
 end
 
-# How far down the words at the top of the panel reach, before or after the quest is solved.
-function words_bottom(quest::Quest, below_title::Real)
-    goal = below_title + 34 + wrapped_height(quest.goal, 188, 20)
-    bonus = quest.bonus === nothing ? "And the bonus!" : "Bonus: $(bonus_goal(quest.bonus))"
+# How far down the words at the top of the panel reach, before or after the puzzle is solved.
+function words_bottom(puzzle::Puzzle, below_title::Real)
+    goal = below_title + 34 + wrapped_height(puzzle.goal, 188, 20)
+    bonus = puzzle.bonus === nothing ? "And the bonus!" : "Bonus: $(bonus_goal(puzzle.bonus))"
     solved = below_title + 10 + wrapped_height("It works! Well done.", 188, 20) + wrapped_height(bonus, 188, 20)
     return max(goal, solved)
 end
@@ -40,15 +40,15 @@ function draw_panel(game::Game, workbench::Workbench, mouse::Point, textures::Te
     Raylib.box(area.x, area.y, area.width, area.height, PANEL)
     left = USUAL_WIDTH - PANEL_WIDTH
     Raylib.start_shift(Point(area.x - left, -panel_scroll(workbench)))
-    quest = workbench.quest
+    puzzle = workbench.puzzle
     draw_close_button(to_panel_top(workbench, mouse), is_close_highlighted(game) ? pulsing_green(game) : CARD)
     draw_help_button(to_panel_top(workbench, mouse))
-    below = draw_wrapped(quest.title, left + 16, 14, 116, 20, DARK)
-    # The same for both, so that the buttons do not jump when the quest is solved.
-    workbench.view.panel_push = max(0.0, words_bottom(quest, below) + 6 - PLAY_BUTTON.y)
+    below = draw_wrapped(puzzle.title, left + 16, 14, 116, 20, DARK)
+    # The same for both, so that the buttons do not jump when the puzzle is solved.
+    workbench.view.panel_push = max(0.0, words_bottom(puzzle, below) + 6 - PLAY_BUTTON.y)
     if is_solved(workbench)
         below = draw_wrapped("It works! Well done.", left + 16, below + 10, 188, 20, GREEN)
-        bonus = quest.bonus
+        bonus = puzzle.bonus
         if has_earned_bonus(workbench)
             draw_wrapped("And the bonus!", left + 16, below, 188, 20, GREEN)
         elseif bonus !== nothing
@@ -56,7 +56,7 @@ function draw_panel(game::Game, workbench::Workbench, mouse::Point, textures::Te
         end
     else
         Raylib.text("Goal", left + 16, below + 10, 20, FAINT)
-        draw_wrapped(quest.goal, left + 16, below + 34, 188, 20, DARK)
+        draw_wrapped(puzzle.goal, left + 16, below + 34, 188, 20, DARK)
     end
     Raylib.end_shift()
     Raylib.start_shift(Point(area.x - left, workbench.view.panel_push - panel_scroll(workbench)))
@@ -117,9 +117,11 @@ end
 "    draw_level(workbench, textures, at)\n\nDraw the parts on the board, with its top left at `at` on the screen."
 function draw_level(workbench::Workbench, textures::Textures, at::Point=Point(0, 0))
     parts = visible_parts(workbench)
-    fixed = workbench.quest.fixed
+    fixed = workbench.puzzle.fixed
     view = workbench.view
     start_canvas(view, at)
+    draw_background(workbench, textures)
+    foreach(prop -> draw(prop, view, textures), parts.props)
     workbench.held === nothing || draw_edge(view)
     foreach(floor -> draw(floor, view), parts.floors)
     for basket in parts.baskets
@@ -156,12 +158,37 @@ function draw_level(workbench::Workbench, textures::Textures, at::Point=Point(0,
     return nothing
 end
 
+# Over the whole world, cut to its shape rather than stretched, and faint so that the parts stand out.
+function draw_background(workbench::Workbench, textures::Textures)
+    texture = get(textures.backgrounds, workbench.puzzle.background, nothing)
+    texture === nothing && return nothing
+    world = workbench.puzzle.world
+    scale = max(world.x / texture.width, world.y / texture.height)
+    shown = (1 / scale) * world
+    from = Raylib.Rectangle((texture.width - shown.x) / 2, texture.height - shown.y, shown.x, shown.y)
+    top_left = to_canvas(workbench.view, Point(0, world.y))
+    to = Raylib.Rectangle(top_left.x, top_left.y, world.x, world.y)
+    Raylib.picture(texture, from, to, BACKGROUND_TINT)
+    return nothing
+end
+
+# Faint unless it is solid, so that the player can tell what is in the way.
+function draw(prop::Prop, view::View, textures::Textures)
+    texture = get(textures.props, prop.picture, nothing)
+    texture === nothing && return nothing
+    top_left = to_canvas(view, Point(prop.x - prop.width / 2, prop.y + prop.height))
+    whole = Raylib.Rectangle(0, 0, texture.width, texture.height)
+    to = Raylib.Rectangle(top_left.x, top_left.y, prop.width, prop.height)
+    Raylib.picture(texture, whole, to, prop.is_solid ? Raylib.UNTINTED : PROP_TINT)
+    return nothing
+end
+
 function draw_bonus_crown(workbench::Workbench)
-    crown = bonus_crown(workbench.quest.bonus)
+    crown = bonus_crown(workbench.puzzle.bonus)
     crown === nothing && return nothing
     machine = workbench.machine
     touched = machine !== nothing && machine.has_touched_crown
-    size = crown_size(workbench.quest.bonus)
+    size = crown_size(workbench.puzzle.bonus)
     width = 2.0 * size / CROWN_SIZE
     draw_crown(to_canvas(workbench.view, crown), size, touched ? GLOW : CROWN_FAINT, touched, width)
     return nothing
@@ -263,18 +290,18 @@ function draw_difficulty(card::Area, percent::Real)
     return nothing
 end
 
-# Beside the name of the game; once every quest is solved it is green with a tick, and a crown joins it
+# Beside the name of the game; once every puzzle is solved it is green with a tick, and a crown joins it
 # once every bonus goal is met too.
-function draw_campaign_title(game::Game)
-    solved = is_campaign_solved(game)
+function draw_adventure_title(game::Game)
+    solved = is_adventure_solved(game)
     left = 80 + Raylib.text_width("Wonderwerk", 40)
-    title = game.campaign.title
+    title = game.adventure.title
     Raylib.text(title, left, 46, 20, solved ? GREEN : FAINT)
     solved || return nothing
     at = Point(left + Raylib.text_width(title, 20) + 14, 58)
     Raylib.line(at, at + Point(8, 10), 5.0, GREEN)
     Raylib.line(at + Point(8, 10), at + Point(26, -14), 5.0, GREEN)
-    is_campaign_crowned(game) && draw_crown(at + Point(50, -2), CROWN_SIZE, GLOW, true)
+    is_adventure_crowned(game) && draw_crown(at + Point(50, -2), CROWN_SIZE, GLOW, true)
     return nothing
 end
 
@@ -283,18 +310,18 @@ function draw_preview(game::Game, textures::Textures)
     area, picture, workbench = preview_area(game), preview_picture(game), game.preview.workbench
     (area === nothing || picture === nothing || workbench === nothing) && return nothing
     draw_card(area, CARD)
-    index, quest = game.preview.index, previewed_quest(game)
+    index, puzzle = game.preview.index, previewed_puzzle(game)
     is_open = is_unlocked(game, index)
     inset = PREVIEW_MARGIN / 2
-    Raylib.text(quest.title, area.x + inset, area.y + inset, 30, is_open ? DARK : FAINT)
-    is_open || draw_padlock(Point(area.x + inset + Raylib.text_width(quest.title, 30) + 30, area.y + inset + 22))
-    for (k, line) in enumerate(first(wrapped(quest.goal, area.width - 2 * inset, 20), 3))
+    Raylib.text(puzzle.title, area.x + inset, area.y + inset, 30, is_open ? DARK : FAINT)
+    is_open || draw_padlock(Point(area.x + inset + Raylib.text_width(puzzle.title, 30) + 30, area.y + inset + 22))
+    for (k, line) in enumerate(first(wrapped(puzzle.goal, area.width - 2 * inset, 20), 3))
         Raylib.text(line, area.x + inset, area.y + inset + 40 + 24 * (k - 1), 20, FAINT)
     end
     Raylib.box(picture.x, picture.y, picture.width, picture.height, PAPER)
     Raylib.start_clip(picture.x, picture.y, picture.width, picture.height)
     draw_level(workbench, textures, Point(picture.x, picture.y))
-    # Greyed out and marked, so that it is not taken for a quest to play here.
+    # Greyed out and marked, so that it is not taken for a puzzle to play here.
     Raylib.box(picture.x, picture.y, picture.width, picture.height, PREVIEW_HAZE)
     size = round(Int, clamp(picture.width / 6, 40, 160))
     mark = "PREVIEW"
@@ -304,27 +331,27 @@ function draw_preview(game::Game, textures::Textures)
     return nothing
 end
 
-function draw_quest_list(game::Game, mouse::Point, textures::Textures)
+function draw_puzzle_list(game::Game, mouse::Point, textures::Textures)
     draw_preview(game, textures)
-    for (index, quest) in enumerate(game.campaign.quests)
-        card = quest_card(game, index)
+    for (index, puzzle) in enumerate(game.adventure.puzzles)
+        card = puzzle_card(game, index)
         is_open = is_unlocked(game, index)
         if is_open
-            draw_quest_card(card, mouse)
+            draw_puzzle_card(card, mouse)
         else
             draw_card(card, PANEL; has_shadow=false)
             draw_padlock(icon_spot(card, 3))
         end
-        Raylib.text(quest.title, card.x + 20, card.y + 2, 20, is_open ? DARK : FAINT)
-        Raylib.text(quest.goal, card.x + 20, card.y + 23, 20, FAINT)
-        bonus = quest.bonus
+        # Only the title: the preview beside the list shows the goal, which is often too long for a card.
+        Raylib.text(puzzle.title, card.x + 20, card.y + (card.height - 20) / 2, 20, is_open ? DARK : FAINT)
+        bonus = puzzle.bonus
         if is_open && bonus !== nothing
             crowns = crown_area(card)
             draw_crown(middle_of(crowns), CROWN_SIZE, has_crown(game, index) ? GLOW : CROWN_FAINT, has_crown(game, index))
         end
         # A draft may have no solutions yet, which the dial needs.
-        quest.is_draft && Raylib.text("draft", icon_spot(card, 1).x - 80, card.y + 12, 20, ORANGE)
-        !quest.is_draft && shows_difficulty(game, index) && draw_difficulty(card, difficulty(quest))
+        puzzle.is_draft && Raylib.text("draft", icon_spot(card, 1).x - 80, card.y + 12, 20, ORANGE)
+        !puzzle.is_draft && shows_difficulty(game, index) && draw_difficulty(card, difficulty(puzzle))
         if is_done(game, index)
             # The tick is 26 wide and 24 high.
             at = icon_spot(card, 3) + Point(-13, 2)
@@ -335,9 +362,9 @@ function draw_quest_list(game::Game, mouse::Point, textures::Textures)
     bar = list_bar(game)
     bar === nothing || draw_bar(bar, game.list_grab !== nothing || contains(bar, mouse))
     # Over the cards that are scrolled away under them.
-    Raylib.box(0, 0, game.window.x, quest_card(1).y - 2, PAPER)
+    Raylib.box(0, 0, game.window.x, puzzle_card(1).y - 2, PAPER)
     Raylib.text("Wonderwerk", 60, 30, 40, DARK)
-    draw_campaign_title(game)
+    draw_adventure_title(game)
     draw_text_button(help_button(game), "Help", mouse)
     draw_bottom_line(hint(game), game.window.x, game.window.y)
     is_newer = has_newer_version()
@@ -349,7 +376,7 @@ end
 
 function draw(game::Game, mouse::Point, textures::Textures)
     workbench = game.workbench
-    workbench === nothing ? draw_quest_list(game, mouse, textures) : draw(game, workbench, mouse, textures)
+    workbench === nothing ? draw_puzzle_list(game, mouse, textures) : draw(game, workbench, mouse, textures)
     draw_confetti(game)
     size = crown_burst(game)
     size > 0 && draw_crown(0.5 * game.window, size, GLOW, false, clamp(size / 30, 4.0, 16.0))

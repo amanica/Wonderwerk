@@ -106,7 +106,7 @@ function open_window(width, height, least_width, least_height, title::String)
     is_window_ready() || return nothing
     WINDOW_OPENED[] = true
     @ccall libraylib.SetWindowMinSize(least_width::Cint, least_height::Cint)::Cvoid
-    # Escape goes back to the quests instead of closing the window.
+    # Escape goes back to the puzzles instead of closing the window.
     @ccall libraylib.SetExitKey(NO_KEY::Cint)::Cvoid
     @ccall libraylib.InitAudioDevice()::Cvoid
     return nothing
@@ -175,7 +175,7 @@ start_clip(x, y, width, height) = @ccall libraylib.BeginScissorMode(
 )::Cvoid
 end_clip() = @ccall libraylib.EndScissorMode()::Cvoid
 
-"    set_window_icon(png)\n\nShow the picture in a PNG file's bytes as the window's icon, such as in the taskbar."
+# The picture in a PNG file's bytes as the window's icon, such as in the taskbar.
 function set_window_icon(png::Vector{UInt8})
     image = @ccall libraylib.LoadImageFromMemory(
         ".png"::Cstring, png::Ptr{UInt8}, length(png)::Cint
@@ -195,6 +195,12 @@ function load_texture(png::Vector{UInt8})
     @ccall libraylib.SetTextureFilter(texture::Texture, SMOOTH::Cint)::Cvoid
     return texture
 end
+
+# Draws the part `from` of the texture over the rectangle `to`, tinted.
+picture(texture::Texture, from::Rectangle, to::Rectangle, tint::Color) =
+    @ccall libraylib.DrawTexturePro(
+        texture::Texture, from::Rectangle, to::Rectangle, Vector2(0, 0)::Vector2, 0.0::Cfloat, tint::Color
+    )::Cvoid
 
 # Draws a strip with its middle at `at`. The picture repeats along the strip.
 function strip(texture::Texture, at::Point, angle, length, thickness)

@@ -1,11 +1,11 @@
 # Has every control and both kinds of planks, whatever the tutorial looks like.
-practice_quest() = read_quest(read(joinpath(@__DIR__, "..", "quests", "practice.toml"), String))
+practice_puzzle() = read_puzzle(read(joinpath(@__DIR__, "..", "puzzles", "practice.toml"), String))
 
-bridge_quest() = only(q for q in first(campaigns()).quests if q.title == "Mind the gap")
+bridge_puzzle() = only(q for q in first(adventures()).puzzles if q.title == "Mind the gap")
 
 function shouldHoldStillWhilePaused()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
     start!(workbench)
     advance!(workbench, 1.0)
     before = first(visible_parts(workbench).balls).x
@@ -28,7 +28,7 @@ end
 
 function shouldShowShortcutWhenMouseIsOverPlayButton()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
 
     #then
     @test tooltip(workbench, middle_of(PLAY_BUTTON)) == "Play (SPACE, or double-click the background)"
@@ -45,7 +45,7 @@ end
 
 function shouldPlayAndPauseByClickingTheButton()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
 
     #when
     click!(workbench, middle_of(PLAY_BUTTON))
@@ -69,7 +69,7 @@ end
 
 function shouldExplainTheControlsOneStepAtATime()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
 
     #then
     @test occursin("Drag", hint(workbench))
@@ -98,7 +98,7 @@ end
 
 function shouldStopGivingAdviceOnceSolved()
     #given
-    workbench = Workbench(bridge_quest())
+    workbench = Workbench(bridge_puzzle())
     take!(workbench, 1, Point(320, 380))
     start!(workbench)
     @test !isempty(hint(workbench))
@@ -117,7 +117,7 @@ spot_of(workbench, action) =
 
 function shouldOfferActionsWhenMouseIsOverMovablePart()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
 
     #when
     hover!(workbench, Point(230, 220))
@@ -136,7 +136,7 @@ end
 
 function shouldKeepActionsWhileMouseMovesToThem()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
     hover!(workbench, Point(230, 220))
     target = spot_of(workbench, TURN_CLOCKWISE)
 
@@ -152,7 +152,7 @@ end
 
 function shouldDoTheActionThatIsClicked()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
     hover!(workbench, Point(230, 220))
 
     #when
@@ -172,7 +172,7 @@ end
 
 function shouldSayWhichPartsAreFixed()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
 
     #then
     @test tooltip(workbench, Point(110, 100)) == "Fixed in place"
@@ -187,7 +187,7 @@ end
 
 function shouldOfferTurningForSeesaw()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
     _, at = first_seesaw_and_its_middle(workbench)
 
     #when
@@ -201,7 +201,7 @@ end
 
 function shouldTurnSeesawBothWays()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
     seesaw, at = first_seesaw_and_its_middle(workbench)
 
     #when
@@ -234,8 +234,8 @@ end
 
 function shouldStartLevelOverWithEverythingWhereItBegan()
     #given
-    quest = bridge_quest()
-    workbench = Workbench(quest)
+    puzzle = bridge_puzzle()
+    workbench = Workbench(puzzle)
     take!(workbench, 1, Point(320, 380))
     release!(workbench)
     start!(workbench)
@@ -245,16 +245,16 @@ function shouldStartLevelOverWithEverythingWhereItBegan()
 
     #then
     @test !is_running(workbench)
-    @test length(inventory(workbench)) == length(quest.inventory)
-    @test length(visible_parts(workbench).ramps) == length(quest.fixed.ramps)
+    @test length(inventory(workbench)) == length(puzzle.inventory)
+    @test length(visible_parts(workbench).ramps) == length(puzzle.fixed.ramps)
     return nothing
 end
 
 # Start over sits right beside rewind, so a slip of the mouse can be undone.
 function shouldUndoStartOverWithRewindRightAfterIt()
     #given
-    quest = bridge_quest()
-    workbench = Workbench(quest)
+    puzzle = bridge_puzzle()
+    workbench = Workbench(puzzle)
     take!(workbench, 1, Point(320, 380))
     release!(workbench)
     built = length(workbench.placed)
@@ -266,15 +266,15 @@ function shouldUndoStartOverWithRewindRightAfterIt()
 
     #then
     @test length(workbench.placed) == built
-    @test length(inventory(workbench)) == length(quest.inventory) - 1
+    @test length(inventory(workbench)) == length(puzzle.inventory) - 1
     @test !is_running(workbench)
     return nothing
 end
 
 function shouldNotUndoStartOverOnceSomethingChanged()
     #given
-    quest = bridge_quest()
-    workbench = Workbench(quest)
+    puzzle = bridge_puzzle()
+    workbench = Workbench(puzzle)
     take!(workbench, 1, Point(320, 380))
     release!(workbench)
     click!(workbench, middle_of(START_OVER_BUTTON))
@@ -284,13 +284,13 @@ function shouldNotUndoStartOverOnceSomethingChanged()
     click!(workbench, middle_of(RESET_BUTTON))
 
     #then
-    @test length(inventory(workbench)) == length(quest.inventory)
+    @test length(inventory(workbench)) == length(puzzle.inventory)
     return nothing
 end
 
 function shouldExplainTheDifferenceBetweenRewindAndStartOver()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
 
     #when
     rewind = tooltip(workbench, middle_of(RESET_BUTTON))
@@ -304,7 +304,7 @@ end
 
 function shouldKeepActionButtonsReachableWhenZoomedIn()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
     ramp = first(visible_parts(workbench).ramps)
     at = to_screen(workbench.view, Point(ramp.x, ramp.y))
     zoom!(workbench.view, 2, at)
@@ -322,7 +322,7 @@ end
 
 function shouldMoveOnFromZoomHintOnceZoomedIn()
     #given
-    quest = read_quest("""
+    puzzle = read_puzzle("""
         title = "T"
         goal = "G"
         world = [2000, 1200]
@@ -330,7 +330,7 @@ function shouldMoveOnFromZoomHintOnceZoomedIn()
         until = "zoomed"
         text = "Zoom in"
         """)
-    workbench = Workbench(quest)
+    workbench = Workbench(puzzle)
 
     #when
     zoom!(workbench, 0.9, Point(300, 200))
@@ -346,11 +346,11 @@ function shouldMoveOnFromZoomHintOnceZoomedIn()
     return nothing
 end
 
-falling_ball_quest() = Quest("T", "G"; fixed=[Floor(6), Ball(300, 400, 18)])
+falling_ball_puzzle() = Puzzle("T", "G"; fixed=[Floor(6), Ball(300, 400, 18)])
 
 function shouldOfferToPlayAgainOnceEverythingHasStopped()
     #given
-    workbench = Workbench(falling_ball_quest())
+    workbench = Workbench(falling_ball_puzzle())
     start!(workbench)
 
     #when
@@ -364,7 +364,7 @@ end
 
 function shouldPlayFromTheBeginningOnceEverythingHasStopped()
     #given
-    workbench = Workbench(falling_ball_quest())
+    workbench = Workbench(falling_ball_puzzle())
     start!(workbench)
     advance!(workbench, 6.0)
 
@@ -381,15 +381,15 @@ end
 # The player does not have to wait for a ball that is out of sight.
 function shouldFinishWhenBallRollsOutOfTheWorld()
     #given
-    quest = Quest("T", "G"; fixed=[Floor(6), Ball(700, 300, 18), Ramp(750, 200, -0.3, 200)])
-    workbench = Workbench(quest)
+    puzzle = Puzzle("T", "G"; fixed=[Floor(6), Ball(700, 300, 18), Ramp(750, 200, -0.3, 200)])
+    workbench = Workbench(puzzle)
     start!(workbench)
 
     #when
     advance!(workbench, 8.0)
 
     #then
-    @test first(visible_parts(workbench).balls).x > quest.world.x
+    @test first(visible_parts(workbench).balls).x > puzzle.world.x
     @test is_finished(workbench)
     return nothing
 end
@@ -397,7 +397,7 @@ end
 # The ball stops after about six seconds, but leaves the seesaw swinging.
 function shouldNotWaitLongForAnEmptySeesaw()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
     start!(workbench)
 
     #when
@@ -408,8 +408,8 @@ function shouldNotWaitLongForAnEmptySeesaw()
     return nothing
 end
 
-function stopped_workbench(quest)
-    workbench = Workbench(quest)
+function stopped_workbench(puzzle)
+    workbench = Workbench(puzzle)
     start!(workbench)
     advance!(workbench, 15.0)
     @test is_finished(workbench)
@@ -418,7 +418,7 @@ end
 
 function shouldRewindWhenPartIsDraggedAfterEverythingHasStopped()
     #given
-    workbench = stopped_workbench(practice_quest())
+    workbench = stopped_workbench(practice_puzzle())
 
     #when
     click!(workbench, to_screen(workbench.view, Point(230, 380)))
@@ -433,7 +433,7 @@ end
 
 function shouldRewindWhenPartIsTakenAfterEverythingHasStopped()
     #given
-    workbench = stopped_workbench(bridge_quest())
+    workbench = stopped_workbench(bridge_puzzle())
 
     #when
     click!(workbench, middle_of(Wonderwerk.inventory_slot(1)))
@@ -446,7 +446,7 @@ end
 
 function shouldRewindWhenPartIsTurnedAfterEverythingHasStopped()
     #given
-    workbench = stopped_workbench(practice_quest())
+    workbench = stopped_workbench(practice_puzzle())
 
     #when
     hover!(workbench, to_screen(workbench.view, Point(230, 380)))
@@ -466,10 +466,10 @@ end
 
 function shouldGrabSeesawWhereItCameToRest()
     #given
-    quest = Quest(
+    puzzle = Puzzle(
         "T", "G"; fixed=[Floor(6), Ball(380, 400, 18)], movable=["s" => Seesaw(300, 300, 0, 240)]
     )
-    workbench = stopped_workbench(quest)
+    workbench = stopped_workbench(puzzle)
     seesaw = first(visible_parts(workbench).seesaws)
     @test abs(seesaw.angle) > 0.2
     seen = Point(300, 300) + 110 * Point(cos(seesaw.angle), sin(seesaw.angle))
@@ -486,7 +486,7 @@ end
 
 function shouldNotRewindWhenClickingBesideTheParts()
     #given
-    workbench = stopped_workbench(practice_quest())
+    workbench = stopped_workbench(practice_puzzle())
 
     #when
     click!(workbench, to_screen(workbench.view, Point(800, 500)))
@@ -536,8 +536,8 @@ zoom_actions() = (ZOOM_OUT, SHOW_ALL, ZOOM_IN)
 zoom_spot(workbench, action) = middle_of(zoom_button(workbench.view, action))
 
 function tower_workbench()
-    quest = Quest("T", "G"; world=Point(1800, 6100), fixed=[Floor(6), Ball(900, 6000, 18)])
-    workbench = Workbench(quest)
+    puzzle = Puzzle("T", "G"; world=Point(1800, 6100), fixed=[Floor(6), Ball(900, 6000, 18)])
+    workbench = Workbench(puzzle)
     fit!(workbench.view)
     return workbench
 end

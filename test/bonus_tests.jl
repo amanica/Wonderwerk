@@ -1,8 +1,8 @@
 # The ball falls straight into the basket, so any part may be placed far away from it.
 
-using Wonderwerk: Bonus, has_earned_bonus, has_crown, open_quest!, middle, crown_burst
+using Wonderwerk: Bonus, has_earned_bonus, has_crown, open_puzzle!, middle, crown_burst
 
-bonus_quest(bonus; basket_x=100) = Quest(
+bonus_puzzle(bonus; basket_x=100) = Puzzle(
     "T",
     "G";
     fixed=[Floor(6), Ball(100, 300, 18), Basket(basket_x, 12, 110, 70)],
@@ -28,7 +28,7 @@ end
 function shouldEarnBonusWithFewParts()
     #given
     for (placed, most_parts, expected) in ((0, 1, true), (1, 1, true), (2, 1, false), (2, 2, true))
-        workbench = Workbench(bonus_quest(Bonus("Few"; most_parts)))
+        workbench = Workbench(bonus_puzzle(Bonus("Few"; most_parts)))
         place_ramps!(workbench, placed)
 
         #when
@@ -45,7 +45,7 @@ end
 function shouldCountChangedPartsForBonus()
     #given
     for (to, expected) in ((Point(700, 400), false), (Point(700, 500), true))
-        workbench = Workbench(bonus_quest(Bonus("None"; most_parts=0)))
+        workbench = Workbench(bonus_puzzle(Bonus("None"; most_parts=0)))
         grab!(workbench, Point(700, 500))
         drag!(workbench, Point(600, 450))
         drag!(workbench, to)
@@ -64,10 +64,10 @@ end
 function shouldEarnBonusWhenABallTouchesTheStar()
     #given
     for (crown, expected) in ((Point(100, 150), true), (Point(400, 150), false), (Point(250, 150), false))
-        quest = bonus_quest(Bonus("Crown"; crown))
-        workbench = Workbench(Quest(
+        puzzle = bonus_puzzle(Bonus("Crown"; crown))
+        workbench = Workbench(Puzzle(
             "T", "G"; fixed=[Floor(6), Ball(100, 300, 18), Basket(100, 12, 110, 70), Brick(400, 300, 0)],
-            bonus=quest.bonus,
+            bonus=puzzle.bonus,
         ))
 
         #when
@@ -84,7 +84,7 @@ end
 function shouldEarnBonusWhenABrickTouchesACrownForBricks()
     #given
     for (crown, expected) in ((Point(400, 150), true), (Point(100, 150), false))
-        workbench = Workbench(Quest(
+        workbench = Workbench(Puzzle(
             "T", "G"; fixed=[Floor(6), Ball(100, 300, 18), Basket(100, 12, 110, 70), Brick(400, 300, 0)],
             bonus=Bonus("Crown"; crown, is_for_bricks=true),
         ))
@@ -103,7 +103,7 @@ end
 function shouldEarnBonusWhenABallTouchesABiggerCrown()
     #given
     for (crown_size, expected) in ((10.0, false), (60.0, true))
-        workbench = Workbench(Quest(
+        workbench = Workbench(Puzzle(
             "T", "G"; fixed=[Floor(6), Ball(100, 300, 18), Basket(100, 12, 110, 70)],
             bonus=Bonus("Crown"; crown=Point(160, 150), crown_size),
         ))
@@ -123,7 +123,7 @@ function shouldKeepPartsAwayFromTheStar()
     #given
     crown = Point(400, 300)
     for to in (crown, crown + Point(0, 12))
-        workbench = Workbench(bonus_quest(Bonus("Crown"; crown)))
+        workbench = Workbench(bonus_puzzle(Bonus("Crown"; crown)))
 
         #when
         take!(workbench, 1, to)
@@ -142,7 +142,7 @@ function shouldEarnBonusByBreakingBricks()
     #given
     steel = Ramp(400, 20, 0, 200, Wonderwerk.STEEL)
     for (height, expected) in ((400, true), (47, false))
-        workbench = Workbench(Quest(
+        workbench = Workbench(Puzzle(
             "T",
             "G";
             fixed=[Floor(6), Ball(100, 580, 18), Basket(100, 12, 110, 70), steel],
@@ -164,7 +164,7 @@ function shouldCountBrokenBricksBesideACrownThatLightsWhenEnoughBroke()
     #given
     steel = Ramp(400, 20, 0, 200, Wonderwerk.STEEL)
     for (bonus, crown) in ((Bonus("Break"; broken_bricks=1), true), (nothing, nothing))
-        workbench = Workbench(Quest(
+        workbench = Workbench(Puzzle(
             "T",
             "G";
             fixed=[Floor(6), Ball(100, 580, 18), Basket(100, 12, 110, 70), steel],
@@ -187,8 +187,8 @@ end
 
 function shouldNotEarnBonusWithoutSolvingOrWithoutOne()
     #given
-    unsolved = Workbench(bonus_quest(Bonus("Any"); basket_x=500))
-    without = Workbench(bonus_quest(nothing))
+    unsolved = Workbench(bonus_puzzle(Bonus("Any"); basket_x=500))
+    without = Workbench(bonus_puzzle(nothing))
 
     #when
     play_for!(unsolved, 4.0)
@@ -201,10 +201,10 @@ function shouldNotEarnBonusWithoutSolvingOrWithoutOne()
     return nothing
 end
 
-game_for(quest, folder="") = Game(Campaign("Test", [quest]); folder)
+game_for(puzzle, folder="") = Game(Adventure("Test", [puzzle]); folder)
 
 function play_bonus!(game, placed)
-    open_quest!(game, 1)
+    open_puzzle!(game, 1)
     place_ramps!(game.workbench, placed)
     start!(game.workbench)
     advance!(game, 4.0)
@@ -213,7 +213,7 @@ end
 
 function shouldStillEarnStarAfterSolvingWithoutIt()
     #given
-    game = game_for(bonus_quest(Bonus("Few"; most_parts=1)))
+    game = game_for(bonus_puzzle(Bonus("Few"; most_parts=1)))
 
     #when
     play_bonus!(game, 2)
@@ -239,12 +239,12 @@ end
 function shouldRememberStarNextTime()
     #given
     folder = mktempdir()
-    quest = bonus_quest(Bonus("Few"; most_parts=1))
-    play_bonus!(game_for(quest, folder), 0)
+    puzzle = bonus_puzzle(Bonus("Few"; most_parts=1))
+    play_bonus!(game_for(puzzle, folder), 0)
 
     #when
-    again = game_for(quest, folder)
-    harder = game_for(bonus_quest(Bonus("Fewer"; most_parts=0)), folder)
+    again = game_for(puzzle, folder)
+    harder = game_for(bonus_puzzle(Bonus("Fewer"; most_parts=0)), folder)
 
     #then
     @test has_crown(again, 1)
@@ -253,7 +253,7 @@ function shouldRememberStarNextTime()
     return nothing
 end
 
-function shouldReadBonusFromQuestFile()
+function shouldReadBonusFromPuzzleFile()
     #given
     bonus = """
         [bonus]
@@ -263,14 +263,14 @@ function shouldReadBonusFromQuestFile()
         """
 
     #then
-    @test quest_with(""; extra=bonus).bonus == Bonus("Touch the crown"; most_parts=2, crown=Point(300, 250))
-    @test quest_with(""; extra="[bonus]\ngoal = \"Break\"\nbroken_bricks = 2").bonus ==
+    @test puzzle_with(""; extra=bonus).bonus == Bonus("Touch the crown"; most_parts=2, crown=Point(300, 250))
+    @test puzzle_with(""; extra="[bonus]\ngoal = \"Break\"\nbroken_bricks = 2").bonus ==
           Bonus("Break"; broken_bricks=2)
-    @test quest_with(""; extra="[bonus]\ngoal = \"High\"\ncrown = [1, 2]\ncrown_for = \"brick\"").bonus ==
+    @test puzzle_with(""; extra="[bonus]\ngoal = \"High\"\ncrown = [1, 2]\ncrown_for = \"brick\"").bonus ==
           Bonus("High"; crown=Point(1, 2), is_for_bricks=true)
-    @test quest_with(""; extra="[bonus]\ngoal = \"Big\"\ncrown = [1, 2]\ncrown_size = 30").bonus ==
+    @test puzzle_with(""; extra="[bonus]\ngoal = \"Big\"\ncrown = [1, 2]\ncrown_size = 30").bonus ==
           Bonus("Big"; crown=Point(1, 2), crown_size=30.0)
-    @test quest_with("").bonus === nothing
+    @test puzzle_with("").bonus === nothing
     return nothing
 end
 
@@ -281,7 +281,7 @@ function shouldRejectBonusThatNoSolutionOrEverySolutionEarns()
         Solution("One", [Step(TAKE, "ramp 1"; to=Point(400, 100))]),
         Solution("Two", [Step(TAKE, "ramp $k"; to=Point(400, 100 * k)) for k in 1:2]),
     ]
-    quest(bonus) = Quest(
+    puzzle(bonus) = Puzzle(
         "T",
         "G";
         fixed=[Floor(6), Ball(100, 300, 18), Basket(100, 12, 110, 70)],
@@ -289,7 +289,7 @@ function shouldRejectBonusThatNoSolutionOrEverySolutionEarns()
         solutions,
         bonus,
     )
-    mentions_bonus(most_parts) = mentions(problems(quest(Bonus("B"; most_parts))), "bonus")
+    mentions_bonus(most_parts) = mentions(problems(puzzle(Bonus("B"; most_parts))), "bonus")
 
     #then
     @test mentions_bonus(0)
@@ -298,18 +298,18 @@ function shouldRejectBonusThatNoSolutionOrEverySolutionEarns()
     return nothing
 end
 
-function shouldGiveEveryQuestABonus()
+function shouldGiveEveryPuzzleABonus()
     #given
-    quests = quests_of_every_campaign()
+    puzzles = puzzles_of_every_adventure()
 
     #then
-    @test [quest.title for quest in quests if quest.bonus === nothing] == String[]
+    @test [puzzle.title for puzzle in puzzles if puzzle.bonus === nothing] == String[]
     return nothing
 end
 
 function shouldDimTheInventoryCrownOnceTooManyPartsAreUsed()
     #given
-    workbench = Workbench(bonus_quest(Bonus("Few"; most_parts=1)))
+    workbench = Workbench(bonus_puzzle(Bonus("Few"; most_parts=1)))
     lit() = Wonderwerk.inventory_crown(workbench)
     at_start = lit()
 
@@ -329,8 +329,8 @@ end
 
 function shouldShowNoInventoryCrownWhenTheGoalDoesNotCountParts()
     #given
-    with_crown = Workbench(bonus_quest(Bonus("Touch"; crown=Point(100, 150))))
-    without = Workbench(bonus_quest(nothing))
+    with_crown = Workbench(bonus_puzzle(Bonus("Touch"; crown=Point(100, 150))))
+    without = Workbench(bonus_puzzle(nothing))
 
     #then
     @test Wonderwerk.inventory_crown(with_crown) === nothing
@@ -340,7 +340,7 @@ end
 
 # The sizes of the crown on the screen, frame by frame, after a run with this many parts.
 function crown_burst_sizes(placed)
-    game = game_for(bonus_quest(Bonus("Few"; most_parts=1)))
+    game = game_for(bonus_puzzle(Bonus("Few"; most_parts=1)))
     play_bonus!(game, placed)
     sizes = Float64[]
     for _ in 1:240
@@ -385,9 +385,9 @@ bonus_tests = [
     shouldNotEarnBonusWithoutSolvingOrWithoutOne,
     shouldStillEarnStarAfterSolvingWithoutIt,
     shouldRememberStarNextTime,
-    shouldReadBonusFromQuestFile,
+    shouldReadBonusFromPuzzleFile,
     shouldRejectBonusThatNoSolutionOrEverySolutionEarns,
-    shouldGiveEveryQuestABonus,
+    shouldGiveEveryPuzzleABonus,
     shouldDimTheInventoryCrownOnceTooManyPartsAreUsed,
     shouldShowNoInventoryCrownWhenTheGoalDoesNotCountParts,
     shouldGrowCrownOutOfTheScreenWhenTheBonusIsEarned,

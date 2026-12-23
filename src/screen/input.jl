@@ -54,7 +54,7 @@ function handle_keys!(game::Game, workbench::Workbench)
     is_key('Q') && act!(workbench, TURN_ANTICLOCKWISE)
     is_key('E') && act!(workbench, TURN_CLOCKWISE)
     is_key('X') && put_back!(workbench)
-    is_key('N') && next_quest!(game)
+    is_key('N') && next_puzzle!(game)
     return nothing
 end
 
@@ -75,7 +75,7 @@ function handle_input!(game::Game)
     workbench = game.workbench
     if workbench === nothing
         down = Raylib.is_key_down(Raylib.DOWN_ARROW) - Raylib.is_key_down(Raylib.UP_ARROW)
-        scroll_quests!(game, -LIST_WHEEL_STEP * Raylib.wheel().y + KEY_SCROLL * down)
+        scroll_puzzles!(game, -LIST_WHEEL_STEP * Raylib.wheel().y + KEY_SCROLL * down)
         point_at_list!(game, at, Raylib.is_down(Raylib.LEFT))
         point_at_preview!(game, at)
         Raylib.cursor(is_clickable(game, at) ? Raylib.HAND : Raylib.ARROW)

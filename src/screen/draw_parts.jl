@@ -88,7 +88,7 @@ end
 # Zoomed far out the flag stays big enough on the screen to find the goal by.
 flag_scale(view::View) = max(1.0, 0.7 / view.zoom)
 
-# Marks where the quest is won: a pole of `length` (negative is up) with a pennant at its end.
+# Marks where the puzzle is won: a pole of `length` (negative is up) with a pennant at its end.
 function draw_flag(foot::Point, length::Real, solved::Bool, view::View)
     tip = foot + Point(0, length)
     Raylib.line(foot, tip, 3.0 * flag_scale(view), DARK)

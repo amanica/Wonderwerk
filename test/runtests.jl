@@ -7,6 +7,7 @@ include("machine/basket_tests.jl")
 include("machine/brick_tests.jl")
 include("machine/rubble_tests.jl")
 include("machine/balloon_tests.jl")
+include("machine/prop_tests.jl")
 include("workbench/arranging_tests.jl")
 include("workbench/inventory_tests.jl")
 include("workbench/resizing_tests.jl")
@@ -21,8 +22,8 @@ include("workbench/speed_tests.jl")
 include("workbench/hint_tests.jl")
 include("workbench/brick_handling_tests.jl")
 include("workbench/overlap_tests.jl")
-include("quests/quest_tests.jl")
-include("quests/rating_tests.jl")
+include("puzzles/puzzle_tests.jl")
+include("puzzles/rating_tests.jl")
 include("progress_tests.jl")
 include("game_tests.jl")
 include("preview_tests.jl")
@@ -38,6 +39,7 @@ const ALL_TESTS = [
     brick_tests
     rubble_tests
     balloon_tests
+    prop_tests
     arranging_tests
     inventory_tests
     resizing_tests
@@ -52,7 +54,7 @@ const ALL_TESTS = [
     hint_tests
     brick_handling_tests
     overlap_tests
-    quest_tests
+    puzzle_tests
     rating_tests
     progress_tests
     game_tests

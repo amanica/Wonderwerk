@@ -8,11 +8,16 @@ end
 
 const WOOD_PICTURE = read_picture("wood.png")
 const STEEL_PICTURE = read_picture("steel.png")
-# Made from packaging/wonderwerk.svg.
-const ICON_PICTURE = read_picture("icon.png")
 
 struct Textures
     wood::Raylib.Texture
     steel::Raylib.Texture
+    backgrounds::Dict{String,Raylib.Texture}
+    props::Dict{String,Raylib.Texture}
 end
-Textures() = Textures(Raylib.load_texture(WOOD_PICTURE), Raylib.load_texture(STEEL_PICTURE))
+Textures() = Textures(
+    Raylib.load_texture(WOOD_PICTURE),
+    Raylib.load_texture(STEEL_PICTURE),
+    Dict{String,Raylib.Texture}(name => Raylib.load_texture(png) for (name, png) in BACKGROUND_PICTURES),
+    Dict{String,Raylib.Texture}(name => Raylib.load_texture(png) for (name, png) in PROP_PICTURES),
+)

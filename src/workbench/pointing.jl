@@ -171,7 +171,7 @@ end
 
 function is_fixed_at(workbench::Workbench, at::Point)
     contains(board(workbench.view), at) || return false
-    fixed, place = workbench.quest.fixed, to_world(workbench.view, at)
+    fixed, place = workbench.puzzle.fixed, to_world(workbench.view, at)
     return any(part -> touches(part, place), fixed.balls) ||
            any(part -> touches(part, place), fixed.ramps) ||
            any(part -> touches(part, place), fixed.seesaws) ||
@@ -186,22 +186,22 @@ function tooltip(workbench::Workbench, at::Point)
     zoom_action == ZOOM_IN && return "Zoom in (Ctrl + wheel up)"
     tool_at(workbench, at) == MAP && return "Click or drag to look there"
     tool_at(workbench, at) == MAP_EDGE && return "Drag to move the map"
-    crown = bonus_crown(workbench.quest.bonus)
+    crown = bonus_crown(workbench.puzzle.bonus)
     is_on_crown =
         crown !== nothing &&
         contains(board(workbench.view), at) &&
-        distance(to_world(workbench.view, at), crown) < crown_size(workbench.quest.bonus) + CROWN_ROOM
-    is_on_crown && return "Bonus: $(bonus_goal(workbench.quest.bonus))"
+        distance(to_world(workbench.view, at), crown) < crown_size(workbench.puzzle.bonus) + CROWN_ROOM
+    is_on_crown && return "Bonus: $(bonus_goal(workbench.puzzle.bonus))"
     is_on_parts_crown =
         inventory_crown(workbench) !== nothing &&
         has_control(workbench, INVENTORY) &&
         contains(INVENTORY_CROWN, to_panel(workbench, at))
-    is_on_parts_crown && return "Bonus: $(bonus_goal(workbench.quest.bonus))"
+    is_on_parts_crown && return "Bonus: $(bonus_goal(workbench.puzzle.bonus))"
     is_on_broken_crown =
         broken_count(workbench) !== nothing &&
         broken_crown(workbench) !== nothing &&
         contains(BROKEN_CROWN, at)
-    is_on_broken_crown && return "Bonus: $(bonus_goal(workbench.quest.bonus))"
+    is_on_broken_crown && return "Bonus: $(bonus_goal(workbench.puzzle.bonus))"
     in_panel = to_panel(workbench, at)
     if contains(PLAY_BUTTON, in_panel)
         can_pause(workbench) && return "Pause (SPACE)"

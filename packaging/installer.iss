@@ -49,7 +49,7 @@ begin
   Result := ExpandConstant('{param:UPDATE|no}') = 'yes';
 end;
 
-// Everything in the folder of saved games but the logs: the progress of each campaign.
+// Everything in the folder of saved games but the logs: the progress of each adventure.
 procedure DeleteProgress(Saves: String);
 var
   Found: TFindRec;

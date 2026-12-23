@@ -4,7 +4,7 @@ const STEPS = ("moved" => "Move", "turned" => "Turn", "started" => "Play")
 
 function game_with_hints()
     hints = join("[[hint]]\nuntil = \"$until\"\ntext = \"$text\"\n" for (until, text) in STEPS)
-    return open_game(quest_with(""; extra=hints))
+    return open_game(puzzle_with(""; extra=hints))
 end
 
 # Nobody touches anything, but the game goes on.
@@ -108,8 +108,8 @@ end
 # Who watches the machine has nothing to do.
 function shouldNotSwitchHintsWhileTheMachineMoves()
     #given
-    game = open_game(tall_quest())
-    Wonderwerk.carry_out!(game.workbench, first(game.workbench.quest.solutions))
+    game = open_game(tall_puzzle())
+    Wonderwerk.carry_out!(game.workbench, first(game.workbench.puzzle.solutions))
     start!(game.workbench)
     before = hint(game)
 
@@ -162,7 +162,7 @@ function shouldWaitAsLongAtFullSpeed()
     return nothing
 end
 
-function shouldKeepHintWithoutAnEndUntilTheQuestIsSolved()
+function shouldKeepHintWithoutAnEndUntilThePuzzleIsSolved()
     #given
     hints = """
         [[hint]]
@@ -171,7 +171,7 @@ function shouldKeepHintWithoutAnEndUntilTheQuestIsSolved()
         until = "moved"
         text = "Move"
         """
-    workbench = Workbench(quest_with(""; extra=hints))
+    workbench = Workbench(puzzle_with(""; extra=hints))
 
     #when
     foreach(done -> Wonderwerk.achieve!(workbench, done), instances(Wonderwerk.Progress))
@@ -182,7 +182,7 @@ function shouldKeepHintWithoutAnEndUntilTheQuestIsSolved()
 end
 
 hint_tests = [
-    shouldKeepHintWithoutAnEndUntilTheQuestIsSolved,
+    shouldKeepHintWithoutAnEndUntilThePuzzleIsSolved,
     shouldShowAnotherHintAfterAWhileWithoutInput,
     shouldKeepTheOtherHintWhenTheMouseMovesAgain,
     shouldNotSwitchHintsWhileThePlayerIsBusy,

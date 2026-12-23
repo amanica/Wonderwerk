@@ -43,7 +43,7 @@ can_update_itself() = is_packaged() && !isempty(update_file(ENV, Sys.iswindows()
 """
     update_text(is_packaged, can_update=false, stage=NOT_UPDATING, share=0.0)
 
-What the quest list says when a newer build is there, and how far updating to it is.
+What the puzzle list says when a newer build is there, and how far updating to it is.
 """
 function update_text(is_packaged::Bool, can_update::Bool=false, stage::UpdateStage=NOT_UPDATING, share::Real=0.0)
     is_packaged || return "New update landed! Restart to get it"
@@ -55,7 +55,7 @@ end
 
 update_text() = update_text(is_packaged(), can_update_itself(), UPDATE_STAGE[], UPDATE_SHARE[])
 
-"    should_restart(game, stage)\n\nWhether to close for the update: once it is downloaded, and not in the middle of a quest."
+"    should_restart(game, stage)\n\nWhether to close for the update: once it is downloaded, and not in the middle of a puzzle."
 should_restart(game::Game, stage::UpdateStage) = stage == DOWNLOADED && game.workbench === nothing
 
 "    click_update!()\n\nWhat a click on the news of an update does: update, or open the download page."

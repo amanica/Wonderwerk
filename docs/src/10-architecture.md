@@ -7,7 +7,7 @@ What is decided, and why.
 ```text
 screen, mouse, sound  (raylib)
         |
-game: parts, machine, puzzles, campaigns
+game: parts, machine, puzzles, adventures
         |
 physics interface
         |
@@ -21,10 +21,10 @@ Chipmunk adapter   (later perhaps: Box2D, or our own engine in Julia)
 |---|---|
 | `physics/` | the physics interface, and Chipmunk behind it |
 | `machine/` | the parts and the running machine |
-| `quests/` | quests, reading them from `quests/`, and checking that they are fair |
+| `puzzles/` | puzzles, reading them from `adventures/`, and checking that they are fair |
 | `workbench/` | arranging parts, buttons, hints, playing and pausing |
-| `progress.jl` | remembering what the player did in each quest |
-| `game.jl` | choosing a quest and going to the next |
+| `progress.jl` | remembering what the player did in each puzzle |
+| `game.jl` | choosing a puzzle and going to the next |
 | `screen/` | raylib, drawing, sounds, mouse and keys; only `raylib.jl` calls raylib |
 | `self_test.jl`, `command.jl` | the unattended check and the command line |
 
@@ -42,7 +42,7 @@ down as a whole, with a thin bar along its right edge. A long title, goal or bon
 and the inventory down; the drawing measures the words, as only it can, and the layout uses that.
 
 A small panel lies on top of the board, in its bottom right corner, with the zoom buttons, in every
-quest that has zooming. When the level does not fit, as once zoomed in, a minimap stands above them. Its border moves the whole panel, but never over a
+puzzle that has zooming. When the level does not fit, as once zoomed in, a minimap stands above them. Its border moves the whole panel, but never over a
 scroll bar. All planks look alike on the minimap, so that it gives nothing away.
 
 While the machine runs, the view then flies after a ball like a drone: the further the ball is
@@ -57,18 +57,18 @@ the others the view slowly picks it up again.
 
 At a higher speed the game takes more of the same steps for each frame, so a machine ends the same way.
 
-## The preview beside the quest list
+## The preview beside the puzzle list
 
-`src/preview.jl` keeps a workbench of its own for the room beside the list of quests (`preview_area`),
-fitted to show the whole level. It stands still for a moment, then runs the quest as it starts, without
-the player's changes, so it shows what the quest is like without how to solve it. Only open quests are shown, and the first locked one as a taste of what comes next. After
-`PREVIEW_SECONDS` the next of those follows; the quest under the mouse plays again instead. Drawing
+`src/preview.jl` keeps a workbench of its own for the room beside the list of puzzles (`preview_area`),
+fitted to show the whole level. It stands still for a moment, then runs the puzzle as it starts, without
+the player's changes, so it shows what the puzzle is like without how to solve it. Only open puzzles are shown, and the first locked one as a taste of what comes next. After
+`PREVIEW_SECONDS` the next of those follows; the puzzle under the mouse plays again instead. Drawing
 the level takes the top left of the board (`draw_level`), and is clipped to the preview.
 
 ## Help
 
-`src/help.jl` keeps whether the help shows (`is_helping`) on the game, so that it can cover the quest
-list and a quest alike. While it shows, the first click or ESC only closes it, and nothing under it reacts
+`src/help.jl` keeps whether the help shows (`is_helping`) on the game, so that it can cover the puzzle
+list and a puzzle alike. While it shows, the first click or ESC only closes it, and nothing under it reacts
 to the mouse or keys, so that it never changes a level by surprise. Its keys come from `help_rows`; the
 controls table in [Playing](15-playing.md) lists the same keys in more detail, so change both together.
 
@@ -114,7 +114,7 @@ the engine it was tested on, and changing engine means solving all puzzles again
 loading the C libraries by name, because the `_jll` packages could not be trimmed on Julia 1.13.
 The preference `bundled_libraries`, set only in `packaging/Project.toml`, switches to loading by
 name. It also sets `IS_TRIMMED`, which leaves out what cannot be trimmed and the packaged game does
-not need, such as reading the quest files again.
+not need, such as reading the puzzle files again.
 
 ### The single file
 
@@ -137,9 +137,14 @@ machine has no graphics card, and Windows' own OpenGL cannot draw the game, so t
 next to the game there, at a fixed version with its checksum. The old Mesa that comes with Julia's
 packages could not draw there either.
 
+The compiler gives `wonderwerk.exe` no icon, so `package-windows.jl` puts `packaging/wonderwerk.ico`
+into it with [rcedit](https://github.com/electron/rcedit), at a fixed version with its checksum. The
+window's own icon, as in the taskbar, is rendered from `packaging/wonderwerk.svg` while the game
+compiles, like the backgrounds (see [Pictures](40-pictures.md)).
+
 ### Asking GitHub for a newer build
 
-On the quest list the game asks GitHub, at most once an hour, which commit the newest build is from, and
+On the puzzle list the game asks GitHub, at most once an hour, which commit the newest build is from, and
 offers a link when it is another. Julia's `Downloads` and `HTTP.jl` cannot be trimmed on Julia 1.13:
 they call functions they only know at run time (`invokelatest`, fields typed `Function`). So
 `src/asking.jl` calls libcurl itself, through the multi interface, a little in each frame. The packaged
@@ -150,7 +155,7 @@ game carries libcurl and what it needs from Julia's own folder (`packaging/copy-
 
 A click on the news of a newer build makes the packaged game download it the same way
 (`src/updating.jl`), into a `.part` file that is renamed once complete, so that half a download is never
-installed. Once it is there and the player is on the quest list, the game closes with code 75
+installed. Once it is there and the player is on the puzzle list, the game closes with code 75
 (`UPDATING`):
 
 - On Linux the launcher, which `bin/package.sh` writes, tells the game where to put it
@@ -171,7 +176,7 @@ made of links stretch badly under heavy loads, so they are for light things and 
 
 ## Remembering what the player did
 
-Each quest the player has played has its own file, `~/.wonderwerk/<campaign>/<quest>.txt`, named
+Each puzzle the player has played has its own file, `~/.wonderwerk/<adventure>/<puzzle>.txt`, named
 after the titles in lower case with dashes. It has one `key value` per line, which a person can read:
 
 ```text
@@ -189,22 +194,22 @@ runs_to_crown 0
 check 1a2b3c4d5e6f7a8b
 ```
 
-`seconds` is how long the quest was open and `runs` how often its machine was started; the same is
+`seconds` is how long the puzzle was open and `runs` how often its machine was started; the same is
 noted when it was first solved and when its crown was first earned (0 until then). These show how
-hard players find a quest. The last line is a check of all the others: a file that was changed by hand
-is ignored, and the quest starts afresh. Anyone can read how the check is made, so it only stops casual
+hard players find a puzzle. The last line is a check of all the others: a file that was changed by hand
+is ignored, and the puzzle starts afresh. Anyone can read how the check is made, so it only stops casual
 changes; without a secret, which open source cannot keep, nothing stops more.
 
 The puzzle hash covers the size of the world and all parts with their positions, and no words; the
-bonus hash also covers the bonus goal. So a quest has to be solved again only if the puzzle itself
+bonus hash also covers the bonus goal. So a puzzle has to be solved again only if the puzzle itself
 changed, and its crown earned again only if the bonus goal changed. A file whose puzzle hash does not
 match is ignored. Older versions kept lists of hashes in `solved`, `crowned` (once `starred`) and
-`tried`; the game moves them into the quest files and removes them. A new kind of part, or a new property of one, has
+`tried`; the game moves them into the puzzle files and removes them. A new kind of part, or a new property of one, has
 to be added to `numbers` in `progress.jl`; doing that for an existing kind changes the hashes.
 
 ## Later
 
 - **Materials:** steel is hard and wood is not, which only matters to a falling brick. They could also get
   their own weight, bounce and grip, so that what a part looks like tells the player what it does.
-- **Level editor:** the workbench with every part movable, saving the same quest files. It needs a
-  quest reader in the packaged game, which now reads quests only while it is compiled.
+- **Level editor:** the workbench with every part movable, saving the same puzzle files. It needs a
+  puzzle reader in the packaged game, which now reads puzzles only while it is compiled.

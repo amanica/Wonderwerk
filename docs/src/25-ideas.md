@@ -1,17 +1,17 @@
 # Ideas
 
-New parts and quest ideas that came up along the way, kept for when a campaign has a place for them.
-Once one is used, it moves to [Campaigns](20-campaigns.md).
+New parts and puzzle ideas that came up along the way, kept for when an adventure has a place for them.
+Once one is used, it moves to [Adventures](20-adventures.md).
 
 ## Parts
 
 - **Heavy ball**, like a bowling ball. A normal ball is far too light to push a brick off a ledge or
   tip one over, so a heavy one opens chain reactions where a ball sets a brick going.
-- **Rope, pulley, belt**: one at a time, each with its own quest.
+- **Rope, pulley, belt**: one at a time, each with its own puzzle.
 - **Shorter bricks** made by the player, not only the half bricks the inventory gives.
 - **Spikes the player can place**, to pop a balloon on purpose.
 
-## Quests
+## Puzzles
 
 - **Knock it over**: a heavy ball rolls into a brick standing on its end at the edge of a ledge, and
   it falls onto something below.
@@ -25,17 +25,17 @@ Once one is used, it moves to [Campaigns](20-campaigns.md).
   down. "Shut tight" uses it to hold a gate shut; it could as well hold up a lid, a bridge
   or a trapdoor.
 - **A bank shot**: a ramp as a backboard that sends a hard throw back down. "Shut tight" uses
-  a gently sloped one for its crown; a quest could be built around it.
+  a gently sloped one for its crown; a puzzle could be built around it.
 - **Timed gates**: "The gate" has one. Learned: a seesaw end that dips into the ball's lane blocks it
   only when the ball meets it from outside, as that pushes the seesaw against its stop; met from under
   the seesaw, the ball lifts the end and gets through. A second seesaw could make a longer sequence of
   drops.
-- **Obstacles in a building quest** that make it harder without letting the player skip
+- **Obstacles in a building puzzle** that make it harder without letting the player skip
   interleaving the bricks.
 
 ## Decoys
 
-Parts that look useful but are not, so that the way to solve a quest is less obvious. "Shut tight"
+Parts that look useful but are not, so that the way to solve a puzzle is less obvious. "Shut tight"
 already has hints that ask instead of tell, a spare ramp, and a look-alike seesaw whose balloon pops
 easily but opens nothing. Not used yet:
 
@@ -44,22 +44,24 @@ easily but opens nothing. Not used yet:
 
 ## Screens
 
-- Quests open when the mouse button is let go instead of pressed, so that the list can be dragged.
+- Puzzles open when the mouse button is let go instead of pressed, so that the list can be dragged.
 - A yellow or orange goal flag, so that a red one is not mistaken for the ball.
-- Small movements: buttons that grow under the mouse, a fade between the quest list and a quest,
-  a banner that slides in when a quest is solved.
-- Dust when a brick breaks, shreds when a balloon pops, sparkles when a quest is solved.
+- Small movements: buttons that grow under the mouse, a fade between the puzzle list and a puzzle,
+  a banner that slides in when a puzzle is solved.
+- Dust when a brick breaks, shreds when a balloon pops, sparkles when a puzzle is solved.
 - A faint paper grid or darker corners on the board.
 - Fewer colours, now that some are nearly the same.
 - A level editor.
+- Kermis, a day at the fair, as a later theme: ring-toss buckets, the balloon stand, the gate at
+  closing time.
 
-## Rating the quests
+## Rating the puzzles
 
-`difficulty` gives each quest a percentage. Whatever else turns out to make a quest hard goes into it
+`difficulty` gives each puzzle a percentage. Whatever else turns out to make a puzzle hard goes into it
 as one more factor, for instance:
 
 - how few random arrangements of the inventory solve it (the cheat searches used while designing
-  quests are a start; a few minutes per quest, so not in every test run);
+  puzzles are a start; a few minutes per puzzle, so not in every test run);
 - how much wiggle room its solutions have beyond what is asked;
 - timing: parts that have to land or meet at the right moment.
 - how much there is to search in a big world: faults that only show up close, as in "The long way
@@ -67,9 +69,9 @@ as one more factor, for instance:
 
 ## Players' stats
 
-Each quest file in `~/.wonderwerk` notes how long a player battled with a quest, and how many runs it
-took to solve it and to earn its crown. Gathered from many players, that shows which quests are hard
-and where the campaign is out of order, and could become a factor in `difficulty`. Ways to gather it,
+Each puzzle file in `~/.wonderwerk` notes how long a player battled with a puzzle, and how many runs it
+took to solve it and to earn its crown. Gathered from many players, that shows which puzzles are hard
+and where the adventure is out of order, and could become a factor in `difficulty`. Ways to gather it,
 always by the player's choice and without names:
 
 - **Copy by hand:** for now, copy the folder from the computers the kids play on.

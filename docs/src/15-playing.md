@@ -1,16 +1,16 @@
 # Playing
 
 How the game behaves, in more detail than the README. How it is built is in
-[Developing](35-developing.md) and [Architecture](10-architecture.md). In the game, the **?** button in a quest, the
-**Help** button on the quest list, or H or F1 show the controls.
+[Developing](35-developing.md) and [Architecture](10-architecture.md). In the game, the **?** button in a puzzle, the
+**Help** button on the puzzle list, or H or F1 show the controls.
 
-## Quests
+## Puzzles
 
-Each quest has a goal, mostly to get the ball into the basket, and an inventory of parts to do it with.
-Quests open one after another: a quest opens once all before it are solved.
+Each puzzle has a goal, mostly to get the ball into the basket, and an inventory of parts to do it with.
+Puzzles open one after another: a puzzle opens once all before it are solved.
 
-Where the window has room, a level plays by itself beside the list of quests, one after another, as it
-is before anything is changed: the open quests and the next locked one. Pointing at one of those shows it.
+Where the window has room, a level plays by itself beside the list of puzzles, one after another, as it
+is before anything is changed: the open puzzles and the next locked one. Pointing at one of those shows it.
 
 ## Parts
 
@@ -45,21 +45,21 @@ the view stays where you point. In large levels a slider makes time go up to eig
 | BACKSPACE | start the level over |
 | Q, E | turn the plank or brick under the mouse, or else the selected one, anticlockwise, clockwise |
 | X | put the part under the mouse, or else the selected one, in the inventory |
-| N | next quest |
-| ESC | close the help, or else go back to the quests |
+| N | next puzzle |
+| ESC | close the help, or else go back to the puzzles |
 | H, F1 | show or hide the help; any click also hides it |
-| mouse wheel, arrow keys | scroll the list of quests (or drag its bar), or the level when it is larger than the window; Shift and the wheel go sideways. The scroll bars and the empty space can be dragged too. Over the panel on the right, the wheel scrolls that when the window is short |
+| mouse wheel, arrow keys | scroll the list of puzzles (or drag its bar), or the level when it is larger than the window; Shift and the wheel go sideways. The scroll bars and the empty space can be dragged too. Over the panel on the right, the wheel scrolls that when the window is short |
 | Ctrl and mouse wheel, Ctrl+0 | zoom, show the whole level; also with the buttons under the minimap. When zoomed in, click or drag on the minimap to look elsewhere; drag its border to move it with the buttons |
 
 ## Progress
 
-What you did in each quest (solved, crowned, how long and how many tries) is remembered in
-`~/.wonderwerk`, one file per quest. Delete that folder to start afresh.
+What you did in each puzzle (solved, crowned, how long and how many tries) is remembered in
+`~/.wonderwerk`, one file per puzzle. Delete that folder to start afresh.
 
 ## Updates
 
-The quest list shows which version runs. When there is a newer one, it says so. In the downloaded game,
-click that to update: it downloads while you play on, and once you are back on the list of quests it
+The puzzle list shows which version runs. When there is a newer one, it says so. In the downloaded game,
+click that to update: it downloads while you play on, and once you are back on the list of puzzles it
 closes, installs the new version and starts it. Playing from source, start the game again to get it.
 
 ## Uninstalling

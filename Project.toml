@@ -4,7 +4,7 @@ version = "0.1.0"
 authors = ["Marius Kruger"]
 
 [workspace]
-projects = ["test", "docs", "packaging"]
+projects = ["test", "docs", "packaging", "pictures"]
 
 [deps]
 Chipmunk_jll = "d4d167ca-650b-5bdd-911d-0fc9b8119a40"

@@ -36,12 +36,12 @@ function rewind!(workbench::Workbench)
     return nothing
 end
 
-"    start_over!(workbench)\n\nUndo all changes: every part goes back to where the quest has it."
+"    start_over!(workbench)\n\nUndo all changes: every part goes back to where the puzzle has it."
 function start_over!(workbench::Workbench)
     stop!(workbench)
     workbench.before_start_over = (workbench.placed, workbench.inventory)
-    workbench.placed = copy.(workbench.quest.movable)
-    workbench.inventory = copy.(workbench.quest.inventory)
+    workbench.placed = copy.(workbench.puzzle.movable)
+    workbench.inventory = copy.(workbench.puzzle.inventory)
     workbench.held = nothing
     workbench.press = nothing
     workbench.pointed = nothing
@@ -53,9 +53,9 @@ end
 
 "    rewind_or_undo!(workbench)\n\nRewind; right after starting over, bring back what was built before."
 function rewind_or_undo!(workbench::Workbench)
-    before, quest = workbench.before_start_over, workbench.quest
+    before, puzzle = workbench.before_start_over, workbench.puzzle
     workbench.before_start_over = nothing
-    is_untouched = changed_parts(workbench) == 0 && length(workbench.inventory) == length(quest.inventory)
+    is_untouched = changed_parts(workbench) == 0 && length(workbench.inventory) == length(puzzle.inventory)
     if before === nothing || is_running(workbench) || !is_untouched
         stop!(workbench)
         return nothing
@@ -74,7 +74,7 @@ end
 
 "    broken_crown(workbench)\n\nWhether the crown beside the broken count is lit; nothing without a goal of breaking bricks."
 function broken_crown(workbench::Workbench)
-    bonus, machine = workbench.quest.bonus, workbench.machine
+    bonus, machine = workbench.puzzle.bonus, workbench.machine
     (bonus === nothing || bonus.broken_bricks == 0) && return nothing
     return machine !== nothing && machine.broken_bricks >= bonus.broken_bricks
 end
@@ -98,9 +98,9 @@ function is_solved(workbench::Workbench)
     return machine !== nothing && is_solved(machine)
 end
 
-"    has_earned_bonus(workbench)\n\nWhether this run solved the quest and met its bonus goal too."
+"    has_earned_bonus(workbench)\n\nWhether this run solved the puzzle and met its bonus goal too."
 function has_earned_bonus(workbench::Workbench)
-    bonus, machine = workbench.quest.bonus, workbench.machine
+    bonus, machine = workbench.puzzle.bonus, workbench.machine
     (bonus === nothing || machine === nothing || !is_solved(machine)) && return false
     touched = bonus.crown === nothing || machine.has_touched_crown
     broke = machine.broken_bricks >= bonus.broken_bricks
@@ -114,21 +114,21 @@ Whether the crown beside the inventory is lit: true while the player has used no
 goal allows. Nothing when the goal does not count parts.
 """
 function inventory_crown(workbench::Workbench)
-    bonus = workbench.quest.bonus
+    bonus = workbench.puzzle.bonus
     (bonus === nothing || bonus.most_parts == typemax(Int)) && return nothing
     return changed_parts(workbench) <= bonus.most_parts
 end
 
 function with_crown(machine::Machine, workbench::Workbench)
-    machine.crown = bonus_crown(workbench.quest.bonus)
-    machine.is_crown_for_bricks = is_crown_for_bricks(workbench.quest.bonus)
-    machine.crown_size = crown_size(workbench.quest.bonus)
+    machine.crown = bonus_crown(workbench.puzzle.bonus)
+    machine.is_crown_for_bricks = is_crown_for_bricks(workbench.puzzle.bonus)
+    machine.crown_size = crown_size(workbench.puzzle.bonus)
     return machine
 end
 
-# Parts from the inventory, and parts that are no longer as the quest has them.
+# Parts from the inventory, and parts that are no longer as the puzzle has them.
 function changed_parts(workbench::Workbench)
-    original = workbench.quest.movable
+    original = workbench.puzzle.movable
     return count(workbench.placed) do named
         index = findfirst(other -> other.name == named.name, original)
         return index === nothing || numbers(original[index].part) != numbers(named.part)

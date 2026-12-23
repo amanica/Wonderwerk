@@ -1,4 +1,4 @@
-# Confetti falls over the window when a quest is solved. Where each piece is depends only on the time.
+# Confetti falls over the window when a puzzle is solved. Where each piece is depends only on the time.
 
 struct Confetto
     # On the screen.

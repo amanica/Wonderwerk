@@ -1,4 +1,4 @@
-brick_quest() = read_quest("""
+brick_puzzle() = read_puzzle("""
     title = "T"
     goal = "G"
     [[fixed]]
@@ -18,7 +18,7 @@ loose_brick(workbench) = first(visible_parts(workbench).bricks)
 
 function shouldReadBrickWithItsAngle()
     #given
-    brick = loose_brick(Workbench(brick_quest()))
+    brick = loose_brick(Workbench(brick_puzzle()))
 
     #then
     @test (brick.x, brick.y) == (300, 400)
@@ -28,7 +28,7 @@ end
 
 function shouldTakeBrickFromTheInventory()
     #given
-    workbench = Workbench(brick_quest())
+    workbench = Workbench(brick_puzzle())
     boxes = shown_boxes(workbench)
     @test length(boxes) == 1
 
@@ -81,7 +81,7 @@ end
 
 function shouldOfferToTurnBrick()
     #given
-    workbench = Workbench(brick_quest())
+    workbench = Workbench(brick_puzzle())
 
     #when
     hover!(workbench, to_screen(workbench.view, Point(300, 400)))
@@ -112,8 +112,8 @@ end
 
 function shouldChangeHashWhenBrickChanges()
     #given
-    with_bricks(fixed, movable) = Quest("T", "G"; fixed, movable=["brick" => movable])
-    quests = [
+    with_bricks(fixed, movable) = Puzzle("T", "G"; fixed, movable=["brick" => movable])
+    puzzles = [
         with_bricks([Floor(6)], Brick(100, 100, 0)),
         with_bricks([Floor(6)], Brick(101, 100, 0)),
         with_bricks([Floor(6)], Brick(100, 100, 1)),
@@ -121,7 +121,7 @@ function shouldChangeHashWhenBrickChanges()
     ]
 
     #then
-    @test allunique(quest_hash.(quests))
+    @test allunique(puzzle_hash.(puzzles))
     return nothing
 end
 
@@ -154,7 +154,7 @@ end
 
 function shouldReadBrickThatIsShorter()
     #given
-    quest = read_quest("""
+    puzzle = read_puzzle("""
         title = "T"
         goal = "G"
         [[movable]]
@@ -165,7 +165,7 @@ function shouldReadBrickThatIsShorter()
         """)
 
     #then
-    @test loose_brick(Workbench(quest)).length == 40
+    @test loose_brick(Workbench(puzzle)).length == 40
     return nothing
 end
 
@@ -185,10 +185,10 @@ end
 
 function shouldChangeHashWhenBrickIsShorter()
     #given
-    with(brick) = Quest("T", "G"; movable=["brick" => brick])
+    with(brick) = Puzzle("T", "G"; movable=["brick" => brick])
 
     #then
-    @test quest_hash(with(Brick(300, 400, 0, 40))) != quest_hash(with(Brick(300, 400, 0)))
+    @test puzzle_hash(with(Brick(300, 400, 0, 40))) != puzzle_hash(with(Brick(300, 400, 0)))
     return nothing
 end
 

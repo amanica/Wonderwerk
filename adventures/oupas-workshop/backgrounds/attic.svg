@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1200" viewBox="0 0 1800 1200">
+<rect width="1800" height="1200" fill="#e7d6b8"/>
+<!-- the roof slopes in from both sides -->
+<path d="M0 0 h520 l-520 700 z" fill="#c7a57c"/><path d="M1800 0 h-520 l520 700 z" fill="#c7a57c"/>
+<!-- round window -->
+<circle cx="900" cy="330" r="150" fill="#8a6a48"/><circle cx="900" cy="330" r="126" fill="#dbe9ee"/>
+<path d="M900 204 v252 M774 330 h252" stroke="#8a6a48" stroke-width="14"/>
+<path d="M800 420 q60 -40 120 -10 q50 20 90 -20 v40 q-60 70 -210 30 z" fill="#c4d6c2"/>
+<path d="M150 360 q750 160 1500 0" fill="none" stroke="#8a6a48" stroke-width="4"/>
+<path d="M177 370 l40 0 l-20 46 z" fill="#d98b76"/><path d="M271 387 l40 0 l-20 46 z" fill="#e3c26a"/><path d="M364 402 l40 0 l-20 46 z" fill="#86b0c9"/><path d="M458 415 l40 0 l-20 46 z" fill="#9cc095"/><path d="M552 425 l40 0 l-20 46 z" fill="#d98b76"/><path d="M646 432 l40 0 l-20 46 z" fill="#e3c26a"/><path d="M739 437 l40 0 l-20 46 z" fill="#86b0c9"/><path d="M833 440 l40 0 l-20 46 z" fill="#9cc095"/><path d="M927 440 l40 0 l-20 46 z" fill="#d98b76"/><path d="M1021 437 l40 0 l-20 46 z" fill="#e3c26a"/><path d="M1114 432 l40 0 l-20 46 z" fill="#86b0c9"/><path d="M1208 425 l40 0 l-20 46 z" fill="#9cc095"/><path d="M1302 415 l40 0 l-20 46 z" fill="#d98b76"/><path d="M1396 402 l40 0 l-20 46 z" fill="#e3c26a"/><path d="M1489 387 l40 0 l-20 46 z" fill="#86b0c9"/><path d="M1583 370 l40 0 l-20 46 z" fill="#9cc095"/>
+<!-- boxes, a trunk and an old rocking horse -->
+<g stroke="#a3825a" stroke-width="5">
+ <rect x="60" y="900" width="230" height="200" fill="#cfae84"/><path d="M60 960 h230" />
+ <rect x="110" y="780" width="160" height="120" fill="#d8bb92"/>
+ <rect x="1430" y="930" width="300" height="170" rx="16" fill="#9e7553"/><path d="M1430 990 h300"/><rect x="1560" y="975" width="40" height="30" fill="#d9b25a"/>
+</g>
+<g fill="#b68d64"><path d="M1250 1090 q90 40 180 0" stroke="#8a6a48" stroke-width="12" fill="none"/>
+<rect x="1290" y="960" width="90" height="70" rx="20"/><path d="M1370 970 l40 -60 l20 10 l-20 60 z"/><path d="M1300 1030 l-10 60 M1370 1030 l10 60" stroke="#8a6a48" stroke-width="10"/></g>
+<!-- floorboards -->
+<rect x="0" y="1100" width="1800" height="100" fill="#b48c63"/>
+<g stroke="#9b7550" stroke-width="4"><line x1="0" y1="1100" x2="0" y2="1200"/><line x1="180" y1="1100" x2="180" y2="1200"/><line x1="360" y1="1100" x2="360" y2="1200"/><line x1="540" y1="1100" x2="540" y2="1200"/><line x1="720" y1="1100" x2="720" y2="1200"/><line x1="900" y1="1100" x2="900" y2="1200"/><line x1="1080" y1="1100" x2="1080" y2="1200"/><line x1="1260" y1="1100" x2="1260" y2="1200"/><line x1="1440" y1="1100" x2="1440" y2="1200"/><line x1="1620" y1="1100" x2="1620" y2="1200"/></g>
+</svg>

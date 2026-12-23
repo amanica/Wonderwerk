@@ -1,14 +1,14 @@
-# Plays the first quest through raylib's own input, to check the game on any computer.
+# Plays the first puzzle through raylib's own input, to check the game on any computer.
 
 const SELF_TEST_FRAMES = 660
 
-# Chooses the first quest, drags one part to where it solves the quest, and presses SPACE.
+# Chooses the first puzzle, drags one part to where it solves the puzzle, and presses SPACE.
 # `from` and `to` are in the world.
 function pretend_to_play(game::Game, frame::Int, from::Point, to::Point)
     workbench = game.workbench
     point_at(p) = workbench === nothing || Raylib.pretend_mouse(to_screen(workbench.view, p))
     if frame == 10
-        Raylib.pretend_mouse(middle_of(quest_card(1)))
+        Raylib.pretend_mouse(middle_of(puzzle_card(1)))
     elseif frame == 12 || frame == 32
         Raylib.pretend_press(Raylib.LEFT)
     elseif frame == 14 || frame == 53
@@ -28,7 +28,7 @@ function report(what::String, worked::Bool)
     return worked
 end
 
-"    self_test(picture)\n\nPlay the first quest unattended. Saves a picture unless `picture` is empty. Returns whether all\nwent well."
+"    self_test(picture)\n\nPlay the first puzzle unattended. Saves a picture unless `picture` is empty. Returns whether all\nwent well."
 function self_test(picture::String)
     open_window("Wonderwerk self-test")
     report("window", Raylib.is_window_ready()) || return false
@@ -36,9 +36,9 @@ function self_test(picture::String)
     game = Game(; folder)
     speaker = Speaker()
     textures = Textures()
-    quest = first(game.campaign.quests)
-    step = first(first(quest.solutions).steps)
-    from = middle(quest.movable[find(quest.movable, step.part)].part)
+    puzzle = first(game.adventure.puzzles)
+    step = first(first(puzzle.solutions).steps)
+    from = middle(puzzle.movable[find(puzzle.movable, step.part)].part)
     heard = false
     saved = isempty(picture)
     for frame in 1:SELF_TEST_FRAMES
@@ -52,7 +52,7 @@ function self_test(picture::String)
     dragged =
         workbench !== nothing &&
         any(n -> n.name == step.part && distance(middle(n.part), step.to) < 2, workbench.placed)
-    remembered = load_record(folder, game.campaign, quest).solved
+    remembered = load_record(folder, game.adventure, puzzle).solved
     rm(folder; recursive=true, force=true)
     has_sound = Raylib.has_sound()
     Raylib.close_window()
@@ -61,7 +61,7 @@ function self_test(picture::String)
     println(Core.stdout, "newest build: ", isempty(NEWEST[]) ? "no answer" : NEWEST[])
     results = (
         report("mouse", dragged),
-        report("quest solved", is_done(game, 1)),
+        report("puzzle solved", is_done(game, 1)),
         report("progress saved", remembered),
         isempty(picture) || report("picture", saved),
         has_sound ? report("sound", heard) : report("sound device", false),

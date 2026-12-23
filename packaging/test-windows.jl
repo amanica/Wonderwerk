@@ -35,7 +35,7 @@ end
 
 function check(lines::Vector{String})
     foreach(println, lines)
-    needed = ("window", "mouse", "quest solved", "progress saved", "picture")
+    needed = ("window", "mouse", "puzzle solved", "progress saved", "picture")
     missed = [name for name in needed if !("$name: ok" in lines)]
     isempty(missed) || error("the self-test failed: ", join(missed, ", "))
     # Build machines have no sound card.

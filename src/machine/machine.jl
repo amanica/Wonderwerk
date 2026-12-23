@@ -12,6 +12,7 @@ struct Layout
     balloons::Vector{Balloon}
     openings::Vector{Opening}
     spikes::Vector{Spikes}
+    props::Vector{Prop}
 end
 
 Layout(parts::AbstractVector{<:Part}) = Layout(
@@ -24,6 +25,7 @@ Layout(parts::AbstractVector{<:Part}) = Layout(
     Balloon[copy(p) for p in parts if p isa Balloon],
     Opening[p for p in parts if p isa Opening],
     Spikes[p for p in parts if p isa Spikes],
+    Prop[p for p in parts if p isa Prop],
 )
 
 Base.copy(l::Layout) = Layout(
@@ -36,6 +38,7 @@ Base.copy(l::Layout) = Layout(
     copy.(l.balloons),
     copy(l.openings),
     copy(l.spikes),
+    copy(l.props),
 )
 
 "A contraption: the parts and where they are now."
@@ -91,6 +94,15 @@ function Machine(parts::Layout, world::World)
     for spikes in parts.spikes
         from, to = spike_points(spikes)
         add_surface!(world, from + SPIKES_MIDDLE, to + SPIKES_MIDDLE)
+    end
+    for prop in parts.props
+        prop.is_solid || continue
+        # Surfaces are thick, so the lines lie half a thickness inside the picture's edges.
+        inset = min(THICKNESS / 2, prop.width / 2, prop.height / 2)
+        sides = corners(Prop(prop.x, prop.y + inset, prop.width - 2inset, prop.height - 2inset, prop.picture, true))
+        for k in 1:4
+            add_surface!(world, sides[k], sides[mod1(k + 1, 4)], false)
+        end
     end
     balloon_bodies = Int[add_balloon!(world, middle(b), b.radius) for b in parts.balloons]
     ball_bodies = Int[add_ball!(world, middle(b), b.angle, b.radius) for b in parts.balls]

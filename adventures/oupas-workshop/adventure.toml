@@ -1,0 +1,9 @@
+title = "Oupa's workshop"
+
+# What a puzzle unlocks for itself and every puzzle after it.
+[unlocks]
+01-oupas-lost-marbles = ["turning"]
+02-bridge-the-gap = ["inventory"]
+09-the-long-way-down = ["speeding", "zooming"]
+# From here on parts have to be placed more precisely.
+10-up-the-chimney = ["precision"]

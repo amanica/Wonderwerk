@@ -1,6 +1,6 @@
 # A level ramp from x = 300 to x = 500, with handles just past both ends.
 resizable_workbench() = Workbench(
-    Quest(
+    Puzzle(
         "T",
         "G";
         fixed=[Floor(6), Ball(700, 300, 18)],
@@ -122,7 +122,7 @@ function shouldReadSolutionThatResizes()
         """
 
     #when
-    step = only(only(read_quest(text).solutions).steps)
+    step = only(only(read_puzzle(text).solutions).steps)
 
     #then
     @test step.kind == RESIZE
@@ -134,25 +134,25 @@ end
 function shouldRejectSolutionWithImpossibleLength()
     #given
     solutions = [Solution("S", [Step(RESIZE, "ramp"; length=5000)])]
-    quest = Quest(
+    puzzle = Puzzle(
         "T", "G"; fixed=[Floor(6)], movable=["ramp" => Ramp(400, 300, 0, 200)], solutions
     )
 
     #when
-    found = problems(quest)
+    found = problems(puzzle)
 
     #then
     @test mentions(found, "cannot be reached")
     return nothing
 end
 
-function shouldHaveQuestThatNeedsResizing()
+function shouldHavePuzzleThatNeedsResizing()
     #given
-    quests = first(campaigns()).quests
+    puzzles = first(adventures()).puzzles
     resizes(solution) = any(step -> step.kind == RESIZE, solution.steps)
 
     #then
-    @test any(quest -> all(resizes, quest.solutions), quests)
+    @test any(puzzle -> all(resizes, puzzle.solutions), puzzles)
     return nothing
 end
 
@@ -164,5 +164,5 @@ resizing_tests = [
     shouldRewindWhenPlankIsResizedWhileRunning,
     shouldReadSolutionThatResizes,
     shouldRejectSolutionWithImpossibleLength,
-    shouldHaveQuestThatNeedsResizing,
+    shouldHavePuzzleThatNeedsResizing,
 ]

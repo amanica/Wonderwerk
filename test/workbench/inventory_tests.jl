@@ -1,10 +1,10 @@
-quest_with_one_spare_ramp() = Quest(
+puzzle_with_one_spare_ramp() = Puzzle(
     "Test", "Any goal"; fixed=[Floor(6), Ramp(600, 300, 0, 100)], inventory=["ramp" => Ramp(0, 0, -0.2, 150)]
 )
 
 function shouldTakePartFromInventoryAndDragIt()
     #given
-    workbench = Workbench(quest_with_one_spare_ramp())
+    workbench = Workbench(puzzle_with_one_spare_ramp())
 
     #when
     take!(workbench, 1, Point(100, 500))
@@ -20,7 +20,7 @@ end
 
 function shouldPutHeldPartBackInInventory()
     #given
-    workbench = Workbench(quest_with_one_spare_ramp())
+    workbench = Workbench(puzzle_with_one_spare_ramp())
     take!(workbench, 1, Point(100, 500))
 
     #when
@@ -34,7 +34,7 @@ end
 
 function shouldRewindWhenPartIsTakenWhileRunning()
     #given
-    workbench = Workbench(quest_with_one_spare_ramp())
+    workbench = Workbench(puzzle_with_one_spare_ramp())
     start!(workbench)
 
     #when
@@ -48,7 +48,7 @@ end
 
 function shouldNotMoveFixedParts()
     #given
-    workbench = Workbench(quest_with_one_spare_ramp())
+    workbench = Workbench(puzzle_with_one_spare_ramp())
 
     #when
     grab!(workbench, Point(600, 300))
@@ -63,7 +63,7 @@ end
 
 function shouldPutPartBackWhenDroppedOutsideTheBoard()
     #given
-    workbench = Workbench(quest_with_one_spare_ramp())
+    workbench = Workbench(puzzle_with_one_spare_ramp())
     take!(workbench, 1, Point(100, 500))
     release!(workbench)
 
@@ -77,7 +77,7 @@ function shouldPutPartBackWhenDroppedOutsideTheBoard()
     return nothing
 end
 
-quest_with_many_spares() = Quest(
+puzzle_with_many_spares() = Puzzle(
     "Test",
     "Any goal";
     fixed=[Floor(6)],
@@ -101,7 +101,7 @@ end
 
 function shouldShowEachKindOnceWithItsNumber()
     #given
-    workbench = Workbench(quest_with_many_spares())
+    workbench = Workbench(puzzle_with_many_spares())
 
     #then
     @test contents(workbench) == [Ramp => 2, Seesaw => 1, Ball => 1]
@@ -112,7 +112,7 @@ function shouldShowHalfBricksApartFromWholeOnes()
     #given
     half() = Brick(0, 0, 0, 40)
     inventory = ["a" => Brick(0, 0, 0), "b" => half(), "c" => Brick(0, 0, 0), "d" => half()]
-    workbench = Workbench(Quest("T", "G"; fixed=[Floor(6)], inventory))
+    workbench = Workbench(Puzzle("T", "G"; fixed=[Floor(6)], inventory))
 
     #when
     boxes = shown_boxes(workbench)
@@ -124,7 +124,7 @@ end
 
 function shouldTakeOneOfItsKindAtATime()
     #given
-    workbench = Workbench(quest_with_many_spares())
+    workbench = Workbench(puzzle_with_many_spares())
 
     #when
     click_box!(workbench, Ramp)
@@ -145,7 +145,7 @@ end
 # Last in, first out, so that taking a part back undoes putting it away.
 function shouldGiveBackThePartThatWasPutAwayLast()
     #given
-    workbench = Workbench(quest_with_many_spares())
+    workbench = Workbench(puzzle_with_many_spares())
     take!(workbench, 1, Point(400, 300))
     release!(workbench)
     turn!(workbench, Point(400, 300), 3)
@@ -164,7 +164,7 @@ end
 
 # Three kinds of parts, in a window too short for them all, with the whole level in sight.
 function crowded_workbench()
-    workbench = Workbench(quest_with_many_spares())
+    workbench = Workbench(puzzle_with_many_spares())
     resize!(workbench.view, 1020, 500)
     fit!(workbench.view)
     return workbench

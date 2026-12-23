@@ -1,6 +1,6 @@
 # Wonderwerk
 
-![A quest halfway through: a balloon, seesaws, bricks and a ball on its way to the basket](docs/src/assets/screenshot.png)
+![A puzzle halfway through: a balloon, seesaws, bricks and a ball on its way to the basket](docs/src/assets/screenshot.png)
 
 A ball sits on a plank. A basket waits far below. In between: a seesaw, a brick, a balloon, a gap.
 You have a few parts in your pocket. Put them in, press play, and watch what happens.
@@ -12,7 +12,7 @@ and the ball drops into the basket.
 Wonderwerk (Afrikaans for "miracle", literally "wonder work") is a free puzzle game about building contraptions from balls,
 planks, seesaws, bricks and balloons.
 
-It is early days: there is a tutorial campaign so-far with many quests, and a new one added almost every day at the moment.
+It is early days: there is a tutorial adventure, Oupa's workshop, so far with many puzzles, and a new one added almost every day at the moment.
 
 ## Playing
 

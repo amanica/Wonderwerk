@@ -1,82 +1,82 @@
-three_small_quests() = Campaign("Test", [small_quest(; ball_x) for ball_x in (100, 101, 102)])
+three_small_puzzles() = Adventure("Test", [small_puzzle(; ball_x) for ball_x in (100, 101, 102)])
 
-function shouldOnlyUnlockFirstQuestAtTheStart()
+function shouldOnlyUnlockFirstPuzzleAtTheStart()
     #given
-    game = Game(three_small_quests())
+    game = Game(three_small_puzzles())
 
     #then
     @test [is_unlocked(game, index) for index in 1:3] == [true, false, false]
     return nothing
 end
 
-function shouldNotOpenLockedQuest()
+function shouldNotOpenLockedPuzzle()
     #given
-    game = Game(three_small_quests())
+    game = Game(three_small_puzzles())
 
     #when
-    click!(game, middle_of(quest_card(2)))
+    click!(game, middle_of(puzzle_card(2)))
 
     #then
     @test is_choosing(game)
     return nothing
 end
 
-function shouldUnlockNextQuestOnceAllBeforeItAreSolved()
+function shouldUnlockNextPuzzleOnceAllBeforeItAreSolved()
     #given
-    game = Game(three_small_quests())
+    game = Game(three_small_puzzles())
 
     #when
-    solve_small_quest!(game)
+    solve_small_puzzle!(game)
 
     #then
     @test [is_unlocked(game, index) for index in 1:3] == [true, true, false]
     return nothing
 end
 
-# The first quest may have changed since, so that it has to be solved again.
-function shouldKeepSolvedQuestOpenWhenEarlierOneIsNotSolved()
+# The first puzzle may have changed since, so that it has to be solved again.
+function shouldKeepSolvedPuzzleOpenWhenEarlierOneIsNotSolved()
     #given
     folder = mktempdir()
-    quests = three_small_quests()
-    solve_small_quest!(game_with(quests.quests[2], folder))
+    puzzles = three_small_puzzles()
+    solve_small_puzzle!(game_with(puzzles.puzzles[2], folder))
 
     #when
-    game = Game(quests; folder)
+    game = Game(puzzles; folder)
 
     #then
     @test [is_unlocked(game, index) for index in 1:3] == [true, true, false]
     return nothing
 end
 
-function shouldExplainWhyQuestIsLocked()
+function shouldExplainWhyPuzzleIsLocked()
     #given
-    game = Game(three_small_quests())
+    game = Game(three_small_puzzles())
 
     #then
-    @test tooltip(game, middle_of(quest_card(1))) == ""
-    @test tooltip(game, middle_of(quest_card(2))) == "First solve the quests above"
+    @test tooltip(game, middle_of(puzzle_card(1))) == ""
+    @test tooltip(game, middle_of(puzzle_card(2))) == "First solve the puzzles above"
     return nothing
 end
 
 function just_solved_game()
-    game = Game(three_small_quests())
-    solve_small_quest!(game)
+    game = Game(three_small_puzzles())
+    solve_small_puzzle!(game)
     return game
 end
 
-function shouldThrowConfettiWhenQuestIsSolved()
+function shouldThrowConfettiWhenPuzzleIsSolved()
     #given
-    game = Game(three_small_quests())
+    game = Game(three_small_puzzles())
     @test isempty(confetti(game))
 
     #when
-    click!(game, middle_of(quest_card(1)))
+    click!(game, middle_of(puzzle_card(1)))
 
     #then
     @test isempty(confetti(game))
 
     #when
-    solve_small_quest!(game)
+    solve_small_puzzle!(game)
     advance!(game, 0.5)
     before = [piece.at for piece in confetti(game)]
     advance!(game, 0.5)
@@ -134,7 +134,7 @@ function shouldStopCelebratingAfterRewindAndCelebrateAgain()
     @test !is_next_highlighted(game)
 
     #when
-    solve_small_quest!(game)
+    solve_small_puzzle!(game)
     advance!(game, 0.5)
 
     #then
@@ -143,14 +143,14 @@ function shouldStopCelebratingAfterRewindAndCelebrateAgain()
     return nothing
 end
 
-function shouldHighlightNextButtonOnceQuestIsSolved()
+function shouldHighlightNextButtonOncePuzzleIsSolved()
     #given
-    game = Game(three_small_quests())
-    click!(game, middle_of(quest_card(1)))
+    game = Game(three_small_puzzles())
+    click!(game, middle_of(puzzle_card(1)))
     @test !is_next_highlighted(game)
 
     #when
-    solve_small_quest!(game)
+    solve_small_puzzle!(game)
 
     #then
     @test is_next_highlighted(game)
@@ -164,12 +164,12 @@ function shouldHighlightNextButtonOnceQuestIsSolved()
     return nothing
 end
 
-function shouldCelebrateTheLastQuestWithoutNextButton()
+function shouldCelebrateTheLastPuzzleWithoutNextButton()
     #given
-    game = Game(Campaign("Test", [small_quest(; ball_x=100)]))
+    game = Game(Adventure("Test", [small_puzzle(; ball_x=100)]))
 
     #when
-    solve_small_quest!(game)
+    solve_small_puzzle!(game)
     advance!(game, 0.5)
 
     #then
@@ -178,12 +178,12 @@ function shouldCelebrateTheLastQuestWithoutNextButton()
     return nothing
 end
 
-function shouldOnlyHighlightCloseButtonAfterTheLastQuest()
+function shouldOnlyHighlightCloseButtonAfterTheLastPuzzle()
     #given
-    last_one = Game(Campaign("Test", [small_quest(; ball_x=100)]))
+    last_one = Game(Adventure("Test", [small_puzzle(; ball_x=100)]))
 
     #when
-    solve_small_quest!(last_one)
+    solve_small_puzzle!(last_one)
 
     #then
     @test is_close_highlighted(last_one)
@@ -191,13 +191,13 @@ function shouldOnlyHighlightCloseButtonAfterTheLastQuest()
     return nothing
 end
 
-function shouldGoBackToTheQuestsWithTheCloseButton()
+function shouldGoBackToThePuzzlesWithTheCloseButton()
     #given
-    game = Game(three_small_quests())
-    click!(game, middle_of(quest_card(1)))
+    game = Game(three_small_puzzles())
+    click!(game, middle_of(puzzle_card(1)))
 
     #then
-    @test tooltip(game, middle_of(CLOSE_BUTTON)) == "Back to the quests (ESC)"
+    @test tooltip(game, middle_of(CLOSE_BUTTON)) == "Back to the puzzles (ESC)"
 
     #when
     click!(game, middle_of(CLOSE_BUTTON))
@@ -207,44 +207,44 @@ function shouldGoBackToTheQuestsWithTheCloseButton()
     return nothing
 end
 
-function shouldSayWhatToDoInTheQuestList()
+function shouldSayWhatToDoInThePuzzleList()
     #given
-    game = Game(Campaign("Test", [small_quest(; ball_x=100, hints=[Hint(Wonderwerk.MOVED, "Drag")])]))
+    game = Game(Adventure("Test", [small_puzzle(; ball_x=100, hints=[Hint(Wonderwerk.MOVED, "Drag")])]))
 
     #then
-    @test hint(game) == "Click a quest to play it."
+    @test hint(game) == "Click a puzzle to play it."
 
     #when
-    click!(game, middle_of(quest_card(1)))
+    click!(game, middle_of(puzzle_card(1)))
 
     #then
     @test hint(game) == "Drag"
 
     #when
-    solve_small_quest!(game)
+    solve_small_puzzle!(game)
     click!(game, middle_of(CLOSE_BUTTON))
 
     #then
-    @test hint(game) == "All solved! Click a quest to play it again."
+    @test hint(game) == "All solved! Click a puzzle to play it again."
     return nothing
 end
 
 # The line at the bottom is as high as on the board.
-function shouldScrollTheQuestListToTheLastQuest()
+function shouldScrollThePuzzleListToTheLastPuzzle()
     #given
     game = Game(; folder=mktempdir())
     resize!(game, Wonderwerk.LEAST_WIDTH, Wonderwerk.LEAST_HEIGHT)
     bottom = Wonderwerk.LEAST_HEIGHT - Wonderwerk.HINT_HEIGHT
 
     #when
-    Wonderwerk.scroll_quests!(game, 10_000)
-    at_end = Wonderwerk.quest_card(game, length(game.campaign.quests))
-    Wonderwerk.scroll_quests!(game, -10_000)
-    at_start = Wonderwerk.quest_card(game, 1)
+    Wonderwerk.scroll_puzzles!(game, 10_000)
+    at_end = Wonderwerk.puzzle_card(game, length(game.adventure.puzzles))
+    Wonderwerk.scroll_puzzles!(game, -10_000)
+    at_start = Wonderwerk.puzzle_card(game, 1)
 
     #then
     @test bottom - 60 < at_end.y + at_end.height <= bottom
-    @test at_start == quest_card(1)
+    @test at_start == puzzle_card(1)
     return nothing
 end
 
@@ -258,7 +258,7 @@ function shouldMakeEverySoundIntoAWavFile()
     return nothing
 end
 
-function shouldShowNoQuestListBarWhenAllQuestsFit()
+function shouldShowNoPuzzleListBarWhenAllPuzzlesFit()
     #given
     game = Game(; folder=mktempdir())
 
@@ -270,7 +270,7 @@ function shouldShowNoQuestListBarWhenAllQuestsFit()
     return nothing
 end
 
-function shouldScrollToTheLastQuestByDraggingTheListBar()
+function shouldScrollToTheLastPuzzleByDraggingTheListBar()
     #given
     game = Game(; folder=mktempdir())
     resize!(game, Wonderwerk.LEAST_WIDTH, Wonderwerk.LEAST_HEIGHT)
@@ -283,12 +283,12 @@ function shouldScrollToTheLastQuestByDraggingTheListBar()
     Wonderwerk.point_at_list!(game, middle_of(bar) + Point(0, 1000), false)
 
     #then
-    last_card = Wonderwerk.quest_card(game, length(game.campaign.quests))
+    last_card = Wonderwerk.puzzle_card(game, length(game.adventure.puzzles))
     @test bottom - 60 < last_card.y + last_card.height <= bottom
     return nothing
 end
 
-function shouldScrollTheQuestListAPageWhenClickingBelowItsBar()
+function shouldScrollThePuzzleListAPageWhenClickingBelowItsBar()
     #given
     game = Game(; folder=mktempdir())
     resize!(game, Wonderwerk.LEAST_WIDTH, Wonderwerk.LEAST_HEIGHT)
@@ -305,19 +305,19 @@ function shouldScrollTheQuestListAPageWhenClickingBelowItsBar()
     return nothing
 end
 
-function shouldOpenTheQuestUnderTheMouseAfterScrolling()
+function shouldOpenThePuzzleUnderTheMouseAfterScrolling()
     #given
     game = Game(; folder=mktempdir())
     resize!(game, Wonderwerk.LEAST_WIDTH, Wonderwerk.LEAST_HEIGHT)
     foreach(record -> record.solved = true, game.records)
-    last_quest = length(game.campaign.quests)
-    Wonderwerk.scroll_quests!(game, 10_000)
+    last_puzzle = length(game.adventure.puzzles)
+    Wonderwerk.scroll_puzzles!(game, 10_000)
 
     #when
     click!(game, Point(400, Wonderwerk.LEAST_HEIGHT - Wonderwerk.HINT_HEIGHT - 10))
 
     #then
-    @test game.current == last_quest
+    @test game.current == last_puzzle
     return nothing
 end
 
@@ -405,130 +405,130 @@ function shouldUpdateItselfWhereItKnowsWhereToPutTheUpdate()
     return nothing
 end
 
-# Not in the middle of a quest: the player goes back to the list first.
-function shouldRestartForTheUpdateOnlyOnTheQuestList()
+# Not in the middle of a puzzle: the player goes back to the list first.
+function shouldRestartForTheUpdateOnlyOnThePuzzleList()
     #given
-    game = Game(three_small_quests())
+    game = Game(three_small_puzzles())
 
     #when
     on_list = Wonderwerk.should_restart(game, Wonderwerk.DOWNLOADED)
-    Wonderwerk.open_quest!(game, 1)
-    in_quest = Wonderwerk.should_restart(game, Wonderwerk.DOWNLOADED)
+    Wonderwerk.open_puzzle!(game, 1)
+    in_puzzle = Wonderwerk.should_restart(game, Wonderwerk.DOWNLOADED)
 
     #then
     @test on_list
-    @test !in_quest
-    @test !Wonderwerk.should_restart(Game(three_small_quests()), Wonderwerk.DOWNLOADING)
+    @test !in_puzzle
+    @test !Wonderwerk.should_restart(Game(three_small_puzzles()), Wonderwerk.DOWNLOADING)
     return nothing
 end
 
 # A copy of the tutorial, for the game to read again while it is being changed.
-function copied_quests()
+function copied_puzzles()
     folder = mktempdir()
-    tutorial = joinpath(pkgdir(Wonderwerk), "quests", "tutorial")
+    tutorial = joinpath(pkgdir(Wonderwerk), "adventures", "oupas-workshop")
     for file in readdir(tutorial)
         cp(joinpath(tutorial, file), joinpath(folder, file))
     end
     return folder
 end
 
-function retitle_first_quest(folder, title)
-    file = joinpath(folder, "01-into-the-basket.toml")
+function retitle_first_puzzle(folder, title)
+    file = joinpath(folder, "01-oupas-lost-marbles.toml")
     text = replace(read(file, String), r"^title = .*$"m => "title = \"$title\""; count=1)
     write(file, text)
     return nothing
 end
 
-function shouldReadTheQuestsAgainWhenGoingBackToThem()
+function shouldReadThePuzzlesAgainWhenGoingBackToThem()
     #given
-    folder = copied_quests()
-    game = Game(Wonderwerk.read_campaign(folder); quest_folder=folder)
-    Wonderwerk.open_quest!(game, 1)
-    retitle_first_quest(folder, "Changed while playing")
+    folder = copied_puzzles()
+    game = Game(Wonderwerk.read_adventure(folder); puzzle_folder=folder)
+    Wonderwerk.open_puzzle!(game, 1)
+    retitle_first_puzzle(folder, "Changed while playing")
 
     #when
-    Wonderwerk.choose_quest!(game)
+    Wonderwerk.choose_puzzle!(game)
 
     #then
-    @test first(game.campaign.quests).title == "Changed while playing"
+    @test first(game.adventure.puzzles).title == "Changed while playing"
     return nothing
 end
 
-function shouldKeepTheQuestsWhenTheyCannotBeReadAgain()
+function shouldKeepThePuzzlesWhenTheyCannotBeReadAgain()
     #given
-    folder = copied_quests()
-    game = Game(Wonderwerk.read_campaign(folder); quest_folder=folder)
-    title = first(game.campaign.quests).title
-    Wonderwerk.open_quest!(game, 1)
-    write(joinpath(folder, "01-into-the-basket.toml"), "title = ")
+    folder = copied_puzzles()
+    game = Game(Wonderwerk.read_adventure(folder); puzzle_folder=folder)
+    title = first(game.adventure.puzzles).title
+    Wonderwerk.open_puzzle!(game, 1)
+    write(joinpath(folder, "01-oupas-lost-marbles.toml"), "title = ")
 
     #when
     redirect_stdout(devnull) do
-        Wonderwerk.choose_quest!(game)
+        Wonderwerk.choose_puzzle!(game)
     end
 
     #then
-    @test first(game.campaign.quests).title == title
+    @test first(game.adventure.puzzles).title == title
     return nothing
 end
 
-function shouldNotReadTheQuestsAgainWithoutAFolder()
+function shouldNotReadThePuzzlesAgainWithoutAFolder()
     #given
-    folder = copied_quests()
-    game = Game(Wonderwerk.read_campaign(folder))
-    title = first(game.campaign.quests).title
-    Wonderwerk.open_quest!(game, 1)
-    retitle_first_quest(folder, "Changed while playing")
+    folder = copied_puzzles()
+    game = Game(Wonderwerk.read_adventure(folder))
+    title = first(game.adventure.puzzles).title
+    Wonderwerk.open_puzzle!(game, 1)
+    retitle_first_puzzle(folder, "Changed while playing")
 
     #when
-    Wonderwerk.choose_quest!(game)
+    Wonderwerk.choose_puzzle!(game)
 
     #then
-    @test first(game.campaign.quests).title == title
+    @test first(game.adventure.puzzles).title == title
     return nothing
 end
 
 function change_first_goal(folder, goal)
-    file = joinpath(folder, "01-into-the-basket.toml")
+    file = joinpath(folder, "01-oupas-lost-marbles.toml")
     write(file, replace(read(file, String), r"^goal = .*$"m => "goal = \"$goal\""; count=1))
     return nothing
 end
 
-function shouldReadTheQuestAgainWhenStartingItOver()
+function shouldReadThePuzzleAgainWhenStartingItOver()
     #given
-    folder = copied_quests()
-    game = Game(Wonderwerk.read_campaign(folder); quest_folder=folder)
-    Wonderwerk.open_quest!(game, 1)
+    folder = copied_puzzles()
+    game = Game(Wonderwerk.read_adventure(folder); puzzle_folder=folder)
+    Wonderwerk.open_puzzle!(game, 1)
     change_first_goal(folder, "Changed while playing")
 
     #when
     click!(game, middle_of(START_OVER_BUTTON))
 
     #then
-    @test game.workbench.quest.goal == "Changed while playing"
+    @test game.workbench.puzzle.goal == "Changed while playing"
     @test game.current == 1
     return nothing
 end
 
-function shouldFindTheQuestByItsPlaceWhenItsTitleChanged()
+function shouldFindThePuzzleByItsPlaceWhenItsTitleChanged()
     #given
-    folder = copied_quests()
-    game = Game(Wonderwerk.read_campaign(folder); quest_folder=folder)
-    Wonderwerk.open_quest!(game, 1)
-    retitle_first_quest(folder, "Changed while playing")
+    folder = copied_puzzles()
+    game = Game(Wonderwerk.read_adventure(folder); puzzle_folder=folder)
+    Wonderwerk.open_puzzle!(game, 1)
+    retitle_first_puzzle(folder, "Changed while playing")
 
     #when
     Wonderwerk.start_over!(game)
 
     #then
-    @test game.workbench.quest.title == "Changed while playing"
+    @test game.workbench.puzzle.title == "Changed while playing"
     return nothing
 end
 
-function shouldStartOverOnTheSameWorkbenchWithoutAQuestFolder()
+function shouldStartOverOnTheSameWorkbenchWithoutAPuzzleFolder()
     #given
-    game = Game(three_small_quests())
-    Wonderwerk.open_quest!(game, 1)
+    game = Game(three_small_puzzles())
+    Wonderwerk.open_puzzle!(game, 1)
     workbench = game.workbench
 
     #when
@@ -540,19 +540,19 @@ function shouldStartOverOnTheSameWorkbenchWithoutAQuestFolder()
     return nothing
 end
 
-function shouldOnlyReadQuestsAgainFromACheckout()
+function shouldOnlyReadPuzzlesAgainFromACheckout()
     #given
     packaged, from_source = true, false
 
     #then
-    @test Wonderwerk.quest_folder(packaged) == ""
-    @test isfile(joinpath(Wonderwerk.quest_folder(from_source), "campaign.toml"))
+    @test Wonderwerk.puzzle_folder(packaged) == ""
+    @test isfile(joinpath(Wonderwerk.puzzle_folder(from_source), "adventure.toml"))
     return nothing
 end
 
-with_draft() = Campaign("Test", [small_quest(; title="A"), small_quest(; title="B"), Quest("Draft", "G"; is_draft=true)])
+with_draft() = Adventure("Test", [small_puzzle(; title="A"), small_puzzle(; title="B"), Puzzle("Draft", "G"; is_draft=true)])
 
-function shouldOpenADraftBeforeTheQuestsAreSolved()
+function shouldOpenADraftBeforeThePuzzlesAreSolved()
     #given
     game = Game(with_draft())
 
@@ -561,7 +561,7 @@ function shouldOpenADraftBeforeTheQuestsAreSolved()
     return nothing
 end
 
-function shouldCountTheCampaignSolvedWithoutItsDrafts()
+function shouldCountTheAdventureSolvedWithoutItsDrafts()
     #given
     game = Game(with_draft())
 
@@ -569,56 +569,56 @@ function shouldCountTheCampaignSolvedWithoutItsDrafts()
     foreach(record -> record.solved = true, game.records[1:2])
 
     #then
-    @test Wonderwerk.is_campaign_solved(game)
+    @test Wonderwerk.is_adventure_solved(game)
     return nothing
 end
 
 function shouldLeaveDraftsOutOfTheOrderAndThePackage()
     #given
-    campaign = with_draft()
+    adventure = with_draft()
 
     #then
-    @test out_of_order(campaign) == String[]
-    @test [quest.title for quest in Wonderwerk.without_drafts(campaign).quests] == ["A", "B"]
+    @test out_of_order(adventure) == String[]
+    @test [puzzle.title for puzzle in Wonderwerk.without_drafts(adventure).puzzles] == ["A", "B"]
     return nothing
 end
 
 game_tests = [
-    shouldOpenADraftBeforeTheQuestsAreSolved,
-    shouldCountTheCampaignSolvedWithoutItsDrafts,
+    shouldOpenADraftBeforeThePuzzlesAreSolved,
+    shouldCountTheAdventureSolvedWithoutItsDrafts,
     shouldLeaveDraftsOutOfTheOrderAndThePackage,
-    shouldReadTheQuestsAgainWhenGoingBackToThem,
-    shouldKeepTheQuestsWhenTheyCannotBeReadAgain,
-    shouldNotReadTheQuestsAgainWithoutAFolder,
-    shouldOnlyReadQuestsAgainFromACheckout,
-    shouldReadTheQuestAgainWhenStartingItOver,
-    shouldFindTheQuestByItsPlaceWhenItsTitleChanged,
-    shouldStartOverOnTheSameWorkbenchWithoutAQuestFolder,
+    shouldReadThePuzzlesAgainWhenGoingBackToThem,
+    shouldKeepThePuzzlesWhenTheyCannotBeReadAgain,
+    shouldNotReadThePuzzlesAgainWithoutAFolder,
+    shouldOnlyReadPuzzlesAgainFromACheckout,
+    shouldReadThePuzzleAgainWhenStartingItOver,
+    shouldFindThePuzzleByItsPlaceWhenItsTitleChanged,
+    shouldStartOverOnTheSameWorkbenchWithoutAPuzzleFolder,
     shouldSayHowToGetTheUpdate,
     shouldSayHowFarTheUpdateIs,
     shouldUpdateItselfWhereItKnowsWhereToPutTheUpdate,
-    shouldRestartForTheUpdateOnlyOnTheQuestList,
+    shouldRestartForTheUpdateOnlyOnThePuzzleList,
     shouldAskForANewerVersionAtMostOnceAnHour,
     shouldTellWhenTheNewestBuildIsAnotherCommit,
     shouldShowTheVersionTheLaunchScriptFound,
-    shouldOnlyHighlightCloseButtonAfterTheLastQuest,
-    shouldGoBackToTheQuestsWithTheCloseButton,
-    shouldSayWhatToDoInTheQuestList,
-    shouldScrollTheQuestListToTheLastQuest,
-    shouldOpenTheQuestUnderTheMouseAfterScrolling,
-    shouldShowNoQuestListBarWhenAllQuestsFit,
+    shouldOnlyHighlightCloseButtonAfterTheLastPuzzle,
+    shouldGoBackToThePuzzlesWithTheCloseButton,
+    shouldSayWhatToDoInThePuzzleList,
+    shouldScrollThePuzzleListToTheLastPuzzle,
+    shouldOpenThePuzzleUnderTheMouseAfterScrolling,
+    shouldShowNoPuzzleListBarWhenAllPuzzlesFit,
     shouldMakeEverySoundIntoAWavFile,
-    shouldScrollToTheLastQuestByDraggingTheListBar,
-    shouldScrollTheQuestListAPageWhenClickingBelowItsBar,
-    shouldThrowConfettiWhenQuestIsSolved,
+    shouldScrollToTheLastPuzzleByDraggingTheListBar,
+    shouldScrollThePuzzleListAPageWhenClickingBelowItsBar,
+    shouldThrowConfettiWhenPuzzleIsSolved,
     shouldSpreadConfettiOverTheWholeWindow,
     shouldStopConfettiAfterSomeSeconds,
     shouldStopCelebratingAfterRewindAndCelebrateAgain,
-    shouldHighlightNextButtonOnceQuestIsSolved,
-    shouldCelebrateTheLastQuestWithoutNextButton,
-    shouldOnlyUnlockFirstQuestAtTheStart,
-    shouldNotOpenLockedQuest,
-    shouldUnlockNextQuestOnceAllBeforeItAreSolved,
-    shouldKeepSolvedQuestOpenWhenEarlierOneIsNotSolved,
-    shouldExplainWhyQuestIsLocked,
+    shouldHighlightNextButtonOncePuzzleIsSolved,
+    shouldCelebrateTheLastPuzzleWithoutNextButton,
+    shouldOnlyUnlockFirstPuzzleAtTheStart,
+    shouldNotOpenLockedPuzzle,
+    shouldUnlockNextPuzzleOnceAllBeforeItAreSolved,
+    shouldKeepSolvedPuzzleOpenWhenEarlierOneIsNotSolved,
+    shouldExplainWhyPuzzleIsLocked,
 ]

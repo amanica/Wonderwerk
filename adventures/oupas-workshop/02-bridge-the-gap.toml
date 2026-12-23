@@ -1,0 +1,74 @@
+title = "Mind the gap"
+goal = "Oupa's next marble has a gap in its way. Help it across and into his basket."
+background = "workbench"
+
+[bonus]
+goal = "Oupa's pencil has rolled away. Let the marble find it on its way."
+crown = [480, 188]
+
+[[hint]]
+until = "taken"
+text = "Oupa keeps spare parts in the inventory on the right. Drag the ramp from there into the gap."
+
+[[hint]]
+until = "started"
+text = "Press SPACE to play, and see whether Oupa's marble makes it."
+
+[[hint]]
+until = "reset"
+text = "Not right yet? Drag the ramp, or click it and turn it with the arrows."
+
+[[fixed]]
+kind = "prop"
+picture = "pencil"
+at = [480, 180]
+width = 64
+height = 16
+
+[[fixed]]
+kind = "floor"
+height = 6
+
+[[fixed]]
+kind = "ball"
+at = [110, 480]
+radius = 18
+
+[[fixed]]
+kind = "ramp"
+at = [150, 420]
+angle = -15
+length = 200
+
+[[fixed]]
+kind = "ramp"
+at = [560, 200]
+angle = -15
+length = 200
+
+# A lower way to the basket, for the bonus.
+[[fixed]]
+kind = "ramp"
+at = [535, 150]
+angle = -14.48
+length = 320.2
+
+
+[[fixed]]
+kind = "basket"
+at = [760, 12]
+width = 110
+height = 70
+
+[[inventory]]
+name = "ramp"
+kind = "ramp"
+length = 200
+
+[[solution]]
+title = "Touch the crown"
+steps = [{ take = "ramp", to = [270, 332] }]
+
+[[solution]]
+title = "A steeper bridge"
+steps = [{ take = "ramp", to = [400, 250] }, { turn = "ramp", clockwise = 1 }]

@@ -149,7 +149,7 @@ function shouldLetBrickLandOnSpikes()
     return nothing
 end
 
-function shouldReadBalloonOpeningAndSpikesFromQuestFile()
+function shouldReadBalloonOpeningAndSpikesFromPuzzleFile()
     #given
     part(kind, size) = Wonderwerk.read_part(Dict("kind" => kind, "at" => [100, 200], size...))
 
@@ -192,5 +192,5 @@ balloon_tests = [
     shouldPopBalloonThatBricksPressDown,
     shouldNotPopBalloonThatRisesAgainstAPlank,
     shouldLetBrickLandOnSpikes,
-    shouldReadBalloonOpeningAndSpikesFromQuestFile,
+    shouldReadBalloonOpeningAndSpikesFromPuzzleFile,
 ]

@@ -1,7 +1,7 @@
 using Wonderwerk: middle
 
 # A brick to take and a ramp to move, beside a ball that falls straight into the basket.
-logged_quest() = Quest(
+logged_puzzle() = Puzzle(
     "Logged", "G";
     fixed=[Floor(6), Ball(100, 300, 18), Basket(100, 12, 110, 70)],
     movable=["ramp" => Ramp(500, 200, 0, 160)],
@@ -10,8 +10,8 @@ logged_quest() = Quest(
 
 function logging_game()
     folder = joinpath(mktempdir(), "log")
-    game = Game(Campaign("Test", [logged_quest()]); log_folder=folder)
-    Wonderwerk.open_quest!(game, 1)
+    game = Game(Adventure("Test", [logged_puzzle()]); log_folder=folder)
+    Wonderwerk.open_puzzle!(game, 1)
     return game, folder
 end
 
@@ -61,16 +61,16 @@ function shouldStartEachLineWithTheTime()
     return nothing
 end
 
-function shouldLogEachQuestInAFileOfItsOwnForTheDay()
+function shouldLogEachPuzzleInAFileOfItsOwnForTheDay()
     #given
     folder = joinpath(mktempdir(), "log")
-    quests = [Quest(title, "G"; fixed=[Floor(6), Ball(100, 300, 18)]) for title in ("The gate", "Far side")]
-    game = Game(Campaign("Test", quests); log_folder=folder)
+    puzzles = [Puzzle(title, "G"; fixed=[Floor(6), Ball(100, 300, 18)]) for title in ("The gate", "Far side")]
+    game = Game(Adventure("Test", puzzles); log_folder=folder)
     today = Libc.strftime("%Y%m%d", time())
 
     #when
-    Wonderwerk.open_quest!(game, 1)
-    Wonderwerk.open_quest!(game, 2)
+    Wonderwerk.open_puzzle!(game, 1)
+    Wonderwerk.open_puzzle!(game, 2)
 
     #then
     @test sort(readdir(folder)) == ["$(today)-far-side.log", "$(today)-the-gate.log"]
@@ -124,12 +124,12 @@ function shouldNotLogAPartWhileItIsHeld()
     return nothing
 end
 
-function shouldLogClosingTheQuest()
+function shouldLogClosingThePuzzle()
     #given
     game, log = logging_game()
 
     #when
-    Wonderwerk.choose_quest!(game)
+    Wonderwerk.choose_puzzle!(game)
 
     #then
     @test actions(log) == ["open", "close"]
@@ -138,8 +138,8 @@ end
 
 function shouldNotLogWithoutALogFile()
     #given
-    game = Game(Campaign("Test", [logged_quest()]))
-    Wonderwerk.open_quest!(game, 1)
+    game = Game(Adventure("Test", [logged_puzzle()]))
+    Wonderwerk.open_puzzle!(game, 1)
 
     #when
     start!(game.workbench)
@@ -155,11 +155,11 @@ function play_log_tests()
     @testset "play log" begin
         shouldLogEachActionOnItsOwnLine()
         shouldStartEachLineWithTheTime()
-        shouldLogEachQuestInAFileOfItsOwnForTheDay()
+        shouldLogEachPuzzleInAFileOfItsOwnForTheDay()
         shouldLogPlayingSolvingAndResetting()
         shouldLogPuttingAPartBack()
         shouldNotLogAPartWhileItIsHeld()
-        shouldLogClosingTheQuest()
+        shouldLogClosingThePuzzle()
         shouldNotLogWithoutALogFile()
     end
     return nothing

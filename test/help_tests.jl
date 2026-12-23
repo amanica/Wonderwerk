@@ -1,14 +1,14 @@
 using Wonderwerk: is_helping, toggle_help!, escape!, help_button, HELP_BUTTON, help_rows, from_panel
 
 function playing_game()
-    game = Game(three_small_quests())
-    Wonderwerk.open_quest!(game, 1)
+    game = Game(three_small_puzzles())
+    Wonderwerk.open_puzzle!(game, 1)
     return game
 end
 
 on_help_button(game::Game) = from_panel(game.workbench, middle_of(HELP_BUTTON) - Wonderwerk.Point(0, game.workbench.view.panel_push))
 
-function shouldOpenTheHelpWithItsButtonInAQuest()
+function shouldOpenTheHelpWithItsButtonInAPuzzle()
     #given
     game = playing_game()
 
@@ -20,9 +20,9 @@ function shouldOpenTheHelpWithItsButtonInAQuest()
     return nothing
 end
 
-function shouldOpenTheHelpWithItsButtonOnTheQuestList()
+function shouldOpenTheHelpWithItsButtonOnThePuzzleList()
     #given
-    game = Game(three_small_quests())
+    game = Game(three_small_puzzles())
 
     #when
     click!(game, middle_of(help_button(game)))
@@ -36,11 +36,11 @@ end
 # A click that closes the help does nothing else, so that it cannot change the level by surprise.
 function shouldOnlyCloseTheHelpWhenClickedWhileItShows()
     #given
-    game = Game(three_small_quests())
+    game = Game(three_small_puzzles())
     toggle_help!(game)
 
     #when
-    click!(game, middle_of(quest_card(1)))
+    click!(game, middle_of(puzzle_card(1)))
 
     #then
     @test !is_helping(game)
@@ -48,7 +48,7 @@ function shouldOnlyCloseTheHelpWhenClickedWhileItShows()
     return nothing
 end
 
-function shouldCloseTheHelpBeforeTheQuestOnEscape()
+function shouldCloseTheHelpBeforeThePuzzleOnEscape()
     #given
     game = playing_game()
     toggle_help!(game)
@@ -62,7 +62,7 @@ function shouldCloseTheHelpBeforeTheQuestOnEscape()
     return nothing
 end
 
-function shouldGoBackToTheQuestsOnEscapeWithoutHelp()
+function shouldGoBackToThePuzzlesOnEscapeWithoutHelp()
     #given
     game = playing_game()
 
@@ -104,17 +104,17 @@ function shouldNameTheHelpKeyInTheButtonsTooltip()
 
     #then
     @test tooltip(game, on_help_button(game)) == "How to play (H)"
-    @test tooltip(Game(three_small_quests()), middle_of(help_button(Game(three_small_quests())))) == "How to play (H)"
+    @test tooltip(Game(three_small_puzzles()), middle_of(help_button(Game(three_small_puzzles())))) == "How to play (H)"
     return nothing
 end
 
 function help_tests()
     @testset "help" begin
-        shouldOpenTheHelpWithItsButtonInAQuest()
-        shouldOpenTheHelpWithItsButtonOnTheQuestList()
+        shouldOpenTheHelpWithItsButtonInAPuzzle()
+        shouldOpenTheHelpWithItsButtonOnThePuzzleList()
         shouldOnlyCloseTheHelpWhenClickedWhileItShows()
-        shouldCloseTheHelpBeforeTheQuestOnEscape()
-        shouldGoBackToTheQuestsOnEscapeWithoutHelp()
+        shouldCloseTheHelpBeforeThePuzzleOnEscape()
+        shouldGoBackToThePuzzlesOnEscapeWithoutHelp()
         shouldToggleTheHelp()
         shouldExplainEveryKeyInTheHelp()
         shouldNameTheHelpKeyInTheButtonsTooltip()

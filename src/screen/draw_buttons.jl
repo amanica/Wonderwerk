@@ -44,7 +44,7 @@ function draw_button(area::Area, mouse::Point, usual::Raylib.Color=CARD)
 end
 
 # Outlined in blue under the mouse instead of filled with yellow, which would hide a lit crown.
-function draw_quest_card(card::Area, mouse::Point)
+function draw_puzzle_card(card::Area, mouse::Point)
     is_pointed = contains(card, mouse)
     draw_card(card, is_pointed ? SELECTION : DARK)
     edge = is_pointed ? 4 : 2

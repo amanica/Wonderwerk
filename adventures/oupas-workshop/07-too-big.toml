@@ -1,0 +1,124 @@
+title = "Too big"
+goal = "Oupa's marble sits still at the bottom. Get it rolling into his basket."
+background = "backyard"
+world = [1200, 800]
+
+[bonus]
+goal = "Oupa wants rubble for the garden path. Break both bricks."
+broken_bricks = 2
+
+[[hint]]
+until = "started"
+text = "Press SPACE to see what happens."
+
+# Stays until it is solved.
+[[hint]]
+text = "Brick too big? Drop a brick from high up onto something hard to break it."
+
+[[hint]]
+until = "taken"
+text = "Wood is too soft for that. Steel and other bricks are hard."
+
+[[hint]]
+until = "moved"
+text = "Parts with a green outline can be dragged, also higher up."
+
+[[fixed]]
+kind = "floor"
+height = 6
+
+# The funnel, of wood. Its opening is a little narrower than a brick, but rubble pours through.
+[[fixed]]
+kind = "ramp"
+at = [225.5, 245.0]
+angle = -41.99
+length = 134.5
+
+[[fixed]]
+kind = "ramp"
+at = [374.5, 245.0]
+angle = 41.99
+length = 134.5
+
+# A tunnel too low for a brick, so that only rubble reaches the ball.
+[[fixed]]
+kind = "ramp"
+at = [275.5, 174.4]
+angle = -90.0
+length = 51.1
+
+# So nearly level that the ball stays on it until something pushes it.
+[[fixed]]
+kind = "ramp"
+at = [298.8, 148.0]
+angle = -2.0
+length = 46.5
+
+[[fixed]]
+kind = "ramp"
+at = [521.0, 109.6]
+angle = -10.7
+length = 405.0
+
+[[fixed]]
+kind = "ramp"
+at = [461.0, 159.0]
+angle = -10.7
+length = 282.9
+
+# A place for a brick. Of wood too, so that nothing breaks on it.
+[[fixed]]
+kind = "ramp"
+at = [170.0, 296.0]
+angle = 0.0
+length = 120.0
+
+[[fixed]]
+kind = "ball"
+at = [312.0, 163.7]
+radius = 10
+
+[[fixed]]
+kind = "basket"
+at = [800, 12]
+width = 130
+height = 50
+
+# Too low to break, whatever it lands on.
+[[movable]]
+name = "brick"
+kind = "brick"
+at = [300, 470]
+
+[[inventory]]
+name = "steel plank"
+kind = "ramp"
+material = "steel"
+length = 160
+
+[[inventory]]
+name = "spare brick"
+kind = "brick"
+
+[[solution]]
+title = "Break both bricks"
+steps = [
+    { move = "brick", to = [272, 747] },
+    { turn = "brick", clockwise = 3 },
+    { take = "spare brick", to = [55, 390] },
+    { turn = "spare brick", anticlockwise = 1 },
+    { take = "steel plank", to = [158, 339] },
+    { turn = "steel plank", clockwise = 2 },
+]
+
+[[solution]]
+title = "Steel in the way"
+steps = [
+    { move = "brick", to = [300, 750] },
+    { take = "steel plank", to = [230, 330] },
+    { turn = "steel plank", clockwise = 2 },
+]
+
+[[solution]]
+title = "Brick on brick"
+steps = [{ move = "brick", to = [240, 750] }, { take = "spare brick", to = [195, 326] }]

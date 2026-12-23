@@ -2,11 +2,11 @@ module Wonderwerk
 
 export Point, middle_of
 export WOOD, STEEL
-export Part, Floor, Ball, Ramp, Seesaw, Brick, Basket, Balloon, Opening, Spikes, Machine
+export Part, Floor, Ball, Ramp, Seesaw, Brick, Basket, Balloon, Opening, Spikes, Prop, Machine
 export advance!, balls, balloons, popped, seesaws, bricks, rubble, is_solved, is_at_rest, take_sounds!
 export Sound, KNOCK, CHIME, CLACK, CRUMBLE, POP
-export Quest, Campaign, Hint, Solution, Step, MOVE, TURN, TAKE, RESIZE
-export campaigns, read_quest, problems, wiggle_room, difficulty, out_of_order
+export Puzzle, Adventure, Hint, Solution, Step, MOVE, TURN, TAKE, RESIZE
+export adventures, read_puzzle, problems, wiggle_room, difficulty, out_of_order
 export Workbench, start_over!, start!, pause!, stop!, is_running, is_paused, is_finished, visible_parts, inventory
 export inventory_boxes, shown_boxes, scroll_panel!, panel_scroll, from_panel, end_handles
 export grab!, drag!, release!, turn!, put_back!, hover!, click!, tooltip, hint
@@ -16,7 +16,7 @@ export CLOSE_BUTTON, SPEED_SLIDER, speed, is_close_highlighted
 export zoom_button, ZOOM_OUT, SHOW_ALL, ZOOM_IN
 export minimap_area, map_panel, minimap_frame, explore!, follow!, scroll_smoothly!, up_bar, across_bar
 export View, board, panel, to_screen, to_world, scroll!, wheel_scroll, zoom!, fit!, wheel_zoom
-export quest_hash, Game, is_choosing, is_done, is_unlocked, quest_card, confetti, is_next_highlighted
+export puzzle_hash, Game, is_choosing, is_done, is_unlocked, puzzle_card, confetti, is_next_highlighted
 
 include("native_libraries.jl")
 
@@ -28,8 +28,9 @@ include("machine/parts.jl")
 include("machine/outlines.jl")
 include("machine/machine.jl")
 
-include("quests/quest.jl")
-include("quests/files.jl")
+include("puzzles/puzzle.jl")
+include("puzzles/files.jl")
+include("pictures.jl")
 
 include("workbench/areas.jl")
 include("workbench/view.jl")
@@ -47,8 +48,8 @@ include("workbench/inventory.jl")
 include("workbench/pointing.jl")
 include("workbench/hints.jl")
 
-include("quests/fairness.jl")
-include("quests/rating.jl")
+include("puzzles/fairness.jl")
+include("puzzles/rating.jl")
 include("progress.jl")
 include("asking.jl")
 include("game.jl")

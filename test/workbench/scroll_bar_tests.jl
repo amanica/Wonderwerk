@@ -74,7 +74,7 @@ end
 
 function shouldStopFollowingButNotRewindWhenBarIsDragged()
     #given
-    workbench = zoomed_in(tall_quest())
+    workbench = zoomed_in(tall_puzzle())
     start!(workbench)
     watch!(workbench, 3)
 

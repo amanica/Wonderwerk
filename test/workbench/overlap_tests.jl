@@ -66,7 +66,7 @@ end
 
 function shouldGoBackToTheInventoryWhenThereIsNoRoomNearby()
     #given
-    workbench = Workbench(brick_quest())
+    workbench = Workbench(brick_puzzle())
 
     #when
     take!(workbench, 1, Point(300, 400))

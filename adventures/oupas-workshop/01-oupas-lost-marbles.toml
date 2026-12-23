@@ -1,0 +1,73 @@
+title = "Oupa's lost marbles"
+goal = "Oupa has lost his marbles! Get one back into his basket. Hints are at the bottom."
+background = "workbench"
+
+[bonus]
+goal = "Oupa has dropped his glasses too. Let the marble find them on its way."
+crown = [60, 100]
+
+[[hint]]
+until = "selected"
+text = "Oupa's plank sends his marbles astray. Point at it to see its round buttons."
+
+[[hint]]
+until = "turned"
+text = "Oupa turns his planks with the round arrows. Click one and see."
+
+[[hint]]
+until = "moved"
+text = "Or slide the plank somewhere else: hold the mouse button down on it and drag."
+
+[[hint]]
+until = "started"
+text = "Ready? Click the big green arrow or press SPACE, and Oupa will watch."
+
+[[hint]]
+until = "reset"
+text = "Missed? Press R to rewind, or move the plank. Oupa never gets it first time either."
+
+[[fixed]]
+kind = "prop"
+picture = "glasses"
+at = [60, 86]
+width = 56
+height = 25
+
+[[fixed]]
+kind = "floor"
+height = 6
+
+[[fixed]]
+kind = "ball"
+at = [110, 500]
+radius = 18
+
+[[fixed]]
+kind = "ball"
+at = [60, 540]
+radius = 12
+
+[[fixed]]
+kind = "basket"
+at = [490, 12]
+width = 110
+height = 70
+
+[[movable]]
+name = "ramp"
+kind = "ramp"
+at = [220, 420]
+angle = -15
+length = 300
+
+[[solution]]
+title = "Touch the crown"
+steps = [
+    { move = "ramp", to = [224, 232.6] },
+]
+
+[[solution]]
+title = "Flatter ramp"
+steps = [
+    { turn = "ramp", anticlockwise = 1 },
+]

@@ -21,14 +21,14 @@ ramp_spot(workbench) = to_screen(workbench.view, Point(230, 380))
 empty_spot(workbench) = to_screen(workbench.view, Point(800, 500))
 
 function tapped_workbench()
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
     tap!(workbench, ramp_spot(workbench))
     return workbench
 end
 
 function shouldKeepActionsOfTappedPartWhenMouseLeaves()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
 
     #when
     tap!(workbench, ramp_spot(workbench))
@@ -122,7 +122,7 @@ end
 
 function shouldNotRewindWhenPartIsOnlyTapped()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
     start!(workbench)
     advance!(workbench, 0.5)
 
@@ -137,7 +137,7 @@ end
 # A finger never stays exactly in place.
 function shouldTakeShakyTapForTap()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
     start!(workbench)
     from = ramp_spot(workbench)
 
@@ -187,7 +187,7 @@ end
 
 function shouldStopFollowingButNotRewindWhenEmptySpaceIsDragged()
     #given
-    workbench = zoomed_in(tall_quest())
+    workbench = zoomed_in(tall_puzzle())
     start!(workbench)
     watch!(workbench, 3)
     from = middle_of(board(workbench.view)) + Point(-150, 0)
@@ -235,7 +235,7 @@ end
 
 function shouldTellFingerFromMouse()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
     at = ramp_spot(workbench)
     glide_mouse!(workbench, Point(20, 20), at)
 
@@ -268,7 +268,7 @@ end
 
 function shouldPressRoundButtonWhenFingerLandsBesideIt()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
     touch!(workbench, ramp_spot(workbench))
     ramp = first(visible_parts(workbench).ramps)
     before = ramp.angle
@@ -297,7 +297,7 @@ end
 
 function shouldPressTheRoundButtonNearestToTheFinger()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
     touch!(workbench, ramp_spot(workbench))
     ramp = first(visible_parts(workbench).ramps)
     before = ramp.angle
@@ -314,7 +314,7 @@ end
 
 function shouldStretchPlankWhenFingerLandsBesideItsHandle()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
     touch!(workbench, ramp_spot(workbench))
     ramp = first(visible_parts(workbench).ramps)
     at = last(Wonderwerk.end_handles(workbench)) + Point(15, -13)
@@ -332,7 +332,7 @@ end
 # Otherwise a short plank could only be stretched, never moved.
 function shouldMovePlankWhenFingerLandsOnItNextToTheHandle()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
     touch!(workbench, ramp_spot(workbench))
     ramp = first(visible_parts(workbench).ramps)
     _, right = Wonderwerk.ends(ramp)
@@ -351,7 +351,7 @@ end
 
 function shouldMoveOnFromSelectHintOnceAPartIsTapped()
     #given
-    quest = read_quest("""
+    puzzle = read_puzzle("""
         title = "T"
         goal = "G"
         [[movable]]
@@ -363,7 +363,7 @@ function shouldMoveOnFromSelectHintOnceAPartIsTapped()
         until = "selected"
         text = "Click a part"
         """)
-    workbench = Workbench(quest)
+    workbench = Workbench(puzzle)
     @test hint(workbench) == "Click a part"
 
     #when
@@ -377,7 +377,7 @@ end
 function shouldRewindWhenBackgroundIsTapped()
     for seconds in (1.0, 30.0)
         #given
-        workbench = Workbench(practice_quest())
+        workbench = Workbench(practice_puzzle())
         start!(workbench)
         advance!(workbench, seconds)
 
@@ -393,7 +393,7 @@ end
 function shouldPlayFromTheStartWhenBackgroundIsTappedTwice()
     for running in (false, true)
         #given
-        workbench = Workbench(practice_quest())
+        workbench = Workbench(practice_puzzle())
         running && (start!(workbench); advance!(workbench, 3.0))
 
         #when
@@ -410,7 +410,7 @@ end
 
 function shouldNotPlayWhenBackgroundTapsAreFarApartInTime()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
 
     #when
     tap!(workbench, empty_spot(workbench))
@@ -424,7 +424,7 @@ end
 
 function shouldNotPlayWhenAPartIsTappedTwice()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
 
     #when
     tap!(workbench, ramp_spot(workbench))
@@ -438,7 +438,7 @@ end
 # Dragging the background looks elsewhere, and the machine runs on.
 function shouldNotRewindWhenBackgroundIsDragged()
     #given
-    workbench = zoomed_in(tall_quest())
+    workbench = zoomed_in(tall_puzzle())
     start!(workbench)
     advance!(workbench, 0.5)
     from = middle_of(board(workbench.view))

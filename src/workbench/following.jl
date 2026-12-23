@@ -48,7 +48,7 @@ end
 
 function is_worth_following(workbench::Workbench, machine::Machine, index::Int)
     ball = machine.parts.balls[index]
-    return !is_ball_still(machine, index) && 0 <= ball.x <= workbench.quest.world.x
+    return !is_ball_still(machine, index) && 0 <= ball.x <= workbench.puzzle.world.x
 end
 
 # The number of the ball to follow. When none moves, the view stays with the last one.
@@ -59,7 +59,7 @@ function followed_ball(workbench::Workbench, machine::Machine)
     is_known && is_worth_following(workbench, machine, current) && return current
     moving = findfirst(index -> is_worth_following(workbench, machine, index), all_balls)
     moving === nothing || return moving
-    is_inside = is_known && 0 <= machine.parts.balls[current].x <= workbench.quest.world.x
+    is_inside = is_known && 0 <= machine.parts.balls[current].x <= workbench.puzzle.world.x
     return is_inside ? current : nothing
 end
 

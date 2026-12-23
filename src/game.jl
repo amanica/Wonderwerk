@@ -1,34 +1,34 @@
-"The level that plays by itself beside the list of quests: one after another, or the one under the mouse."
+"The level that plays by itself beside the list of puzzles: one after another, or the one under the mouse."
 mutable struct Preview
     index::Int
     workbench::Union{Nothing,Workbench}
-    # Seconds since it began to show this quest.
+    # Seconds since it began to show this puzzle.
     seconds::Float64
     pointed::Union{Nothing,Int}
 end
 Preview() = Preview(1, nothing, 0.0, nothing)
 
-"The whole game: choosing a quest, or playing one on a workbench."
+"The whole game: choosing a puzzle, or playing one on a workbench."
 mutable struct Game
-    campaign::Campaign
+    adventure::Adventure
     current::Int
     workbench::Union{Nothing,Workbench}
-    # What the player did in each quest.
-    records::Vector{QuestRecord}
+    # What the player did in each puzzle.
+    records::Vector{PuzzleRecord}
     # The machine of the last run that was counted.
     counted_run::Union{Nothing,Machine}
     # Width and height of the window.
     window::Point
     folder::String
-    # Seconds since the quest on the workbench was solved.
+    # Seconds since the puzzle on the workbench was solved.
     celebrated::Float64
-    # How far the list of quests is scrolled down, in pixels.
+    # How far the list of puzzles is scrolled down, in pixels.
     list_scroll::Float64
     # Where the mouse took the handle of the list's bar, and how far the list was scrolled then.
     list_grab::Union{Nothing,Tuple{Float64,Float64}}
     was_down::Bool
-    # Where the quests are read again on the way back to them; empty to keep them as they are.
-    quest_folder::String
+    # Where the puzzles are read again on the way back to them; empty to keep them as they are.
+    puzzle_folder::String
     preview::Preview
     # Where what the player does is logged; empty not to log.
     log_folder::String
@@ -39,51 +39,51 @@ mutable struct Game
 end
 
 """
-    Game(campaign; folder, quest_folder, log_folder)
+    Game(adventure; folder, puzzle_folder, log_folder)
 
-Remembers what the player did in `folder`, or not at all if that is empty. Reads the quests again from
-`quest_folder` whenever the player goes back to them, so that changes to the files show at once. Logs
+Remembers what the player did in `folder`, or not at all if that is empty. Reads the puzzles again from
+`puzzle_folder` whenever the player goes back to them, so that changes to the files show at once. Logs
 what the player does in `log_folder`, unless that is empty.
 """
-function Game(campaign::Campaign=first(campaigns()); folder::String="", quest_folder::String="", log_folder::String="")
-    records = QuestRecord[load_record(folder, campaign, quest) for quest in campaign.quests]
-    move_old_progress!(folder, campaign, records)
+function Game(adventure::Adventure=first(adventures()); folder::String="", puzzle_folder::String="", log_folder::String="")
+    records = PuzzleRecord[load_record(folder, adventure, puzzle) for puzzle in adventure.puzzles]
+    move_old_progress!(folder, adventure, records)
     return Game(
-        campaign, 0, nothing, records, nothing, Point(USUAL_WIDTH, USUAL_HEIGHT), folder, 0.0, 0.0, nothing, false,
-        quest_folder, Preview(), log_folder, Named[], nothing, false,
+        adventure, 0, nothing, records, nothing, Point(USUAL_WIDTH, USUAL_HEIGHT), folder, 0.0, 0.0, nothing, false,
+        puzzle_folder, Preview(), log_folder, Named[], nothing, false,
     )
 end
 
-quest_card(index::Int) = Area(60, 84 + 48 * (index - 1), 700, 44)
+puzzle_card(index::Int) = Area(60, 84 + 48 * (index - 1), 700, 44)
 
-"    quest_card(game, index)\n\nWhere the card of a quest is, with the list scrolled as it is."
-function quest_card(game::Game, index::Int)
-    card = quest_card(index)
+"    puzzle_card(game, index)\n\nWhere the card of a puzzle is, with the list scrolled as it is."
+function puzzle_card(game::Game, index::Int)
+    card = puzzle_card(index)
     return Area(card.x, card.y - game.list_scroll, card.width, card.height)
 end
 
-"    scroll_quests!(game, by)\n\nScroll the list of quests down by `by` pixels, but not past its ends."
-function scroll_quests!(game::Game, by::Real)
+"    scroll_puzzles!(game, by)\n\nScroll the list of puzzles down by `by` pixels, but not past its ends."
+function scroll_puzzles!(game::Game, by::Real)
     game.list_scroll = clamp(game.list_scroll + by, 0.0, furthest_scroll(game))
     return nothing
 end
 
 # The last card stops a little above the line at the bottom.
 function furthest_scroll(game::Game)
-    last_card = quest_card(length(game.campaign.quests))
+    last_card = puzzle_card(length(game.adventure.puzzles))
     return max(last_card.y + last_card.height + LIST_MARGIN - (game.window.y - HINT_HEIGHT), 0.0)
 end
 
 # Beside the cards, from the first one down to the line at the bottom.
 function list_track(game::Game)
-    first_card = quest_card(1)
+    first_card = puzzle_card(1)
     top = first_card.y
     return Area(first_card.x + first_card.width + 12, top, BAR_THICKNESS, game.window.y - HINT_HEIGHT - top)
 end
 
 const LIST_MARGIN = 8.0
 
-"    list_bar(game)\n\nThe handle of the scroll bar beside the quest list, or nothing when all quests fit."
+"    list_bar(game)\n\nThe handle of the scroll bar beside the puzzle list, or nothing when all puzzles fit."
 function list_bar(game::Game)
     furthest = furthest_scroll(game)
     furthest > 0 || return nothing
@@ -103,12 +103,12 @@ function point_at_list!(game::Game, at::Point, is_down::Bool)
     if grab !== nothing
         mouse_y, scroll = grab
         whole = list_track(game).height + furthest_scroll(game)
-        scroll_quests!(game, scroll + (at.y - mouse_y) * whole / list_track(game).height - game.list_scroll)
+        scroll_puzzles!(game, scroll + (at.y - mouse_y) * whole / list_track(game).height - game.list_scroll)
     elseif is_pressed && contains(bar, at)
         game.list_grab = (at.y, game.list_scroll)
     elseif is_pressed && contains(list_track(game), at)
         page = list_track(game).height
-        scroll_quests!(game, at.y > bar.y ? page : -page)
+        scroll_puzzles!(game, at.y > bar.y ? page : -page)
     end
     return nothing
 end
@@ -116,32 +116,32 @@ end
 is_choosing(game::Game) = game.workbench === nothing
 is_done(game::Game, index::Int) = game.records[index].solved
 
-"Whether the player ever met the bonus goal of this quest."
+"Whether the player ever met the bonus goal of this puzzle."
 has_crown(game::Game, index::Int) = game.records[index].crowned
 
-is_draft(game::Game, index::Int) = game.campaign.quests[index].is_draft
+is_draft(game::Game, index::Int) = game.adventure.puzzles[index].is_draft
 
-"Whether every quest of the campaign is solved, besides drafts."
-is_campaign_solved(game::Game) = all(index -> is_draft(game, index) || is_done(game, index), eachindex(game.records))
+"Whether every puzzle of the adventure is solved, besides drafts."
+is_adventure_solved(game::Game) = all(index -> is_draft(game, index) || is_done(game, index), eachindex(game.records))
 
-"Whether the campaign has bonus goals, and all of them were met."
-function is_campaign_crowned(game::Game)
+"Whether the adventure has bonus goals, and all of them were met."
+function is_adventure_crowned(game::Game)
     with_bonus = [
-        index for (index, quest) in enumerate(game.campaign.quests) if quest.bonus !== nothing && !quest.is_draft
+        index for (index, puzzle) in enumerate(game.adventure.puzzles) if puzzle.bonus !== nothing && !puzzle.is_draft
     ]
     return !isempty(with_bonus) && all(index -> has_crown(game, index), with_bonus)
 end
 
-"    quest_record(game, index)\n\nWhat the player did in a quest: whether it is solved, and how long and how many runs it took."
-quest_record(game::Game, index::Int) = game.records[index]
+"    puzzle_record(game, index)\n\nWhat the player did in a puzzle: whether it is solved, and how long and how many runs it took."
+puzzle_record(game::Game, index::Int) = game.records[index]
 
 save_record(game::Game, index::Int) =
-    save_record(game.folder, game.campaign, game.campaign.quests[index], game.records[index])
+    save_record(game.folder, game.adventure, game.adventure.puzzles[index], game.records[index])
 
-"Whether the quests page shows how hard a quest is: only once it has been played, so as not to put anyone off."
+"Whether the puzzles page shows how hard a puzzle is: only once it has been played, so as not to put anyone off."
 shows_difficulty(game::Game, index::Int) = game.records[index].runs > 0 || is_done(game, index)
 
-# Where on a quest card its crown is.
+# Where on a puzzle card its crown is.
 # The middle of the difficulty dial, the crown and the tick or padlock at the end of a card, evenly spaced.
 icon_spot(card::Area, slot::Int) = Point(card.x + card.width - 40 - 36 * (3 - slot), card.y + card.height / 2)
 
@@ -153,21 +153,21 @@ function crown_area(card::Area)
     return Area(at.x - 14, at.y - 14, 28, 28)
 end
 
-"A quest opens once all before it are solved. A solved one stays open if an earlier one changes; a draft is always open, to try it out."
+"A puzzle opens once all before it are solved. A solved one stays open if an earlier one changes; a draft is always open, to try it out."
 is_unlocked(game::Game, index::Int) =
     is_draft(game, index) || is_done(game, index) || all(i -> is_draft(game, i) || is_done(game, i), 1:(index - 1))
 
-# The quest whose card is at `at`, or nothing.
+# The puzzle whose card is at `at`, or nothing.
 function card_at(game::Game, at::Point)
     # A card hidden under the line at the bottom cannot be clicked.
     at.y < game.window.y - HINT_HEIGHT || return nothing
-    return findfirst(index -> contains(quest_card(game, index), at), eachindex(game.campaign.quests))
+    return findfirst(index -> contains(puzzle_card(game, index), at), eachindex(game.adventure.puzzles))
 end
 
-function open_quest!(game::Game, index::Int)
+function open_puzzle!(game::Game, index::Int)
     game.workbench === nothing || save_record(game, game.current)
     game.current = index
-    workbench = Workbench(game.campaign.quests[index])
+    workbench = Workbench(game.adventure.puzzles[index])
     resize!(workbench.view, game.window.x, game.window.y)
     fit!(workbench.view)
     game.workbench = workbench
@@ -179,75 +179,75 @@ end
 function Base.resize!(game::Game, width::Real, height::Real)
     game.window = Point(width, height)
     # A taller window may show the whole list.
-    scroll_quests!(game, 0)
+    scroll_puzzles!(game, 0)
     workbench = game.workbench
     workbench === nothing || resize!(workbench.view, width, height)
     return nothing
 end
 
-function choose_quest!(game::Game)
+function choose_puzzle!(game::Game)
     game.workbench === nothing || save_record(game, game.current)
     log_changes!(game)
     log_play!(game, "close")
     game.workbench = nothing
-    read_quests_again!(game)
+    read_puzzles_again!(game)
     return nothing
 end
 
-# A file that cannot be read leaves the quests as they were, so that it can be fixed while playing.
-# Reading TOML cannot be trimmed, and the packaged game has no quest files to read anyway.
-function read_quests_again!(game::Game)
-    (IS_TRIMMED || isempty(game.quest_folder)) && return nothing
-    campaign = try
-        read_campaign(game.quest_folder)
+# A file that cannot be read leaves the puzzles as they were, so that it can be fixed while playing.
+# Reading TOML cannot be trimmed, and the packaged game has no puzzle files to read anyway.
+function read_puzzles_again!(game::Game)
+    (IS_TRIMMED || isempty(game.puzzle_folder)) && return nothing
+    adventure = try
+        read_adventure(game.puzzle_folder)
     catch problem
-        println("Could not read the quests again: ", sprint(showerror, problem))
+        println("Could not read the puzzles again: ", sprint(showerror, problem))
         return nothing
     end
-    kept = Dict(quest.title => record for (quest, record) in zip(game.campaign.quests, game.records))
-    game.records = map(campaign.quests) do quest
-        isempty(game.folder) || return load_record(game.folder, campaign, quest)
-        return get(kept, quest.title, QuestRecord())
+    kept = Dict(puzzle.title => record for (puzzle, record) in zip(game.adventure.puzzles, game.records))
+    game.records = map(adventure.puzzles) do puzzle
+        isempty(game.folder) || return load_record(game.folder, adventure, puzzle)
+        return get(kept, puzzle.title, PuzzleRecord())
     end
-    game.campaign = campaign
-    scroll_quests!(game, 0)
+    game.adventure = adventure
+    scroll_puzzles!(game, 0)
     return nothing
 end
 
 """
     start_over!(game)
 
-Undo all changes to the quest on the workbench. From a checkout, read it again first, so that a change to
+Undo all changes to the puzzle on the workbench. From a checkout, read it again first, so that a change to
 its file shows: found by its title, or else by its place in the list.
 """
 function start_over!(game::Game)
     workbench = game.workbench
     workbench === nothing && return nothing
-    if IS_TRIMMED || isempty(game.quest_folder)
+    if IS_TRIMMED || isempty(game.puzzle_folder)
         start_over!(workbench)
         return nothing
     end
-    read_quests_again!(game)
-    quests = game.campaign.quests
-    index = something(findfirst(quest -> quest.title == workbench.quest.title, quests), game.current)
-    open_quest!(game, min(index, length(quests)))
+    read_puzzles_again!(game)
+    puzzles = game.adventure.puzzles
+    index = something(findfirst(puzzle -> puzzle.title == workbench.puzzle.title, puzzles), game.current)
+    open_puzzle!(game, min(index, length(puzzles)))
     return nothing
 end
 
 can_go_on(game::Game) =
     !is_choosing(game) &&
     is_done(game, game.current) &&
-    game.current < length(game.campaign.quests) &&
+    game.current < length(game.adventure.puzzles) &&
     is_unlocked(game, game.current + 1)
 
-"Whether the player has just solved the quest and can go on to the next one."
+"Whether the player has just solved the puzzle and can go on to the next one."
 function is_next_highlighted(game::Game)
     workbench = game.workbench
     return workbench !== nothing && is_solved(workbench) && can_go_on(game)
 end
 
-function next_quest!(game::Game)
-    can_go_on(game) && open_quest!(game, game.current + 1)
+function next_puzzle!(game::Game)
+    can_go_on(game) && open_puzzle!(game, game.current + 1)
     return nothing
 end
 
@@ -290,11 +290,11 @@ function click!(game::Game, at::Point)
         toggle_help!(game)
     elseif workbench === nothing
         index = card_at(game, at)
-        index !== nothing && is_unlocked(game, index) && open_quest!(game, index)
+        index !== nothing && is_unlocked(game, index) && open_puzzle!(game, index)
     elseif is_on_close(workbench, at)
-        choose_quest!(game)
+        choose_puzzle!(game)
     elseif can_go_on(game) && contains(NEXT_BUTTON, to_panel(workbench, at))
-        next_quest!(game)
+        next_puzzle!(game)
     elseif contains(START_OVER_BUTTON, to_panel(workbench, at))
         start_over!(game)
     else
@@ -310,33 +310,33 @@ function tooltip(game::Game, at::Point)
     if workbench === nothing
         index = card_at(game, at)
         is_open = index === nothing || is_unlocked(game, index)
-        is_open || return "First solve the quests above"
+        is_open || return "First solve the puzzles above"
         index === nothing && return ""
-        quest, card = game.campaign.quests[index], quest_card(game, index)
-        is_on_dial = !quest.is_draft && shows_difficulty(game, index) && distance(at, icon_spot(card, 1)) < DIAL_REACH
-        is_on_dial && return "How hard this quest is: $(difficulty_words(difficulty(quest)))"
+        puzzle, card = game.adventure.puzzles[index], puzzle_card(game, index)
+        is_on_dial = !puzzle.is_draft && shows_difficulty(game, index) && distance(at, icon_spot(card, 1)) < DIAL_REACH
+        is_on_dial && return "How hard this puzzle is: $(difficulty_words(difficulty(puzzle)))"
         is_on_crown = contains(crown_area(card), at)
-        return quest.bonus !== nothing && is_on_crown ? "Bonus: $(bonus_goal(quest.bonus))" : ""
+        return puzzle.bonus !== nothing && is_on_crown ? "Bonus: $(bonus_goal(puzzle.bonus))" : ""
     end
-    is_on_close(workbench, at) && return "Back to the quests (ESC)"
-    can_go_on(game) && contains(NEXT_BUTTON, to_panel(workbench, at)) && return "Next quest (N)"
+    is_on_close(workbench, at) && return "Back to the puzzles (ESC)"
+    can_go_on(game) && contains(NEXT_BUTTON, to_panel(workbench, at)) && return "Next puzzle (N)"
     return tooltip(workbench, at)
 end
 
-"Whether the last quest is solved, so that only the way back is left."
+"Whether the last puzzle is solved, so that only the way back is left."
 function is_close_highlighted(game::Game)
     workbench = game.workbench
     return workbench !== nothing &&
            is_solved(workbench) &&
-           game.current == length(game.campaign.quests)
+           game.current == length(game.adventure.puzzles)
 end
 
 "    hint(game)\n\nThe line at the bottom of the screen."
 function hint(game::Game)
     workbench = game.workbench
     workbench === nothing || return hint(workbench)
-    is_campaign_solved(game) && return "All solved! Click a quest to play it again."
-    return "Click a quest to play it."
+    is_adventure_solved(game) && return "All solved! Click a puzzle to play it again."
+    return "Click a puzzle to play it."
 end
 
 """
@@ -408,5 +408,5 @@ is_packaged() = get(ENV, "WONDERWERK_PACKAGED", "") == "yes"
 "    has_newer_version()\n\nWhether GitHub has a newer build than this one."
 has_newer_version() = is_newer_available(get(ENV, "WONDERWERK_VERSION", ""), NEWEST[])
 
-"Where the version shows, at the right of the bottom line of the quest list."
+"Where the version shows, at the right of the bottom line of the puzzle list."
 update_area(game::Game) = Area(game.window.x - 470, game.window.y - HINT_HEIGHT, 470, HINT_HEIGHT)

@@ -1,7 +1,7 @@
-"In the panel, left of the button that goes back to the quests."
+"In the panel, left of the button that goes back to the puzzles."
 const HELP_BUTTON = Area(1042, 12, 28, 28)
 
-"    help_button(game)\n\nWhere the help button is on the quest list: at the top right."
+"    help_button(game)\n\nWhere the help button is on the puzzle list: at the top right."
 help_button(game::Game) = Area(game.window.x - 116, 34, 92, 36)
 
 is_helping(game::Game) = game.is_helping
@@ -12,9 +12,9 @@ function toggle_help!(game::Game)
     return nothing
 end
 
-"    escape!(game)\n\nClose the help if it shows, or else go back to the quests."
+"    escape!(game)\n\nClose the help if it shows, or else go back to the puzzles."
 function escape!(game::Game)
-    game.is_helping ? toggle_help!(game) : choose_quest!(game)
+    game.is_helping ? toggle_help!(game) : choose_puzzle!(game)
     return nothing
 end
 
@@ -25,7 +25,7 @@ function is_on_help(game::Game, at::Point)
 end
 
 const HELP_INTRO = [
-    "Each quest has a goal: mostly, get the ball into the basket.",
+    "Each puzzle has a goal: mostly, get the ball into the basket.",
     "Put parts from the inventory into the level and move the ones with a green outline.",
     "Point at a part for its buttons. A faint crown is a bonus: touch it on the way.",
 ]
@@ -35,13 +35,13 @@ help_rows() = [
     "SPACE" => "play or pause",
     "double-click the background" => "play from the start",
     "R, or click the background" => "rewind, keeping your changes",
-    "BACKSPACE" => "start the quest over",
+    "BACKSPACE" => "start the puzzle over",
     "Q, E" => "turn the part under the mouse",
     "X" => "put the part under the mouse back",
     "drag the end of a plank" => "make it longer or shorter",
     "wheel, arrow keys" => "scroll; with Shift, sideways",
     "Ctrl and wheel, Ctrl+0" => "zoom, show the whole level",
-    "N" => "next quest",
-    "ESC" => "back to the quests",
+    "N" => "next puzzle",
+    "ESC" => "back to the puzzles",
     "H, F1" => "this help; any click closes it",
 ]

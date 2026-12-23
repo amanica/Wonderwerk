@@ -1,0 +1,141 @@
+title = "Shut tight"
+goal = "Oupa's basket is shut away up here. Get the marble into it anyway."
+background = "attic"
+
+[bonus]
+goal = "Ouma hid the rusk tin in the attic. Let the marble find it on its way."
+crown = [605, 235]
+
+[[hint]]
+until = "taken"
+text = "How could the ball get up onto the shelf?"
+
+[[hint]]
+until = "started"
+text = "What keeps the gate shut? Press SPACE and watch."
+
+[[hint]]
+until = "reset"
+text = "Balloons pop when they are squashed. Which balloon holds the gate?"
+
+[[fixed]]
+kind = "prop"
+picture = "rusk-tin"
+at = [605, 222]
+width = 30
+height = 26
+
+[[fixed]]
+kind = "floor"
+height = 6
+
+# Throws the ball.
+[[fixed]]
+kind = "seesaw"
+at = [780, 110]
+angle = 22.5
+length = 240
+
+[[fixed]]
+kind = "ball"
+at = [671, 85]
+radius = 12
+
+# Keeps the ball on the seesaw. It leans the way the ball goes, so that it does not stop it.
+[[fixed]]
+kind = "ramp"
+at = [655, 77]
+angle = -67.5
+length = 30
+
+# The gate.
+[[fixed]]
+kind = "seesaw"
+at = [450, 240]
+angle = -25.8
+length = 280
+
+# Keeps the left end of the gate up, and so the right end down.
+[[fixed]]
+kind = "balloon"
+at = [322, 274]
+radius = 22
+
+# Keeps the balloon in the corner under the gate.
+[[fixed]]
+kind = "ramp"
+at = [294, 285]
+angle = 90
+length = 80
+
+# Leaves the balloon no room, so the gate opens only once it has popped, and then rests here.
+[[fixed]]
+kind = "ramp"
+at = [322, 241]
+length = 50
+
+# The ball waits on the shelf until the gate opens, and then rolls off it into the basket.
+[[fixed]]
+kind = "ramp"
+at = [542, 147]
+angle = 8.1
+length = 157
+
+# Looks like the gate, but opens nothing.
+[[fixed]]
+kind = "seesaw"
+at = [650, 480]
+angle = -25.8
+length = 200
+
+[[fixed]]
+kind = "balloon"
+at = [590, 492]
+radius = 14
+
+[[fixed]]
+kind = "ramp"
+at = [534, 470]
+angle = 90
+length = 110
+
+[[fixed]]
+kind = "ramp"
+at = [577, 425]
+angle = 25.8
+length = 80
+
+[[fixed]]
+kind = "basket"
+at = [440, 6]
+width = 110
+height = 50
+
+[[inventory]]
+name = "brick"
+kind = "brick"
+
+[[inventory]]
+name = "brick 2"
+kind = "brick"
+
+[[inventory]]
+name = "ramp"
+kind = "ramp"
+length = 180
+
+[[solution]]
+title = "A gentle throw"
+steps = [
+    { take = "brick", to = [836, 260] },
+    { take = "brick 2", to = [380, 520] },
+]
+
+[[solution]]
+title = "A high throw caught by the ramp"
+steps = [
+    { take = "brick", to = [850, 440] },
+    { take = "brick 2", to = [380, 520] },
+    { take = "ramp", to = [610, 285] },
+    { turn = "ramp", clockwise = 1 },
+]

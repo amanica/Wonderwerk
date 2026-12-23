@@ -117,6 +117,27 @@ end
 # Whether a balloon that has its middle at `at` is past the opening.
 is_through(opening::Opening, at::Point) = at.y > opening.y && abs(at.x - opening.x) < opening.width / 2
 
+"""
+A drawn object of the theme, with the middle of its bottom at `x`, `y`. A solid one is in the way like a
+fixed part; one that is not is only to look at.
+"""
+struct Prop <: Part
+    x::Float64
+    y::Float64
+    width::Float64
+    height::Float64
+    # The name of a drawing in an adventure's props folder, as `adventure/name`.
+    picture::String
+    is_solid::Bool
+end
+
+middle(p::Prop) = Point(p.x, p.y + p.height / 2)
+
+function corners(p::Prop)
+    left, right = p.x - p.width / 2, p.x + p.width / 2
+    return [Point(left, p.y), Point(right, p.y), Point(right, p.y + p.height), Point(left, p.y + p.height)]
+end
+
 "A row of steel spikes that pops a balloon, pointing down, with the middle of their base at `x`, `y`."
 struct Spikes <: Part
     x::Float64

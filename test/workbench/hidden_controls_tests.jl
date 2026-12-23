@@ -1,6 +1,6 @@
-# A quest names the controls that the player has; without that line there are all of them.
-function quest_with(line; extra="")
-    return read_quest("""
+# A puzzle names the controls that the player has; without that line there are all of them.
+function puzzle_with(line; extra="")
+    return read_puzzle("""
         title = "T"
         goal = "G"
         $line
@@ -18,13 +18,13 @@ function quest_with(line; extra="")
 end
 
 function workbench_with(line)
-    workbench = Workbench(quest_with(line))
+    workbench = Workbench(puzzle_with(line))
     hover!(workbench, to_screen(workbench.view, Point(400, 300)))
     return workbench
 end
 spot_actions(workbench) = [spot.action for spot in action_spots(workbench)]
 
-function shouldHaveEveryControlUnlessTheQuestSaysOtherwise()
+function shouldHaveEveryControlUnlessThePuzzleSaysOtherwise()
     #given
     workbench = workbench_with("")
 
@@ -118,7 +118,7 @@ end
 
 function shouldRejectUnknownControl()
     #when #then
-    @test_throws "unknown control" quest_with("""controls = ["flying"]""")
+    @test_throws "unknown control" puzzle_with("""controls = ["flying"]""")
     return nothing
 end
 
@@ -131,7 +131,7 @@ function shouldRejectSolutionThatNeedsHiddenControl()
         """
 
     #when
-    found = problems(quest_with("""controls = ["turning"]"""; extra=solution))
+    found = problems(puzzle_with("""controls = ["turning"]"""; extra=solution))
 
     #then
     @test mentions(found, "cannot be reached")
@@ -148,13 +148,13 @@ function shouldRejectHintAboutHiddenControl()
         """
 
     #then
-    @test mentions(problems(quest_with("""controls = ["turning"]"""; extra=hint)), "hint")
-    @test !mentions(problems(quest_with("""controls = ["zooming"]"""; extra=hint)), "hint")
+    @test mentions(problems(puzzle_with("""controls = ["turning"]"""; extra=hint)), "hint")
+    @test !mentions(problems(puzzle_with("""controls = ["zooming"]"""; extra=hint)), "hint")
     return nothing
 end
 
 hidden_controls_tests = [
-    shouldHaveEveryControlUnlessTheQuestSaysOtherwise,
+    shouldHaveEveryControlUnlessThePuzzleSaysOtherwise,
     shouldStillMoveAndPlayWithoutOtherControls,
     shouldHideTurning,
     shouldHideResizing,

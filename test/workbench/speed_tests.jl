@@ -10,7 +10,7 @@ end
 
 function shouldChangeSpeedByDraggingTheSlider()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
     @test speed(workbench) == 1
 
     #when
@@ -37,7 +37,7 @@ end
 
 function shouldGoFasterTheFurtherTheSliderIsToTheRight()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
 
     #when
     speeds = map(0.05:0.1:0.95) do part
@@ -51,15 +51,15 @@ function shouldGoFasterTheFurtherTheSliderIsToTheRight()
     return nothing
 end
 
-function open_game(quest)
-    game = Game(Campaign("Test", [quest]))
-    click!(game, middle_of(quest_card(1)))
+function open_game(puzzle)
+    game = Game(Adventure("Test", [puzzle]))
+    click!(game, middle_of(puzzle_card(1)))
     return game
 end
 
 function shouldRunTheSameWayButFaster()
     #given
-    usual, fast = open_game(practice_quest()), open_game(practice_quest())
+    usual, fast = open_game(practice_puzzle()), open_game(practice_puzzle())
     set_speed!(fast.workbench, 0.95)
     start!(usual.workbench)
     start!(fast.workbench)
@@ -76,10 +76,10 @@ end
 
 function shouldKeepTheBallInSightAtFullSpeed()
     #given
-    game = open_game(tall_quest())
+    game = open_game(tall_puzzle())
     workbench = game.workbench
     zoom!(workbench, 5, middle_of(board(workbench.view)))
-    Wonderwerk.carry_out!(workbench, first(workbench.quest.solutions))
+    Wonderwerk.carry_out!(workbench, first(workbench.puzzle.solutions))
     set_speed!(workbench, 0.95)
     @test speed(workbench) == 8
     start!(workbench)
@@ -99,7 +99,7 @@ end
 # The player sees the world eight times as fast, but waits in real seconds.
 function shouldNotFollowAgainSoonerAtFullSpeed()
     #given
-    game = open_game(tall_quest())
+    game = open_game(tall_puzzle())
     workbench = game.workbench
     zoom!(workbench, 5, middle_of(board(workbench.view)))
     set_speed!(workbench, 0.95)
@@ -119,7 +119,7 @@ end
 
 function shouldNotRewindWhenSpeedChanges()
     #given
-    workbench = Workbench(practice_quest())
+    workbench = Workbench(practice_puzzle())
     start!(workbench)
     advance!(workbench, 0.5)
 
@@ -149,7 +149,7 @@ end
 
 function shouldMoveOnFromSpeedHintOnceItGoesFaster()
     #given
-    workbench = Workbench(quest_with(""; extra="""
+    workbench = Workbench(puzzle_with(""; extra="""
         [[hint]]
         until = "sped_up"
         text = "Faster"

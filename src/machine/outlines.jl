@@ -24,6 +24,7 @@ function outlines(s::Spikes)
     from, to = spike_points(s)
     return [Outline([from + SPIKES_MIDDLE, to + SPIKES_MIDDLE], SPIKE_HEIGHT / 2 + 1)]
 end
+outlines(p::Prop) = p.is_solid ? [Outline(corners(p), 0.0)] : Outline[]
 outlines(r::Rubble) = [block(middle(r), r.angle, r.size, r.size)]
 outlines(f::Floor) =
     [block(Point(0, f.height - FLOOR_REACH / 2), 0.0, 2 * FLOOR_REACH, FLOOR_REACH)]

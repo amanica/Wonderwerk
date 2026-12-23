@@ -1,6 +1,6 @@
 # A tall level with something in the inventory, shown whole at first.
 function tall_workbench(; width=1120, height=640)
-    quest = Quest(
+    puzzle = Puzzle(
         "T",
         "G";
         world=Point(1800, 6100),
@@ -8,7 +8,7 @@ function tall_workbench(; width=1120, height=640)
         movable=["ramp" => Ramp(900, 3000, 0, 600)],
         inventory=["spare" => Ramp(0, 0, 0, 200), "seesaw" => Seesaw(0, 0, 0, 240)],
     )
-    workbench = Workbench(quest)
+    workbench = Workbench(puzzle)
     resize!(workbench.view, width, height)
     fit!(workbench.view)
     return workbench

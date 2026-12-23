@@ -27,8 +27,12 @@ const CROWN_FAINT = Raylib.Color(190, 150, 50, 150)
 const SHADOW = Raylib.Color(70, 50, 25, 50)
 const GHOST = Raylib.Color(176, 112, 58, 110)
 const BALLOON = Raylib.Color(225, 75, 140, 255)
-# Over the level that plays by itself beside the list of quests.
+# Over the level that plays by itself beside the list of puzzles.
 const PREVIEW_HAZE = Raylib.Color(200, 196, 188, 110)
 const PREVIEW_MARK = Raylib.Color(120, 112, 98, 70)
 # Over the screen while the help shows on it.
 const HELP_HAZE = Raylib.Color(70, 60, 45, 120)
+# Behind a level: see-through, so that the paper shows and the parts stand out.
+const BACKGROUND_TINT = Raylib.Color(255, 255, 255, 120)
+# A prop that is not solid: there to look at, a little faint, so that it is not taken for something in the way.
+const PROP_TINT = Raylib.Color(255, 255, 255, 150)

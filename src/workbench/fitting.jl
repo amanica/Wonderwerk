@@ -10,7 +10,7 @@ const SLIDES = 12
 
 # Everything that `named` may not overlap, as arranged.
 function obstacles(workbench::Workbench, named::Named)
-    fixed = workbench.quest.fixed
+    fixed = workbench.puzzle.fixed
     found = Outline[]
     foreach(part -> append!(found, outlines(part)), fixed.floors)
     foreach(part -> append!(found, outlines(part)), fixed.balls)
@@ -20,11 +20,12 @@ function obstacles(workbench::Workbench, named::Named)
     foreach(part -> append!(found, outlines(part)), fixed.baskets)
     foreach(part -> append!(found, outlines(part)), fixed.balloons)
     foreach(part -> append!(found, outlines(part)), fixed.spikes)
+    foreach(part -> append!(found, outlines(part)), fixed.props)
     for other in workbench.placed
         other === named || append!(found, outlines(other.part))
     end
-    crown = bonus_crown(workbench.quest.bonus)
-    crown === nothing || push!(found, crown_outline(crown, crown_size(workbench.quest.bonus), CROWN_ROOM))
+    crown = bonus_crown(workbench.puzzle.bonus)
+    crown === nothing || push!(found, crown_outline(crown, crown_size(workbench.puzzle.bonus), CROWN_ROOM))
     return found
 end
 
@@ -50,9 +51,9 @@ end
 
 "Whether `part` covers or touches the crown of the bonus goal."
 function overlaps_crown(workbench::Workbench, part::Movable)
-    crown = bonus_crown(workbench.quest.bonus)
+    crown = bonus_crown(workbench.puzzle.bonus)
     crown === nothing && return false
-    mark = crown_outline(crown, crown_size(workbench.quest.bonus), CROWN_ROOM)
+    mark = crown_outline(crown, crown_size(workbench.puzzle.bonus), CROWN_ROOM)
     return deepest_way_out(part, [mark]) !== nothing
 end
 

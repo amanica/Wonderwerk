@@ -1,9 +1,0 @@
-title = "Tutorial"
-
-# What a quest unlocks for itself and every quest after it.
-[unlocks]
-01-into-the-basket = ["turning"]
-02-bridge-the-gap = ["inventory"]
-09-the-long-way-down = ["speeding", "zooming"]
-# From here on parts have to be placed more precisely.
-10-up-the-chimney = ["precision"]

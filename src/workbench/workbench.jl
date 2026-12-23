@@ -26,7 +26,7 @@ const LONG_QUIET = QUIET + PICKING_UP
 
 "Where the player arranges parts, runs the machine and puts everything back."
 mutable struct Workbench
-    quest::Quest
+    puzzle::Puzzle
     view::View
     placed::Vector{Named}
     inventory::Vector{Named}
@@ -68,11 +68,11 @@ mutable struct Workbench
     since_tap::Float64
 end
 
-Workbench(quest::Quest) = Workbench(
-    quest,
-    View(quest.world, USUAL_WIDTH, USUAL_HEIGHT),
-    copy.(quest.movable),
-    copy.(quest.inventory),
+Workbench(puzzle::Puzzle) = Workbench(
+    puzzle,
+    View(puzzle.world, USUAL_WIDTH, USUAL_HEIGHT),
+    copy.(puzzle.movable),
+    copy.(puzzle.inventory),
     nothing,
     false,
     nothing,
@@ -99,9 +99,9 @@ Workbench(quest::Quest) = Workbench(
     Inf,
 )
 
-# Without a quest, every part that can move may be moved.
+# Without a puzzle, every part that can move may be moved.
 Workbench(parts::AbstractVector{<:Part}) = Workbench(
-    Quest(
+    Puzzle(
         "",
         "";
         fixed=Part[p for p in parts if !(p isa Movable)],
@@ -110,7 +110,7 @@ Workbench(parts::AbstractVector{<:Part}) = Workbench(
 )
 
 inventory(workbench::Workbench) = workbench.inventory
-has_control(workbench::Workbench, control::Control) = control in workbench.quest.controls
+has_control(workbench::Workbench, control::Control) = control in workbench.puzzle.controls
 is_running(workbench::Workbench) = workbench.machine !== nothing
 is_paused(workbench::Workbench) = workbench.is_paused
 
@@ -118,7 +118,7 @@ is_paused(workbench::Workbench) = workbench.is_paused
 function is_finished(workbench::Workbench)
     machine = workbench.machine
     machine === nothing && return false
-    width = workbench.quest.world.x
+    width = workbench.puzzle.world.x
     has_left(x, reach) = x < -reach || x > width + reach
     balls, bricks, pieces = machine.parts.balls, machine.parts.bricks, machine.rubble
     # A balloon that flew away or popped is gone from the list.
@@ -146,7 +146,7 @@ can_pause(workbench::Workbench) =
 function visible_parts(workbench::Workbench)
     machine = workbench.machine
     machine === nothing || return machine.parts
-    fixed = workbench.quest.fixed
+    fixed = workbench.puzzle.fixed
     parts = Layout(
         fixed.floors,
         copy(fixed.balls),
@@ -157,6 +157,7 @@ function visible_parts(workbench::Workbench)
         copy.(fixed.balloons),
         fixed.openings,
         fixed.spikes,
+        fixed.props,
     )
     for named in workbench.placed
         add!(parts, named.part)
@@ -176,11 +177,11 @@ function shown_part(workbench::Workbench, named::Named)
     return shown_part(machine.parts, workbench, named, named.part)
 end
 shown_part(shown::Layout, workbench::Workbench, named::Named, ::Ball) =
-    shown.balls[length(workbench.quest.fixed.balls) + rank(workbench, named, Ball)]
+    shown.balls[length(workbench.puzzle.fixed.balls) + rank(workbench, named, Ball)]
 shown_part(shown::Layout, workbench::Workbench, named::Named, ::Ramp) =
-    shown.ramps[length(workbench.quest.fixed.ramps) + rank(workbench, named, Ramp)]
+    shown.ramps[length(workbench.puzzle.fixed.ramps) + rank(workbench, named, Ramp)]
 shown_part(shown::Layout, workbench::Workbench, named::Named, ::Seesaw) =
-    shown.seesaws[length(workbench.quest.fixed.seesaws) + rank(workbench, named, Seesaw)]
+    shown.seesaws[length(workbench.puzzle.fixed.seesaws) + rank(workbench, named, Seesaw)]
 function shown_part(shown::Layout, workbench::Workbench, named::Named, ::Brick)
     index = whole_brick(workbench, named)
     return index === nothing ? named.part : shown.bricks[index]
@@ -190,7 +191,7 @@ end
 function whole_brick(workbench::Workbench, named::Named)
     machine = workbench.machine
     machine === nothing && return nothing
-    number = length(workbench.quest.fixed.bricks) + rank(workbench, named, Brick)
+    number = length(workbench.puzzle.fixed.bricks) + rank(workbench, named, Brick)
     return findfirst(==(number), machine.brick_numbers)
 end
 

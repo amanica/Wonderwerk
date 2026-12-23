@@ -1,8 +1,8 @@
-# Beside the list of quests, a level plays by itself.
+# Beside the list of puzzles, a level plays by itself.
 
-# With only the first quest solved, the second is open and the third is the first locked one.
+# With only the first puzzle solved, the second is open and the third is the first locked one.
 function wide_game(; titles=("A", "B", "C"), solved=1)
-    game = Game(Campaign("Test", [small_quest(; title, ball_x=99 + k) for (k, title) in enumerate(titles)]))
+    game = Game(Adventure("Test", [small_puzzle(; title, ball_x=99 + k) for (k, title) in enumerate(titles)]))
     foreach(record -> record.solved = true, game.records[1:solved])
     resize!(game, 1920, 1080)
     return game
@@ -15,9 +15,9 @@ function wait!(game, seconds)
     return nothing
 end
 
-previewed(game) = Wonderwerk.previewed_quest(game).title
+previewed(game) = Wonderwerk.previewed_puzzle(game).title
 
-function shouldPreviewTheFirstQuestAtFirst()
+function shouldPreviewTheFirstPuzzleAtFirst()
     #given
     game = wide_game()
 
@@ -29,7 +29,7 @@ function shouldPreviewTheFirstQuestAtFirst()
     return nothing
 end
 
-function shouldPreviewTheNextQuestAfterAWhile()
+function shouldPreviewTheNextPuzzleAfterAWhile()
     #given
     game = wide_game()
 
@@ -41,7 +41,7 @@ function shouldPreviewTheNextQuestAfterAWhile()
     return nothing
 end
 
-function shouldPreviewTheFirstQuestAgainAfterTheLast()
+function shouldPreviewTheFirstPuzzleAgainAfterTheLast()
     #given
     game = wide_game(; solved=2)
 
@@ -53,13 +53,13 @@ function shouldPreviewTheFirstQuestAgainAfterTheLast()
     return nothing
 end
 
-function shouldPreviewTheQuestUnderTheMouseForAsLongAsItIsThere()
+function shouldPreviewThePuzzleUnderTheMouseForAsLongAsItIsThere()
     #given
     game = wide_game()
     wait!(game, 0.1)
 
     #when
-    Wonderwerk.point_at_preview!(game, middle_of(quest_card(game, 2)))
+    Wonderwerk.point_at_preview!(game, middle_of(puzzle_card(game, 2)))
     wait!(game, 2 * Wonderwerk.PREVIEW_SECONDS)
 
     #then
@@ -67,10 +67,10 @@ function shouldPreviewTheQuestUnderTheMouseForAsLongAsItIsThere()
     return nothing
 end
 
-function shouldGoOnFromTheQuestThatWasUnderTheMouse()
+function shouldGoOnFromThePuzzleThatWasUnderTheMouse()
     #given
     game = wide_game(; solved=2)
-    Wonderwerk.point_at_preview!(game, middle_of(quest_card(game, 2)))
+    Wonderwerk.point_at_preview!(game, middle_of(puzzle_card(game, 2)))
     wait!(game, 0.1)
 
     #when
@@ -142,8 +142,8 @@ function shouldShowNoPreviewWithoutRoomBesideTheList()
     return nothing
 end
 
-# The first locked quest is a taste of what comes next; those after it stay a surprise.
-function shouldPreviewOnlyOpenQuestsAndTheFirstLockedOne()
+# The first locked puzzle is a taste of what comes next; those after it stay a surprise.
+function shouldPreviewOnlyOpenPuzzlesAndTheFirstLockedOne()
     #given
     game = wide_game(; titles=("A", "B", "C", "D"), solved=1)
 
@@ -159,13 +159,13 @@ function shouldPreviewOnlyOpenQuestsAndTheFirstLockedOne()
     return nothing
 end
 
-function shouldNotPreviewALaterLockedQuestUnderTheMouse()
+function shouldNotPreviewALaterLockedPuzzleUnderTheMouse()
     #given
     game = wide_game(; titles=("A", "B", "C", "D"), solved=1)
     wait!(game, 0.1)
 
     #when
-    Wonderwerk.point_at_preview!(game, middle_of(quest_card(game, 4)))
+    Wonderwerk.point_at_preview!(game, middle_of(puzzle_card(game, 4)))
     wait!(game, 0.1)
 
     #then
@@ -174,13 +174,13 @@ function shouldNotPreviewALaterLockedQuestUnderTheMouse()
 end
 
 preview_tests = [
-    shouldPreviewOnlyOpenQuestsAndTheFirstLockedOne,
-    shouldNotPreviewALaterLockedQuestUnderTheMouse,
-    shouldPreviewTheFirstQuestAtFirst,
-    shouldPreviewTheNextQuestAfterAWhile,
-    shouldPreviewTheFirstQuestAgainAfterTheLast,
-    shouldPreviewTheQuestUnderTheMouseForAsLongAsItIsThere,
-    shouldGoOnFromTheQuestThatWasUnderTheMouse,
+    shouldPreviewOnlyOpenPuzzlesAndTheFirstLockedOne,
+    shouldNotPreviewALaterLockedPuzzleUnderTheMouse,
+    shouldPreviewTheFirstPuzzleAtFirst,
+    shouldPreviewTheNextPuzzleAfterAWhile,
+    shouldPreviewTheFirstPuzzleAgainAfterTheLast,
+    shouldPreviewThePuzzleUnderTheMouseForAsLongAsItIsThere,
+    shouldGoOnFromThePuzzleThatWasUnderTheMouse,
     shouldPlayTheLevelInThePreviewAfterAMoment,
     shouldShowTheWholeLevelInThePreview,
     shouldFillTheRoomBesideTheList,

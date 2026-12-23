@@ -1,11 +1,11 @@
 const FRAME = 1 / 60
 
-function tall_quest()
-    return only(q for q in first(campaigns()).quests if q.title == "The long way down")
+function tall_puzzle()
+    return only(q for q in first(adventures()).puzzles if q.title == "The long way down")
 end
 
-function zoomed_in(quest)
-    workbench = Workbench(quest)
+function zoomed_in(puzzle)
+    workbench = Workbench(puzzle)
     fit!(workbench.view)
     zoom!(workbench, 5, middle_of(board(workbench.view)))
     return workbench
@@ -27,7 +27,7 @@ in_sight(workbench, ball) =
 
 function shouldKeepTheMovingBallInSight()
     #given
-    workbench = zoomed_in(tall_quest())
+    workbench = zoomed_in(tall_puzzle())
     ball() = only(visible_parts(workbench).balls)
     @test !in_sight(workbench, ball())
 
@@ -45,7 +45,7 @@ end
 # On the screen: never far in one frame, and never a sudden change of speed.
 function shouldFollowSmoothly()
     #given
-    workbench = zoomed_in(tall_quest())
+    workbench = zoomed_in(tall_puzzle())
     corners = [workbench.view.corner]
 
     #when
@@ -62,7 +62,7 @@ end
 
 function shouldNotScrollWhenTheWholeLevelIsInSight()
     #given
-    workbench = Workbench(tall_quest())
+    workbench = Workbench(tall_puzzle())
     fit!(workbench.view)
     corner = workbench.view.corner
 
@@ -77,7 +77,7 @@ end
 
 function shouldNotFollowWhilePaused()
     #given
-    workbench = zoomed_in(tall_quest())
+    workbench = zoomed_in(tall_puzzle())
     start!(workbench)
     watch!(workbench, 0.5)
     pause!(workbench)
@@ -93,7 +93,7 @@ end
 
 function shouldStopFollowingWhenPlayerScrolls()
     #given
-    workbench = zoomed_in(tall_quest())
+    workbench = zoomed_in(tall_puzzle())
     start!(workbench)
     watch!(workbench, 3)
 
@@ -118,13 +118,13 @@ end
 # One ball lands at once on the far left; the other rolls for long on the far right.
 function shouldGoToAnotherBallWhenTheFirstOneStops()
     #given
-    quest = Quest(
+    puzzle = Puzzle(
         "T",
         "G";
         world=Point(4000, 1200),
         fixed=[Floor(6), Ball(200, 40, 18), Ball(3000, 900, 18), Ramp(3300, 700, -0.1, 800)],
     )
-    workbench = zoomed_in(quest)
+    workbench = zoomed_in(puzzle)
 
     #when
     start!(workbench)
@@ -141,7 +141,7 @@ end
 function shouldKeepFollowingWhileTheWheelIsNotTouched()
     for sideways in (false, true)
         #given
-        workbench = zoomed_in(tall_quest())
+        workbench = zoomed_in(tall_puzzle())
         view = workbench.view
         start!(workbench)
 
@@ -160,13 +160,13 @@ end
 # A ball that slowly rolls away from the middle of the board, at the usual size.
 function shouldEaseIntoMotionAsTheBallLeavesTheMiddle()
     #given
-    quest = Quest(
+    puzzle = Puzzle(
         "T",
         "G";
         world=Point(4000, 2000),
         fixed=[Floor(6), Ball(1502, 1042, 18), Ramp(1800, 974, deg2rad(-8.4), 1400)],
     )
-    workbench = Workbench(quest)
+    workbench = Workbench(puzzle)
     view = workbench.view
     middle = middle_of(board(view))
     scroll!(view, Point(1502, 1042) - to_world(view, middle))
@@ -193,9 +193,9 @@ end
 
 # The tower while it is solved, at this many times the zoom at which it fits.
 function watch_tower(look, zoom)
-    workbench = Workbench(tall_quest())
+    workbench = Workbench(tall_puzzle())
     fit!(workbench.view)
-    Wonderwerk.carry_out!(workbench, first(workbench.quest.solutions))
+    Wonderwerk.carry_out!(workbench, first(workbench.puzzle.solutions))
     zoom!(workbench, zoom, middle_of(board(workbench.view)))
     start!(workbench)
     # First the view has to get to the ball.
@@ -239,7 +239,7 @@ function shouldNotLoseTheBallWhenZoomedInFurther()
 end
 
 function followed_and_scrolled_away()
-    workbench = zoomed_in(tall_quest())
+    workbench = zoomed_in(tall_puzzle())
     start!(workbench)
     watch!(workbench, 3)
     scroll!(workbench, Point(0, -1500))
@@ -286,7 +286,7 @@ end
 function shouldNotFollowWhileTheMouseIsUsed()
     for (is_down, speed) in ((true, 3), (true, 0))
         #given
-        workbench = zoomed_in(tall_quest())
+        workbench = zoomed_in(tall_puzzle())
         start!(workbench)
         watch!(workbench, 3)
         use_mouse!(frame) =
@@ -312,7 +312,7 @@ move_over_nothing!(workbench, frame) = Wonderwerk.sense_finger!(workbench, Point
 
 function shouldKeepFollowingWhileTheMouseOnlyMoves()
     #given
-    workbench = zoomed_in(tall_quest())
+    workbench = zoomed_in(tall_puzzle())
     start!(workbench)
     watch!(workbench, 3)
     corner = workbench.view.corner
@@ -330,7 +330,7 @@ end
 
 function shouldWaitAMomentAfterTheMouseWentOverSomething()
     #given
-    workbench = zoomed_in(tall_quest())
+    workbench = zoomed_in(tall_puzzle())
     start!(workbench)
     watch!(workbench, 3)
     button = middle_of(zoom_button(workbench.view, SHOW_ALL))
@@ -373,7 +373,7 @@ end
 function shouldKeepFollowingAfterLookingAtTheMinimap()
     for drag in (Point(0, 0), Point(0, 30))
         #given
-        workbench = zoomed_in(tall_quest())
+        workbench = zoomed_in(tall_puzzle())
         start!(workbench)
         watch!(workbench, 3)
         on_map = middle_of(minimap_area(workbench.view))
@@ -391,7 +391,7 @@ end
 
 function shouldLookWhereTheMinimapIsHeldUntilLetGo()
     #given
-    workbench = zoomed_in(tall_quest())
+    workbench = zoomed_in(tall_puzzle())
     start!(workbench)
     watch!(workbench, 3)
     on_map = middle_of(minimap_area(workbench.view))
@@ -422,7 +422,7 @@ end
 
 function shouldKeepFollowingWhileThePanelIsUsed()
     #given
-    workbench = zoomed_in(tall_quest())
+    workbench = zoomed_in(tall_puzzle())
     start!(workbench)
     watch!(workbench, 3)
     slider = from_panel(workbench, middle_of(SPEED_SLIDER))
@@ -440,7 +440,7 @@ end
 
 function shouldKeepFollowingAfterTheMinimapWasMoved()
     #given
-    workbench = zoomed_in(tall_quest())
+    workbench = zoomed_in(tall_puzzle())
     start!(workbench)
     watch!(workbench, 3)
     area = map_panel(workbench.view)
@@ -459,7 +459,7 @@ end
 
 function shouldNotFollowRightAfterZooming()
     #given
-    workbench = zoomed_in(tall_quest())
+    workbench = zoomed_in(tall_puzzle())
     start!(workbench)
     watch!(workbench, 3)
 
@@ -476,7 +476,7 @@ end
 # The click on the play button is not a wish to look elsewhere.
 function shouldFollowAtOnceWhenPlayIsClicked()
     #given
-    workbench = zoomed_in(tall_quest())
+    workbench = zoomed_in(tall_puzzle())
     corner = workbench.view.corner
     at = middle_of(PLAY_BUTTON)
     Wonderwerk.sense_finger!(workbench, at, false)
@@ -497,7 +497,7 @@ end
 # A hand that clicks moves the mouse a little; that is no wish to look elsewhere either.
 function shouldFollowAtOnceWhenTheMouseTremblesOnThePlayButton()
     #given
-    workbench = zoomed_in(tall_quest())
+    workbench = zoomed_in(tall_puzzle())
     corner = workbench.view.corner
     at = middle_of(PLAY_BUTTON)
     Wonderwerk.sense_finger!(workbench, at, false)

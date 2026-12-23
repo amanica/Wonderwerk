@@ -1,12 +1,37 @@
 # Pictures
 
-Planks are drawn with the pictures in `pictures/`. Change one, run `bin/play.sh`, and the game shows
+Planks are drawn with the pictures in `pictures/`; backgrounds and the icon are drawings, see below. Change one, run `bin/play.sh`, and the game shows
 it. The files are built into the packaged game, so run `bin/package.sh` before sharing it.
 
 | File | Shown on |
 |---|---|
 | `wood.png` | wooden ramps and seesaws |
 | `steel.png` | steel ramps |
+| `adventures/<adventure>/backgrounds/*.svg` | behind a level whose puzzle file names it, such as `background = "workbench"` |
+| `adventures/<adventure>/props/*.svg` | props, the theme's objects, placed in a level like fixed parts |
+| `packaging/wonderwerk.svg` | the menu's icon, and the window's |
+
+## Drawings
+
+Only the SVG drawings are kept in git. While the game compiles, `src/pictures.jl` renders each new or
+changed one to PNG with `pictures/render.jl` (librsvg, in its own small project) and keeps it in
+`pictures/cache`, named after the drawing's contents; that folder can be deleted at any time.
+
+Backgrounds and props belong to the adventure whose folder holds them; another adventure may use them too. A puzzle names one of its own
+adventure's by name, `background = "workbench"`, or another adventure's by both,
+`background = "oupas-workshop/workbench"`, and any number of puzzles can share one. Draw a background 1800 by
+1200, twice the usual level; the game draws it faintly behind the parts, and a level of another shape
+shows the middle of its bottom part, cut rather than stretched. A new drawing shows once the game is
+started again.
+
+Make something a prop only when it has to be in different places in different puzzles, such as
+whatever the side quest asks the player to find; anything that stays put, such as a wall clock, belongs
+in the background. A prop is rendered 480 pixels wide, or as wide as its SVG says when that is more, as for the phone line
+across the whole of The gate. Draw a prop as big as it fills its picture, with no margin; it is stretched to the `width` and
+`height` the puzzle gives it, so keep those in its own proportions.
+
+Keep the middle of a background calm, where the parts go, and leave out anything that looks like a part of the game:
+the first try had a pile of bricks behind real bricks, and a shelf a ball seems to land on.
 
 ## Changing a plank picture
 

@@ -20,20 +20,20 @@ command to use. The package, `test`, `docs` and `packaging` form one Julia works
 The first time, `bin/play.sh` downloads and compiles for a few minutes and shows how far it is. On the
 `main` branch it first fetches the newest version, if there is one. Without a network, or when your own
 changes are in the way, it plays the version that is there. `WONDERWERK_UPDATE=no bin/play.sh` does
-not look for a newer one. The quest list shows the last commit and its time, with "+ changes" when
+not look for a newer one. The puzzle list shows the last commit and its time, with "+ changes" when
 files differ from it.
 
 `bin\play.cmd` updates the same way, through `packaging/update.ps1`. The first time,
 `wonderwerk.cmd` makes a `Wonderwerk.lnk` shortcut beside itself and one in the Start menu, both with
 `packaging/wonderwerk.ico` (`packaging/add-shortcuts.ps1`). On Linux, `wonderwerk.sh` gives itself the
 icon in Nemo, Nautilus and Caja. The `.ico` is made from `packaging/wonderwerk.svg`; make it again when
-that changes.
+that changes. The window's icon is rendered from it by itself.
 
 On Windows, warnings that a "tarball content" or "tree hash" does not match are harmless: Windows lets
 Julia make no symbolic links without developer mode.
 
-From a checkout, quest files are read again on the way back to the quests, and what you do is logged;
-see [Campaigns](20-campaigns.md). How things look is in [Pictures](40-pictures.md), how it fits
+From a checkout, puzzle files are read again on the way back to the puzzles, and what you do is logged;
+see [Adventures](20-adventures.md). How things look is in [Pictures](40-pictures.md), how it fits
 together in [Architecture](10-architecture.md), and what is tested where in [Testing](30-testing.md).
 
 The project layout comes from [BestieTemplate](https://github.com/JuliaBesties/BestieTemplate.jl).

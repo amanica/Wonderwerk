@@ -1,0 +1,81 @@
+title = "Up it goes"
+goal = "Out in the yard, Oupa's basket is up on a shelf. Get a marble into it."
+background = "backyard"
+
+[bonus]
+goal = "The wind took Oupa's hat. Let the marble find it on its way."
+crown = [180, 380]
+
+[[hint]]
+until = "started"
+text = "Press SPACE to see what happens."
+
+[[hint]]
+until = "reset"
+text = "Oupa's seesaw: what lands on one end throws up what lies on the other."
+
+[[fixed]]
+kind = "prop"
+picture = "hat"
+at = [180, 365]
+width = 60
+height = 30
+
+[[fixed]]
+kind = "floor"
+height = 6
+
+[[fixed]]
+kind = "ball"
+at = [110, 545]
+radius = 20
+
+[[fixed]]
+kind = "seesaw"
+at = [440, 110]
+angle = -22.5
+length = 240
+
+# The ball to throw.
+[[fixed]]
+kind = "ball"
+at = [549, 85]
+radius = 12
+
+# Keeps that ball on the seesaw. It leans the way the ball goes, so that it does not stop it.
+[[fixed]]
+kind = "ramp"
+at = [565, 77]
+angle = 67.5
+length = 30
+
+# The shelf.
+[[fixed]]
+kind = "ramp"
+at = [720, 108]
+length = 220
+
+[[fixed]]
+kind = "basket"
+at = [720, 120]
+width = 170
+height = 70
+
+[[movable]]
+name = "ramp"
+kind = "ramp"
+at = [150, 460]
+angle = -22.5
+length = 240
+
+[[solution]]
+title = "Flatter ramp"
+steps = [
+    { turn = "ramp", anticlockwise = 2 },
+]
+
+[[solution]]
+title = "Touch the crown"
+steps = [
+    { move = "ramp", to = [118.7, 399.5] },
+]
