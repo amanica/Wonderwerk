@@ -341,7 +341,7 @@ function draw_quest_list(game::Game, mouse::Point, textures::Textures)
     draw_text_button(help_button(game), "Help", mouse)
     draw_bottom_line(hint(game), game.window.x, game.window.y)
     is_newer = has_newer_version()
-    version = is_newer ? update_text(is_packaged()) : version_text()
+    version = is_newer ? update_text() : version_text()
     width = Raylib.text_width(version, 20)
     Raylib.text(version, game.window.x - width - 16, game.window.y - HINT_HEIGHT + 11, 20, is_newer ? GREEN : FAINT)
     return nothing

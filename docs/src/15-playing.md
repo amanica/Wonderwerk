@@ -58,8 +58,15 @@ What you did in each quest (solved, crowned, how long and how many tries) is rem
 
 ## Updates
 
-The quest list shows which version runs. When there is a newer one, it says so: the downloaded game
-offers a link to download it, and the game from source gets it when started again.
+The quest list shows which version runs. When there is a newer one, it says so. In the downloaded game,
+click that to update: it downloads while you play on, and once you are back on the list of quests it
+closes, installs the new version and starts it. Playing from source, start the game again to get it.
+
+## Uninstalling
+
+On Windows, uninstall it like any program: Settings, Apps, Wonderwerk. On Linux, right-click Wonderwerk
+in the menu and choose Uninstall Wonderwerk, or run the game or the downloaded file with `--uninstall`.
+Both ask whether to keep your saved progress and the logs of how you played, in `~/.wonderwerk`.
 
 ## When it does not start
 

@@ -42,6 +42,7 @@ const LONGEST_FRAME = 0.05
 function show_frame!(game::Game, speaker::Speaker, textures::Textures, seconds::Float64)
     game.workbench === nothing && ask_for_newer!()
     keep_asking!()
+    keep_downloading!()
     handle_input!(game)
     advance!(game, seconds)
     workbench = game.workbench
@@ -51,19 +52,26 @@ function show_frame!(game::Game, speaker::Speaker, textures::Textures, seconds::
     return nothing
 end
 
-"    play_game()\n\nOpen the window and let the player play. Returns whether a window could be opened."
+"""
+    play_game()
+
+Open the window and let the player play. Returns the program's exit code: `NO_WINDOW` when no window
+could be opened, and `UPDATING` when it closed for an update.
+"""
 function play_game()
     open_window("Wonderwerk")
-    Raylib.is_window_ready() || return false
+    Raylib.is_window_ready() || return NO_WINDOW
     Raylib.maximize_window()
     game = Game(; folder=progress_folder(), quest_folder=quest_folder(is_packaged()), log_folder=log_folder(is_packaged()))
     speaker = Speaker()
     textures = Textures()
-    while !Raylib.should_close()
+    while !Raylib.should_close() && !should_restart(game, UPDATE_STAGE[])
         show_frame!(game, speaker, textures, min(Raylib.frame_seconds(), LONGEST_FRAME))
         Raylib.end_frame()
     end
     game.workbench === nothing || save_record(game, game.current)
     Raylib.close_window()
-    return true
+    should_restart(game, UPDATE_STAGE[]) || return 0
+    start_setup(update_file(ENV, Sys.iswindows()))
+    return UPDATING
 end

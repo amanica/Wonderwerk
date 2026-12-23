@@ -402,15 +402,6 @@ function fetch_newest()
     return nothing
 end
 
-"""
-    update_text(is_packaged)
-
-What the quest list says when a newer build is there: the packaged game downloads it, the game from
-source gets it by starting again.
-"""
-update_text(is_packaged::Bool) =
-    is_packaged ? "New update landed! Click to download" : "New update landed! Restart to get it"
-
 "    is_packaged()\n\nWhether this is the packaged game, which main.jl in packaging/ starts."
 is_packaged() = get(ENV, "WONDERWERK_PACKAGED", "") == "yes"
 

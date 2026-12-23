@@ -371,11 +371,54 @@ function shouldSayHowToGetTheUpdate()
     packaged, from_source = true, false
 
     #when
-    says(is_packaged) = Wonderwerk.update_text(is_packaged)
+    says(is_packaged, can_update=false) = Wonderwerk.update_text(is_packaged, can_update)
 
     #then
     @test says(packaged) == "New update landed! Click to download"
+    @test says(packaged, true) == "New update landed! Click to update"
     @test says(from_source) == "New update landed! Restart to get it"
+    return nothing
+end
+
+function shouldSayHowFarTheUpdateIs()
+    #given
+    says(stage, share=0.0) = Wonderwerk.update_text(true, true, stage, share)
+
+    #then
+    @test says(Wonderwerk.DOWNLOADING, 0.434) == "Downloading the update: 43%"
+    @test says(Wonderwerk.DOWNLOADED) == "Update downloaded. Restarting"
+    @test says(Wonderwerk.UPDATE_FAILED) == "The update failed. Click to download it yourself"
+    return nothing
+end
+
+# On Linux the launcher installs what the game downloads; on Windows the game starts the setup program.
+function shouldUpdateItselfWhereItKnowsWhereToPutTheUpdate()
+    #given
+    linux = Dict("WONDERWERK_UPDATE_FILE" => "/home/player/.cache/wonderwerk/update.run")
+
+    #then
+    @test Wonderwerk.update_file(linux, false) == "/home/player/.cache/wonderwerk/update.run"
+    @test Wonderwerk.update_file(Dict{String,String}(), false) == ""
+    @test endswith(Wonderwerk.update_file(Dict{String,String}(), true), "wonderwerk-windows-x86_64-setup.exe")
+    @test Wonderwerk.update_build(false) == Wonderwerk.LINUX_BUILD
+    @test Wonderwerk.update_build(true) == Wonderwerk.WINDOWS_BUILD
+    return nothing
+end
+
+# Not in the middle of a quest: the player goes back to the list first.
+function shouldRestartForTheUpdateOnlyOnTheQuestList()
+    #given
+    game = Game(three_small_quests())
+
+    #when
+    on_list = Wonderwerk.should_restart(game, Wonderwerk.DOWNLOADED)
+    Wonderwerk.open_quest!(game, 1)
+    in_quest = Wonderwerk.should_restart(game, Wonderwerk.DOWNLOADED)
+
+    #then
+    @test on_list
+    @test !in_quest
+    @test !Wonderwerk.should_restart(Game(three_small_quests()), Wonderwerk.DOWNLOADING)
     return nothing
 end
 
@@ -552,6 +595,9 @@ game_tests = [
     shouldFindTheQuestByItsPlaceWhenItsTitleChanged,
     shouldStartOverOnTheSameWorkbenchWithoutAQuestFolder,
     shouldSayHowToGetTheUpdate,
+    shouldSayHowFarTheUpdateIs,
+    shouldUpdateItselfWhereItKnowsWhereToPutTheUpdate,
+    shouldRestartForTheUpdateOnlyOnTheQuestList,
     shouldAskForANewerVersionAtMostOnceAnHour,
     shouldTellWhenTheNewestBuildIsAnotherCommit,
     shouldShowTheVersionTheLaunchScriptFound,

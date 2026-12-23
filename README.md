@@ -12,7 +12,7 @@ and the ball drops into the basket.
 Wonderwerk (Afrikaans for "miracle", literally "wonder work") is a free puzzle game about building contraptions from balls,
 planks, seesaws, bricks and balloons.
 
-It is early days: there is a tutorial campaign so-far with many quests, and a new one added alsmost every day at the moment.
+It is early days: there is a tutorial campaign so-far with many quests, and a new one added almost every day at the moment.
 
 ## Playing
 
@@ -43,16 +43,22 @@ signed.
 
 ### From source
 
-With [juliaup](https://github.com/JuliaLang/juliaup) and Julia 1.13:
+Install [juliaup](https://github.com/JuliaLang/juliaup), get the code, and double-click `wonderwerk.sh` on
+Linux or `wonderwerk.cmd` on Windows. Or, in a terminal:
 
 ```sh
 git clone https://github.com/amanica/Wonderwerk.git
 cd Wonderwerk
-bin/play.sh
+./wonderwerk.sh
 ```
 
-The first time it downloads and compiles for a few minutes. On Windows, run `bin\play.cmd`.
-`bin/install.sh` adds it to the menu.
+The first time it adds Wonderwerk to the menu, with its icon, and downloads and compiles for a few
+minutes. After that it fetches the newest version each time it starts.
+
+### Uninstalling
+
+On Windows through Settings, Apps; on Linux right-click Wonderwerk in the menu. It asks whether to keep
+your saved progress. See [Uninstalling](docs/src/15-playing.md#uninstalling).
 
 ## Developing
 

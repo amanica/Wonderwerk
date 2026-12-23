@@ -5,6 +5,7 @@ command to use. The package, `test`, `docs` and `packaging` form one Julia works
 
 | Command | What it does |
 |---|---|
+| `wonderwerk.sh`, `wonderwerk.cmd` | for double-clicking: open a terminal if needed, check for Julia, add the menu entry and icon the first time, then play |
 | `bin/play.sh` | plays from the checkout; `bin\play.cmd` on Windows |
 | `bin/install.sh` | adds `bin/play.sh` to the menu |
 | `bin/test.sh` | the fast tests |
@@ -21,6 +22,12 @@ The first time, `bin/play.sh` downloads and compiles for a few minutes and shows
 changes are in the way, it plays the version that is there. `WONDERWERK_UPDATE=no bin/play.sh` does
 not look for a newer one. The quest list shows the last commit and its time, with "+ changes" when
 files differ from it.
+
+`bin\play.cmd` updates the same way, through `packaging/update.ps1`. The first time,
+`wonderwerk.cmd` makes a `Wonderwerk.lnk` shortcut beside itself and one in the Start menu, both with
+`packaging/wonderwerk.ico` (`packaging/add-shortcuts.ps1`). On Linux, `wonderwerk.sh` gives itself the
+icon in Nemo, Nautilus and Caja. The `.ico` is made from `packaging/wonderwerk.svg`; make it again when
+that changes.
 
 On Windows, warnings that a "tarball content" or "tree hash" does not match are harmless: Windows lets
 Julia make no symbolic links without developer mode.

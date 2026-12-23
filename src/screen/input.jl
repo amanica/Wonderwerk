@@ -71,7 +71,7 @@ function handle_input!(game::Game)
     game.is_helping && (Raylib.cursor(Raylib.ARROW); return nothing)
     is_on_update =
         playing === nothing && is_packaged() && contains(update_area(game), at) && has_newer_version()
-    is_on_update && Raylib.is_pressed(Raylib.LEFT) && Raylib.open_url(DOWNLOAD_PAGE)
+    is_on_update && Raylib.is_pressed(Raylib.LEFT) && click_update!()
     workbench = game.workbench
     if workbench === nothing
         down = Raylib.is_key_down(Raylib.DOWN_ARROW) - Raylib.is_key_down(Raylib.UP_ARROW)

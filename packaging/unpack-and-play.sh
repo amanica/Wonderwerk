@@ -1,11 +1,17 @@
 #!/bin/sh
 # Wonderwerk: this file holds the whole game. It installs the game for this user, with a menu item,
-# and then plays. Run it with --install to install without playing.
+# and then plays. Run it with --install to install without playing, or --uninstall to take it out again.
 set -eu
 
 version=@VERSION@
 home="${XDG_DATA_HOME:-$HOME/.local/share}/wonderwerk"
 app="$home/game-$version"
+
+if [ "${1:-}" = --uninstall ]; then
+    [ -x "$home/current/wonderwerk" ] && exec "$home/current/wonderwerk" --uninstall
+    echo "Wonderwerk is not installed."
+    exit 0
+fi
 
 if [ ! -x "$app/wonderwerk" ]; then
     mkdir -p "$home"
@@ -22,7 +28,7 @@ if [ ! -x "$app/wonderwerk" ]; then
     done
     # Where earlier versions unpacked.
     rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/wonderwerk"/game-*
-    "$app/add-to-menu.sh" "$home/current/wonderwerk" > /dev/null
+    "$app/add-to-menu.sh" "$home/current/wonderwerk" --can-uninstall > /dev/null
     echo "Wonderwerk is installed in $home and is in the menu, under Games."
 fi
 [ "${1:-}" = --install ] && exit 0

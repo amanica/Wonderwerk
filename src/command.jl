@@ -7,7 +7,7 @@ const NO_WINDOW = 3
 
 function (@main)(args)
     if isempty(args)
-        return play_game() ? 0 : NO_WINDOW
+        return play_game()
     elseif length(args) <= 2 && args[1] == "--self-test"
         works = self_test(length(args) == 2 ? args[2] : "")
         return works ? 0 : Raylib.had_window() ? 1 : NO_WINDOW

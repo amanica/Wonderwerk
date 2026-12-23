@@ -52,10 +52,35 @@ installed=$(podman run --rm --network none --env HOME=/home/player --volume "$ho
         /tmp/newer.run --install > /dev/null
         games=$(ls -d "$HOME"/.local/share/wonderwerk/game-*)
         [ "$games" = "$HOME/.local/share/wonderwerk/game-newer" ] || echo "old version left or new one missing: FAILED"
-        timeout 120 xvfb-run --auto-servernum "$command" --self-test "" | grep "quest solved"' 2>&1)
+        timeout 120 xvfb-run --auto-servernum "$command" --self-test "" | grep "quest solved"
+        echo "An update the game downloaded is installed when it starts:"
+        update="$HOME/.cache/wonderwerk/update.run"
+        mkdir -p "$(dirname "$update")"
+        { head -n $((line - 1)) /wonderwerk.run; echo version=newest; tail -n +$((line + 1)) /wonderwerk.run; } > "$update"
+        timeout 120 xvfb-run --auto-servernum "$command" --self-test "" | grep "quest solved"
+        games=$(ls -d "$HOME"/.local/share/wonderwerk/game-*)
+        [ "$games" = "$HOME/.local/share/wonderwerk/game-newest" ] || echo "update not installed: FAILED"
+        [ ! -e "$update" ] || echo "update left behind: FAILED"
+        echo "Uninstalls, keeping what the player asks to keep:"
+        grep -q "^Exec=.* --uninstall --in-window$" "$entry" || echo "no uninstall in the menu: FAILED"
+        saves="$HOME/.wonderwerk"
+        mkdir -p "$saves/tutorial" "$saves/log" && touch "$saves/tutorial/the-gate.txt" "$saves/log/today.log"
+        printf "n\n" | "$command" --uninstall > /dev/null
+        [ -e "$HOME/.local/share/wonderwerk/current" ] || echo "uninstalled without a yes: FAILED"
+        printf "y\ny\nn\n" | "$command" --uninstall > /dev/null
+        [ ! -e "$HOME/.local/share/wonderwerk" ] || echo "game left: FAILED"
+        [ ! -e "$entry" ] || echo "menu item left: FAILED"
+        [ ! -e "$HOME/.cache/wonderwerk" ] || echo "cache left: FAILED"
+        [ -e "$saves/tutorial/the-gate.txt" ] || echo "progress not kept: FAILED"
+        [ ! -e "$saves/log" ] || echo "logs kept: FAILED"
+        /wonderwerk.run --install > /dev/null
+        printf "y\nn\n" | /wonderwerk.run --uninstall > /dev/null
+        [ ! -e "$saves" ] || echo "progress kept: FAILED"
+        echo "uninstalled: ok"' 2>&1)
 echo "$installed"
 podman unshare rm -rf "$home"
-if grep -q "FAILED" <<< "$installed" || ! grep -q "quest solved: ok" <<< "$installed"; then
+if grep -q "FAILED" <<< "$installed" || ! grep -q "quest solved: ok" <<< "$installed" ||
+    ! grep -q "uninstalled: ok" <<< "$installed"; then
     echo "Installing: FAILED"
     exit 1
 fi

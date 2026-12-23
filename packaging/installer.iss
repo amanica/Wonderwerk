@@ -39,3 +39,45 @@ Name: "{autodesktop}\Wonderwerk"; Filename: "{app}\bin\wonderwerk.exe"; Tasks: d
 
 [Run]
 Filename: "{app}\bin\wonderwerk.exe"; Description: "{cm:LaunchProgram,Wonderwerk}"; Flags: nowait postinstall skipifsilent
+; The game updating itself installs quietly, and then plays the new version.
+Filename: "{app}\bin\wonderwerk.exe"; Flags: nowait; Check: IsUpdate
+
+[Code]
+function IsUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:UPDATE|no}') = 'yes';
+end;
+
+// Everything in the folder of saved games but the logs: the progress of each campaign.
+procedure DeleteProgress(Saves: String);
+var
+  Found: TFindRec;
+begin
+  if FindFirst(Saves + '\*', Found) then
+  try
+    repeat
+      if (Found.Name <> '.') and (Found.Name <> '..') and (CompareText(Found.Name, 'log') <> 0) then
+        DelTree(Saves + '\' + Found.Name, True, True, True);
+    until not FindNext(Found);
+  finally
+    FindClose(Found);
+  end;
+end;
+
+// The uninstaller takes out only what it installed: it asks about what the player made. Quietly, it keeps all.
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  Saves: String;
+begin
+  if (CurUninstallStep <> usPostUninstall) or UninstallSilent then
+    Exit;
+  Saves := ExpandConstant('{%USERPROFILE}') + '\.wonderwerk';
+  if not DirExists(Saves) then
+    Exit;
+  if MsgBox('Keep your saved progress, to play on if you install it again?', mbConfirmation, MB_YESNO) = IDNO then
+    DeleteProgress(Saves);
+  if DirExists(Saves + '\log') then
+    if MsgBox('Keep the logs of how you played?', mbConfirmation, MB_YESNO) = IDNO then
+      DelTree(Saves + '\log', True, True, True);
+  RemoveDir(Saves);
+end;

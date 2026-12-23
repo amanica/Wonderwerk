@@ -44,6 +44,19 @@ set_option(easy::Ptr{Cvoid}, option::Integer, value::String) =
 
 is_asking() = ASKING[] !== nothing
 
+# Windows' own libcurl knows the certificates already.
+function trust_certificates!(easy::Ptr{Cvoid})
+    Sys.iswindows() && return nothing
+    # The packaged game carries Julia's, beside libcurl, in a folder next to the program.
+    carried = joinpath(dirname(readlink("/proc/self/exe")), "julia", "cert.pem")
+    for certificates in (CERTIFICATES..., carried)
+        isfile(certificates) || continue
+        set_option(easy, CURLOPT_CAINFO, certificates)
+        break
+    end
+    return nothing
+end
+
 "    start_asking!(url)\n\nStart asking for `url`, unless a question is under way. `keep_asking!` brings it further."
 function start_asking!(url::String)
     is_asking() && return nothing
@@ -60,15 +73,7 @@ function start_asking!(url::String)
     taking = @cfunction(take_bytes, Csize_t, (Ptr{UInt8}, Csize_t, Csize_t, Ptr{Cvoid}))
     set_option(easy, CURLOPT_WRITEFUNCTION, taking)
     set_option(easy, CURLOPT_WRITEDATA, pointer_from_objref(asking.answer))
-    if !Sys.iswindows()
-        # The packaged game carries Julia's, beside libcurl, in a folder next to the program.
-        carried = joinpath(dirname(readlink("/proc/self/exe")), "julia", "cert.pem")
-        for certificates in (CERTIFICATES..., carried)
-            isfile(certificates) || continue
-            set_option(easy, CURLOPT_CAINFO, certificates)
-            break
-        end
-    end
+    trust_certificates!(easy)
     @ccall libcurl.curl_multi_add_handle(multi::Ptr{Cvoid}, easy::Ptr{Cvoid})::Cint
     return nothing
 end

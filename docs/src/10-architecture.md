@@ -122,6 +122,9 @@ not need, such as reading the quest files again.
 such as MX Linux 23: an unpacking script with the packed game behind it. The first time, it installs the
 game into `~/.local/share/wonderwerk` and adds it to the menu, with an icon, under Games; then it plays.
 A newer file installs over the old version the same way.
+`packaging/uninstall.sh`, reached with `--uninstall` on the launcher or the downloaded file, or from
+the menu item's Uninstall action, takes it out again. Saved progress and logs are the player's, so
+it asks about them, as the Windows uninstaller does (`installer.iss`); quietly that one keeps them.
 
 The game draws with OpenGL 3.3. When the graphics card is too old for that, `packaging/on-any-card.sh`
 starts it again drawing on the processor with Mesa, which nearly every Linux desktop has, and remembers
@@ -142,6 +145,24 @@ they call functions they only know at run time (`invokelatest`, fields typed `Fu
 `src/asking.jl` calls libcurl itself, through the multi interface, a little in each frame. The packaged
 game carries libcurl and what it needs from Julia's own folder (`packaging/copy-curl.jl`). Once
 `Downloads` or `HTTP.jl` can be trimmed, use that instead.
+
+### Updating itself
+
+A click on the news of a newer build makes the packaged game download it the same way
+(`src/updating.jl`), into a `.part` file that is renamed once complete, so that half a download is never
+installed. Once it is there and the player is on the quest list, the game closes with code 75
+(`UPDATING`):
+
+- On Linux the launcher, which `bin/package.sh` writes, tells the game where to put it
+  (`WONDERWERK_UPDATE_FILE`, in `~/.cache/wonderwerk/update.run`). On code 75, and also whenever it
+  starts and finds one there, it installs it with `--install` and starts the current version. An
+  update that cannot be installed is deleted, and the old version plays.
+- On Windows a running program cannot be replaced, so the game starts the setup program with
+  `/SILENT /UPDATE=yes` and closes. Setup shows only a bar, and with `/UPDATE=yes` starts the game
+  again when done; without it, as in the pipeline's test, it does not.
+
+Without a launcher that says where to put it, such as the program started by hand on Linux, the click
+opens the download page instead.
 
 ## Ropes
 

@@ -63,12 +63,28 @@ write_launcher() {
     cat > "$app/wonderwerk" << 'LAUNCHER'
 #!/bin/sh
 here=$(dirname "$(readlink -f "$0")")
+current="${XDG_DATA_HOME:-$HOME/.local/share}/wonderwerk/current/wonderwerk"
+# The game downloads a newer version here, and then ends with code 75 to have it installed.
+update="${XDG_CACHE_HOME:-$HOME/.cache}/wonderwerk/update.run"
+export WONDERWERK_UPDATE_FILE="$update"
+[ "${1:-}" = --uninstall ] && exec "$here/uninstall.sh" "${2:-}"
+if [ -s "$update" ]; then
+    if sh "$update" --install > /dev/null; then
+        rm -f "$update"
+        exec "$current" "$@"
+    fi
+    echo "The update could not be installed; playing this version."
+    rm -f "$update"
+fi
 export LD_LIBRARY_PATH="$here/lib:$here/lib/julia"
-exec "$here/lib/on-any-card.sh" "$here/lib/wonderwerk" "$@"
+code=0
+"$here/lib/on-any-card.sh" "$here/lib/wonderwerk" "$@" || code=$?
+[ "$code" -eq 75 ] && exec "$current" "$@"
+exit "$code"
 LAUNCHER
     chmod +x "$app/wonderwerk"
     cp packaging/on-any-card.sh "$app/lib/"
-    cp packaging/add-to-menu.sh packaging/wonderwerk.svg "$app/"
+    cp packaging/add-to-menu.sh packaging/uninstall.sh packaging/wonderwerk.svg "$app/"
 }
 
 # The unpacking script with the packed game right behind it.

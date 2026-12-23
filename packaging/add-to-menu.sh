@@ -1,5 +1,6 @@
 #!/bin/sh
-# Adds Wonderwerk to this user's menu, started with the given command.
+# Adds Wonderwerk to this user's menu, started with the given command. With --can-uninstall the item
+# also offers to uninstall, with the command's --uninstall.
 set -eu
 
 here=$(dirname "$(readlink -f "$0")")
@@ -21,6 +22,15 @@ Icon=$icon
 Terminal=false
 Categories=Game;LogicGame;
 ENTRY
+if [ "${2:-}" = --can-uninstall ]; then
+    cat >> "$entry" << ENTRY
+Actions=uninstall;
+
+[Desktop Action uninstall]
+Name=Uninstall Wonderwerk
+Exec="$command" --uninstall --in-window
+ENTRY
+fi
 if command -v update-desktop-database > /dev/null; then
     update-desktop-database "$data/applications" 2> /dev/null || true
 fi
