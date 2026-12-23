@@ -55,6 +55,44 @@ function handle_keys!(game::Game, workbench::Workbench)
     is_key('E') && act!(workbench, TURN_CLOCKWISE)
     is_key('X') && put_back!(workbench)
     is_key('N') && next_puzzle!(game)
+    IS_TRIMMED || (Raylib.is_key_pressed(Raylib.TAB) && toggle_editing!(game))
+    return nothing
+end
+
+function handle_editing_keys!(game::Game, editor::Editor)
+    is_key(key::Char) = Raylib.is_key_pressed(Int(key))
+    is_key('Q') && turn!(editor, -1)
+    is_key('E') && turn!(editor, 1)
+    is_key('=') && resize!(editor, 1)
+    is_key('-') && resize!(editor, -1)
+    is_key('M') && change_role!(editor)
+    (Raylib.is_key_pressed(Raylib.DELETE) || is_key('X')) && remove!(editor)
+    either_down(Raylib.LEFT_CONTROL, Raylib.RIGHT_CONTROL) && is_key('S') && save!(editor)
+    Raylib.is_key_pressed(Raylib.TAB) && toggle_editing!(game)
+    return nothing
+end
+
+# The view scrolls and zooms as when playing; the mouse moves the parts and the crown.
+function handle_editing!(game::Game, workbench::Workbench, editor::Editor, at::Point)
+    if editor.is_picking
+        scroll_picker!(editor, workbench.view, -round(Int, Raylib.wheel().y))
+        Raylib.cursor(picture_at(editor, workbench.view, at) === nothing ? Raylib.ARROW : Raylib.HAND)
+        return nothing
+    end
+    handle_scrolling!(workbench, at)
+    explore!(workbench, at)
+    world = to_world(workbench.view, at)
+    Raylib.is_down(Raylib.LEFT) && drag!(editor, at, world)
+    if Raylib.is_released(Raylib.LEFT)
+        drop!(editor, at, contains(board(workbench.view), at))
+        workbench.tool = NO_TOOL
+    end
+    is_over =
+        editor_button_at(workbench, at) !== nothing || edit_spot_at(editor, workbench.view, at) !== nothing ||
+        size_handle_at(editor, workbench.view, at) !== nothing ||
+        is_over_shelf(editor, at) || part_at(editor, world) !== nothing
+    Raylib.cursor(is_over || is_on_help(game, at) ? Raylib.HAND : Raylib.ARROW)
+    handle_editing_keys!(game, editor)
     return nothing
 end
 
@@ -81,6 +119,8 @@ function handle_input!(game::Game)
         Raylib.cursor(is_clickable(game, at) ? Raylib.HAND : Raylib.ARROW)
         return nothing
     end
+    editor = game.editor
+    IS_TRIMMED || editor === nothing || return handle_editing!(game, workbench, editor, at)
     handle_scrolling!(workbench, at)
     explore!(workbench, at)
     drag!(workbench, to_world(workbench.view, at))

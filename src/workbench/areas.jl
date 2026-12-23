@@ -23,3 +23,13 @@ const BROKEN_CROWN = Area(126, 9, 28, 26)
 const INVENTORY_CROWN = Area(1022, 336, 28, 26)
 const NEXT_BUTTON = Area(1008, 290, 96, 36)
 inventory_slot(index::Int) = Area(916, 364 + 68 * (index - 1), 188, 60)
+
+# Below Restart, beside Next, in a draft puzzle that can be edited.
+const EDIT_BUTTON = Area(916, 290, 84, 36)
+# The editor's panel, which nothing pushes down.
+const EDITOR_PLAY_BUTTON = Area(916, 170, 188, 44)
+const SAVE_BUTTON = Area(916, 222, 90, 36)
+const EDITOR_RESET_BUTTON = Area(1014, 222, 90, 36)
+const ROLE_BUTTON = Area(916, 266, 188, 36)
+# A box with a picture for each kind of part, in two columns.
+add_button(index::Int) = Area(916 + 98 * mod(index - 1, 2), 340 + 48 * div(index - 1, 2), 90, 42)

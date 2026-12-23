@@ -1,7 +1,8 @@
 # Planned puzzles
 
 Puzzles being worked on or thought of, to review and to take ideas from. Each is written out as a
-draft puzzle file (`draft = true`) as soon as it can be played, so that it can be tried in the game.
+draft puzzle file (`draft = true`) as soon as it can be played, so that it can be tried in the game and
+changed in its editor.
 Once it is done it moves to the table in [Adventures](20-adventures.md); an idea for a part goes in
 [Ideas](25-ideas.md).
 

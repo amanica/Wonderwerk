@@ -129,13 +129,19 @@ struct Prop <: Part
     # The name of a drawing in an adventure's props folder, as `adventure/name`.
     picture::String
     is_solid::Bool
+    # Anticlockwise, around its middle.
+    angle::Float64
 end
+Prop(x, y, width, height, picture, is_solid) = Prop(x, y, width, height, picture, is_solid, 0.0)
 
 middle(p::Prop) = Point(p.x, p.y + p.height / 2)
 
 function corners(p::Prop)
     left, right = p.x - p.width / 2, p.x + p.width / 2
-    return [Point(left, p.y), Point(right, p.y), Point(right, p.y + p.height), Point(left, p.y + p.height)]
+    upright = [Point(left, p.y), Point(right, p.y), Point(right, p.y + p.height), Point(left, p.y + p.height)]
+    p.angle == 0 && return upright
+    at, (c, s) = middle(p), (cos(p.angle), sin(p.angle))
+    return [at + Point(c * (q.x - at.x) - s * (q.y - at.y), s * (q.x - at.x) + c * (q.y - at.y)) for q in upright]
 end
 
 "A row of steel spikes that pops a balloon, pointing down, with the middle of their base at `x`, `y`."

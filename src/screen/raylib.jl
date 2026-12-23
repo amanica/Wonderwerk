@@ -74,6 +74,8 @@ const RIGHT = 1
 const SPACE = 32
 const ESCAPE = 256
 const BACKSPACE = 259
+const TAB = 258
+const DELETE = 261
 const F1 = 290
 const RIGHT_ARROW = 262
 const LEFT_ARROW = 263
@@ -201,6 +203,16 @@ picture(texture::Texture, from::Rectangle, to::Rectangle, tint::Color) =
     @ccall libraylib.DrawTexturePro(
         texture::Texture, from::Rectangle, to::Rectangle, Vector2(0, 0)::Vector2, 0.0::Cfloat, tint::Color
     )::Cvoid
+
+# Draws the texture over `to` turned by `degrees` clockwise around the middle of `to`.
+function turned_picture(texture::Texture, from::Rectangle, to::Rectangle, tint::Color, degrees::Real)
+    around = Rectangle(to.x + to.width / 2, to.y + to.height / 2, to.width, to.height)
+    @ccall libraylib.DrawTexturePro(
+        texture::Texture, from::Rectangle, around::Rectangle, Vector2(to.width / 2, to.height / 2)::Vector2,
+        degrees::Cfloat, tint::Color
+    )::Cvoid
+    return nothing
+end
 
 # Draws a strip with its middle at `at`. The picture repeats along the strip.
 function strip(texture::Texture, at::Point, angle, length, thickness)

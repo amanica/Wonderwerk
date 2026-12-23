@@ -19,9 +19,11 @@ function rendered(drawings::Vector{Pair{String,Int}})
         isfile(png) || append!(missing, [svg, png, string(width)])
     end
     if !isempty(missing)
-        # Precompiling sets the load path for itself, which would hide the pictures project.
+        # Not julia_cmd(): while precompiling, it forbids compiling Librsvg_jll on first use.
+        # Precompiling also sets the load path for itself, which would hide the pictures project.
+        program = joinpath(Sys.BINDIR, Base.julia_exename())
         julia = addenv(
-            `$(Base.julia_cmd()) --startup-file=no --project=$PICTURES`,
+            `$program --startup-file=no --project=$PICTURES`,
             "JULIA_LOAD_PATH" => nothing,
             "JULIA_PROJECT" => nothing,
         )

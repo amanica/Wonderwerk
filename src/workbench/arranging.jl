@@ -77,6 +77,8 @@ function Base.take!(workbench::Workbench, index::Int, at::Point)
 end
 
 function drag!(workbench::Workbench, to::Point)
+    turning = workbench.turn_drag
+    turning === nothing || return drag_turn!(workbench, turning, to_screen(workbench.view, to))
     stretch = workbench.stretch
     stretch === nothing || return stretch_to!(workbench, stretch, to)
     held = workbench.held
@@ -147,7 +149,7 @@ end
 "    drop!(workbench, at)\n\nLet go of the held part with the mouse at `at` on the screen; the panel takes it back."
 function drop!(workbench::Workbench, at::Point)
     finish_tap!(workbench)
-    workbench.stretch = nothing
+    workbench.stretch, workbench.turn_drag = nothing, nothing
     workbench.tool = NO_TOOL
     workbench.held === nothing && return nothing
     contains(board(workbench.view), at) ? release!(workbench) : send_back!(workbench)
@@ -174,6 +176,25 @@ end
 function turn!(workbench::Workbench, at::Point, turns::Int)
     named = part_at(workbench, at)
     named === nothing || turn!(workbench, named, turns)
+    return nothing
+end
+
+# How far the mouse moves along a held button for one more step: up or right is more.
+const BUTTON_DRAG_STEP = 16.0
+button_drag_steps(start::Point, at::Point) = round(Int, ((at.x - start.x) - (at.y - start.y)) / BUTTON_DRAG_STEP)
+# Like pulling the edge of a wheel: up turns the left button's side clockwise, the right one's anticlockwise.
+turn_drag_steps(start::Point, at::Point) = round(Int, (at.y - start.y) / BUTTON_DRAG_STEP)
+
+# One turn at a time, so that a part that cannot turn further stops there.
+function drag_turn!(workbench::Workbench, turning::TurnDrag, at::Point)
+    named = workbench.pointed
+    named === nothing && return nothing
+    wanted = 1 + turn_drag_steps(turning.start, at)
+    while turning.done != wanted
+        way = sign(wanted - turning.done)
+        turn!(workbench, named, way * turning.turns) || break
+        turning.done += way
+    end
     return nothing
 end
 

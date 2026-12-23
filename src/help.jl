@@ -14,6 +14,10 @@ end
 
 "    escape!(game)\n\nClose the help if it shows, or else go back to the puzzles."
 function escape!(game::Game)
+    if !IS_TRIMMED && game.editor !== nothing && game.editor.is_picking
+        game.editor.is_picking = false
+        return nothing
+    end
     game.is_helping ? toggle_help!(game) : choose_puzzle!(game)
     return nothing
 end

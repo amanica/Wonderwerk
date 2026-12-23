@@ -65,6 +65,7 @@ function draw_panel(game::Game, workbench::Workbench, mouse::Point, textures::Te
     draw_reset_button(mouse)
     has_control(workbench, SPEEDING) && draw_speed_slider(workbench)
     draw_text_button(START_OVER_BUTTON, "Restart", mouse)
+    can_edit(game) && draw_text_button(EDIT_BUTTON, "Edit", mouse)
     can_go_on(game) && draw_text_button(NEXT_BUTTON, "Next", mouse, is_next_highlighted(game) ? pulsing_green(game) : CARD)
     has_inventory = has_control(workbench, INVENTORY)
     has_inventory && Raylib.text("Inventory", left + 16, 338, 20, DARK)
@@ -100,6 +101,9 @@ function draw_scroll_bars(workbench::Workbench, mouse::Point)
 end
 
 function draw(game::Game, workbench::Workbench, mouse::Point, textures::Textures)
+    # The packaged game has no puzzle files to edit, so it is built without the editor.
+    editor = game.editor
+    IS_TRIMMED || editor === nothing || return draw_editor(game, workbench, editor, mouse, textures)
     draw_level(workbench, textures)
     view = workbench.view
     draw_spots(workbench, mouse)
@@ -179,7 +183,9 @@ function draw(prop::Prop, view::View, textures::Textures)
     top_left = to_canvas(view, Point(prop.x - prop.width / 2, prop.y + prop.height))
     whole = Raylib.Rectangle(0, 0, texture.width, texture.height)
     to = Raylib.Rectangle(top_left.x, top_left.y, prop.width, prop.height)
-    Raylib.picture(texture, whole, to, prop.is_solid ? Raylib.UNTINTED : PROP_TINT)
+    tint = prop.is_solid ? Raylib.UNTINTED : PROP_TINT
+    # The screen's y runs down, so an anticlockwise angle turns the picture the other way there.
+    prop.angle == 0 ? Raylib.picture(texture, whole, to, tint) : Raylib.turned_picture(texture, whole, to, tint, -rad2deg(prop.angle))
     return nothing
 end
 

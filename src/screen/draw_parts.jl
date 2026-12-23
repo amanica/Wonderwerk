@@ -76,9 +76,9 @@ function draw_crown(at::Point, size, color::Raylib.Color, is_filled::Bool, width
     return nothing
 end
 
-function draw(basket::Basket, view::View, solved::Bool)
-    rise = basket.height + 36 * flag_scale(view)
-    draw_flag(to_canvas(view, Point(basket.x, basket.y)), -rise, solved, view)
+function draw(basket::Basket, view::View, solved::Bool; flag=flag_scale(view))
+    rise = basket.height + 36 * flag
+    draw_flag(to_canvas(view, Point(basket.x, basket.y)), -rise, solved, flag)
     for (from, to) in sides(basket)
         Raylib.line(to_canvas(view, from), to_canvas(view, to), THICKNESS, solved ? GREEN : STEEL_EDGE)
     end
@@ -89,11 +89,11 @@ end
 flag_scale(view::View) = max(1.0, 0.7 / view.zoom)
 
 # Marks where the puzzle is won: a pole of `length` (negative is up) with a pennant at its end.
-function draw_flag(foot::Point, length::Real, solved::Bool, view::View)
+function draw_flag(foot::Point, length::Real, solved::Bool, scale::Real)
     tip = foot + Point(0, length)
-    Raylib.line(foot, tip, 3.0 * flag_scale(view), DARK)
-    back = tip - Point(0, sign(length) * 18 * flag_scale(view))
-    point = 0.5 * (tip + back) + Point(26 * flag_scale(view), 0)
+    Raylib.line(foot, tip, 3.0 * scale, DARK)
+    back = tip - Point(0, sign(length) * 18 * scale)
+    point = 0.5 * (tip + back) + Point(26 * scale, 0)
     top, bottom = tip.y < back.y ? (tip, back) : (back, tip)
     Raylib.triangle(top, bottom, point, solved ? GREEN : RED)
     return nothing
@@ -158,13 +158,13 @@ function draw(balloon::Balloon, view::View)
 end
 
 # A flag hanging in the middle of the gap, and a dashed line across it.
-function draw(opening::Opening, view::View, solved::Bool)
+function draw(opening::Opening, view::View, solved::Bool; flag=flag_scale(view))
     color = solved ? GREEN : FAINT
     left = to_canvas(view, Point(opening.x - opening.width / 2, opening.y))
     for k in 0:2:floor(Int, opening.width / 8) - 1
         Raylib.line(left + Point(8k, 0), left + Point(8k + 6, 0), 2.0, color)
     end
-    draw_flag(to_canvas(view, Point(opening.x, opening.y)), 44 * flag_scale(view), solved, view)
+    draw_flag(to_canvas(view, Point(opening.x, opening.y)), 44 * flag, solved, flag)
     return nothing
 end
 

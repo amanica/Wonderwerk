@@ -136,7 +136,7 @@ name is looked for by the puzzle's hash, and moved.
 | `title`, `goal` | what the player reads |
 | `world` | width and height of the level; `[900, 600]` if left out |
 | `background` | a drawing from the adventure's `backgrounds` folder, or `adventure/name` for another's, drawn faintly behind the level; none if left out |
-| `draft` | `true` while the puzzle is still being made: it is always open, says "draft" on its card, and is left out of the fairness and order checks and of the packaged game |
+| `draft` | `true` while the puzzle is still being made: it is always open, says "draft" on its card, can be changed in the game's editor, and is left out of the fairness and order checks and of the packaged game |
 | `controls` | what the player can do besides dragging and playing: `turning`, `inventory`, `resizing`, `zooming`, `speeding`. In an adventure only those this puzzle alone has, besides what `adventure.toml` unlocks; on its own all of them if left out |
 | `[bonus]` | `goal` in words, and `crown` (where a ball has to touch it; a brick instead with `crown_for = "brick"`; bigger with `crown_size`, 10 if left out), `most_parts` (how many parts the player may place or change) or `broken_bricks` (how many have to break first) |
 | `[[hint]]` | advice, shown until the player has `moved`, `turned`, `taken`, `started`, `reset`, `resized`, `selected` a part, `zoomed` in or `sped_up`; without `until` it stays until the puzzle is solved |
@@ -161,11 +161,50 @@ rests on it, against the floor or anything else. A blow from one side alone only
 very hard, such as a brick falling from about 2000 pixels up. Spikes are steel and as solid as a
 plank: other parts land on them, and nothing can be placed on them.
 A `prop` is a drawn object of the theme, from the adventure's `props` folder (or another's, as
-`adventure/name`), with `picture`, `width`, `height`, and `at` the middle of its bottom. With
+`adventure/name`), with `picture`, `width`, `height`, and `at` the middle of its bottom. An `angle`
+turns it anticlockwise around its middle, in degrees, solid box and all. With
 `solid = true` it is in the way like a fixed part: a soft box of that size that parts land on and
 cannot be placed into, drawn in full colour. Otherwise it is only to look at, drawn a little faint,
 and does not change the puzzle, so its player's progress stays when it is added or moved. Props let a
 background be shared by many puzzles while each tells its own bit of the story.
+
+### Editing a draft in the game
+
+Run from a checkout, a draft puzzle has an **Edit** button below Restart (or press TAB). The editor shows every
+part on the board where the file puts it: fixed parts as when playing, movable ones outlined in green with
+their name. The player's inventory is the **inventory editor**, a window on top of the board: drag it by its
+title bar, which turns blue under the mouse, and fold it away with its button.
+
+- Drag any part, or the bonus crown, to move it; parts land on whole pixels. Drag empty space to look
+  elsewhere; the wheel, the zoom buttons and the minimap work as when playing, also in a puzzle that has not
+  unlocked zooming yet. The floor stays along the bottom, and a level has only one: the floor box selects it.
+- **Drag in parts** in the panel is an endless box, with a picture of each kind of part: drag one onto the
+  board, or straight into the inventory editor. A part dragged off the board, onto the panel, is taken out
+  of the puzzle.
+- Click a part to select it. Round buttons above it turn it, make it smaller or larger, and take it out;
+  Q/E, - and + and DEL or X do the same. Hold a size button and drag: up or right does more, left or down
+  less. Hold a turn button and drag as if pulling a wheel round: up on the left one turns clockwise, up on
+  the right one anticlockwise. M, or the button under Reset, makes it movable or fixed again.
+- A prop also has a picture button, which opens every picture its adventure has, to scroll through with the
+  wheel and pick one; a scroll bar shows when they do not all fit, and its X button or ESC closes them. A selected prop or basket has square handles: the one on its side
+  changes the width, the one on top the height, the corner both. A prop keeps its middle, around which it
+  turns; a basket keeps its bottom.
+- In the inventory editor each kind of part has a row with how many there are, which its - and + buttons
+  change. A part dropped there joins the row of one just like it, or gets a row and a name of its own. Drag a
+  part out of a row to put one on the board as a movable part. A selected row has round buttons beside the
+  window that turn or resize all its copies.
+- **Play** (TAB) plays the edits without saving them; **Edit** comes back to them. The panel says whether
+  they are saved. **Save** (Ctrl+S) writes the file; **Reset** forgets the edits and goes back to the file
+  as last saved.
+
+Until they are saved, edits are kept in a copy of the puzzle's file in the system's temporary folder
+(`wonderwerk-edits`), so leaving the puzzle, or the game, does not lose them, and the puzzle list and
+Restart play them too. Saving or Reset removes the copy.
+
+Saving rewrites only the `[[fixed]]`, `[[movable]]` and `[[inventory]]` sections, where the first of them was,
+each part with the comment that was above it, and the crown's place in `[bonus]`. Everything else in the file
+stays as it is: title, goal, hints, solutions and other comments. A part that becomes movable is named after
+its kind; solutions name parts, so rename it in the file if a solution needs it.
 
 ## What makes a puzzle fair
 
@@ -198,6 +237,12 @@ The fun of a contraption is watching one thing lead to another: a brick drops, a
 rolls, falls, and throws another. New puzzles should have several such steps between what the player
 does and the goal, and the player's part should be to start the chain or to mend a link in it, not to
 carry the ball the whole way. [Planned puzzles](26-planned-puzzles.md) keeps the ones being worked on.
+
+A good puzzle is like a maze. Each stage the player gets working leads to the next, and the way
+there has a dead end or two: something that seems to work but sends the chain the wrong way, or a fix
+for one stage that has to be adjusted once the next one runs. In "One thing leads to another" the
+brick that opens the gate lands on the last seesaw and spoils the throw, so the player has to go back
+and catch it.
 
 What carries a chain in the physics as it is, learned while building "One thing leads to another":
 

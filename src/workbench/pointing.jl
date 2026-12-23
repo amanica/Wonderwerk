@@ -67,7 +67,7 @@ end
 
 "    hover!(workbench, at)\n\nTell the workbench where the mouse is."
 function hover!(workbench::Workbench, at::Point)
-    (workbench.stretch === nothing && workbench.tool == NO_TOOL) || return nothing
+    (workbench.stretch === nothing && workbench.tool == NO_TOOL && workbench.turn_drag === nothing) || return nothing
     if workbench.held !== nothing
         workbench.pointed = nothing
         return nothing
@@ -148,6 +148,8 @@ function click!(workbench::Workbench, at::Point)
         grab_tool!(workbench, at)
     elseif spot !== nothing
         act!(workbench, spot.action)
+        # Held and dragged up or right it turns further, left or down back.
+        spot.action == PUT_BACK || (workbench.turn_drag = TurnDrag(spot.action == TURN_CLOCKWISE ? 1 : -1, at, 1))
     elseif handle !== nothing && pointed !== nothing
         grab_end!(workbench, pointed, handle == 2, to_world(workbench.view, at))
     elseif is_on_slider(workbench, at)

@@ -25,7 +25,7 @@ function read_part(d)
     kind == "balloon" && return Balloon(x, y, d["radius"])
     kind == "opening" && return Opening(x, y, d["width"])
     kind == "spikes" && return Spikes(x, y, d["length"])
-    kind == "prop" && return Prop(x, y, d["width"], d["height"], d["picture"], get(d, "solid", false))
+    kind == "prop" && return Prop(x, y, d["width"], d["height"], d["picture"], get(d, "solid", false), angle)
     return error("unknown kind of part: \"$kind\"")
 end
 
@@ -86,7 +86,7 @@ end
 
 "    owned_pictures(puzzle, adventure)\n\nThe puzzle, with each of its pictures' full name, for an adventure's puzzle."
 function owned_pictures(q::Puzzle, adventure::String)
-    props = [Prop(p.x, p.y, p.width, p.height, owned(adventure, p.picture), p.is_solid) for p in q.fixed.props]
+    props = [Prop(p.x, p.y, p.width, p.height, owned(adventure, p.picture), p.is_solid, p.angle) for p in q.fixed.props]
     fixed = copy(q.fixed)
     fixed.props .= props
     background = owned(adventure, q.background)
@@ -124,7 +124,8 @@ The puzzles in `folder`, in the order of their file names. `adventure.toml` says
 controls, or "precision": from then on solutions need less wiggle room. A puzzle file names only the
 controls that it alone has.
 """
-function read_adventure(folder::String)
+# `reading` gives the file to read in place of a puzzle's own, such as one with edits not saved yet.
+function read_adventure(folder::String; reading::Function=identity)
     include_dependency(folder)
     settings = TOML.parsefile(joinpath(folder, "adventure.toml"))
     unlocking = get(settings, "unlocks", Dict{String,Any}())
@@ -137,7 +138,7 @@ function read_adventure(folder::String)
     for name in names
         path = joinpath(folder, name * ".toml")
         include_dependency(path)
-        text = read(path, String)
+        text = read(reading(path), String)
         own = read_controls(get(TOML.parse(text), "controls", String[]))
         puzzle = read_puzzle(text)
         push!(puzzles, with_controls(owned_pictures(puzzle, basename(folder)), own))

@@ -19,10 +19,19 @@ turn_size(::Union{Ramp,Seesaw}) = TURN_STEP
 part_length(ramp::Ramp) = ramp.length
 part_length(::Union{Ball,Seesaw,Brick}) = nothing
 
-function original_part(puzzle::Puzzle, name::String)
-    index = find(puzzle.movable, name)
+# Parts can share a name, so the second of them is matched with the second of them, and so on.
+function find_nth(parts::Vector{Named}, name::String, nth::Int)
+    indices = findall(named -> named.name == name, parts)
+    return nth <= length(indices) ? indices[nth] : nothing
+end
+
+nth_of_its_name(parts::Vector{Named}, index::Int) = count(named -> named.name == parts[index].name, parts[1:index])
+
+function original_part(puzzle::Puzzle, name::String, nth::Int)
+    index = find_nth(puzzle.movable, name, nth)
     index === nothing || return puzzle.movable[index].part
-    return puzzle.inventory[find(puzzle.inventory, name)].part
+    index = find_nth(puzzle.inventory, name, nth)
+    return puzzle.inventory[something(index, find(puzzle.inventory, name))].part
 end
 
 whole(at::Point) = "[$(round(Int, at.x)), $(round(Int, at.y))]"
@@ -30,9 +39,10 @@ whole(at::Point) = "[$(round(Int, at.x)), $(round(Int, at.y))]"
 "    changes(puzzle, before, after)\n\nWhat the player did to the parts placed `before` to get those placed `after`, an action a line."
 function changes(puzzle::Puzzle, before::Vector{Named}, after::Vector{Named})
     lines = String[]
-    for named in after
-        index = find(before, named.name)
-        part, was = named.part, index === nothing ? original_part(puzzle, named.name) : before[index].part
+    for (k, named) in enumerate(after)
+        nth = nth_of_its_name(after, k)
+        index = find_nth(before, named.name, nth)
+        part, was = named.part, index === nothing ? original_part(puzzle, named.name, nth) : before[index].part
         numbers(part) == numbers(was) && continue
         name = repr(named.name)
         index === nothing && push!(lines, "take $name to $(whole(middle(part)))")
@@ -42,8 +52,9 @@ function changes(puzzle::Puzzle, before::Vector{Named}, after::Vector{Named})
             push!(lines, "resize $name to $(round(Int, part_length(part)))")
         index !== nothing && middle(part) != middle(was) && push!(lines, "move $name to $(whole(middle(part)))")
     end
-    for named in before
-        find(after, named.name) === nothing && push!(lines, "put back $(repr(named.name))")
+    for k in eachindex(before)
+        name = before[k].name
+        find_nth(after, name, nth_of_its_name(before, k)) === nothing && push!(lines, "put back $(repr(name))")
     end
     return lines
 end

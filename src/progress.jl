@@ -31,7 +31,8 @@ numbers(b::Basket) = (5.0, b.x, b.y, b.width, b.height)
 numbers(b::Balloon) = (8.0, b.x, b.y, b.radius)
 numbers(o::Opening) = (9.0, o.x, o.y, o.width)
 numbers(s::Spikes) = (10.0, s.x, s.y, s.length)
-numbers(p::Prop) = (11.0, p.x, p.y, p.width, p.height)
+# Upright props add nothing, so that puzzles made before props turned keep their records.
+numbers(p::Prop) = p.angle == 0 ? (11.0, p.x, p.y, p.width, p.height) : (11.0, p.x, p.y, p.width, p.height, p.angle)
 # A whole brick has the same numbers as before bricks could be shorter.
 numbers(b::Brick) = (6.0 + (1 - b.length / BRICK_WIDTH), b.x, b.y, b.angle)
 

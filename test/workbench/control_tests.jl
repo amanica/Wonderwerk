@@ -199,6 +199,27 @@ function shouldOfferTurningForSeesaw()
     return nothing
 end
 
+function shouldTurnFurtherByDraggingATurnButton()
+    #given
+    workbench = Workbench(practice_puzzle())
+    hover!(workbench, Point(230, 220))
+    part = workbench.pointed.part
+    clockwise, anticlockwise = Wonderwerk.turned(part, 1), Wonderwerk.turned(part, -2)
+    at = spot_of(workbench, Wonderwerk.TURN_ANTICLOCKWISE)
+
+    #when
+    click!(workbench, at)
+    drag!(workbench, Wonderwerk.to_world(workbench.view, at + Point(0, -32)))
+    up = part.angle
+    drag!(workbench, Wonderwerk.to_world(workbench.view, at + Point(40, 16)))
+    Wonderwerk.drop!(workbench, at)
+
+    #then
+    @test up ≈ clockwise
+    @test part.angle ≈ anticlockwise atol = 1e-9
+    return nothing
+end
+
 function shouldTurnSeesawBothWays()
     #given
     workbench = Workbench(practice_puzzle())
@@ -685,6 +706,7 @@ control_tests = [
     shouldKeepActionButtonsReachableWhenZoomedIn,
     shouldOfferTurningForSeesaw,
     shouldTurnSeesawBothWays,
+    shouldTurnFurtherByDraggingATurnButton,
     shouldNotTurnSeesawFurtherThanItCanTip,
     shouldStartLevelOverWithEverythingWhereItBegan,
     shouldExplainTheDifferenceBetweenRewindAndStartOver,

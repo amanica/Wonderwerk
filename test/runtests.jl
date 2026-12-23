@@ -31,6 +31,7 @@ include("play_log_tests.jl")
 include("help_tests.jl")
 include("bonus_tests.jl")
 include("workbench/view_tests.jl")
+include("editor_tests.jl")
 
 const ALL_TESTS = [
     physics_tests
@@ -63,6 +64,7 @@ const ALL_TESTS = [
     help_tests
     bonus_tests
     view_tests
+    editor_tests
 ]
 
 @testset "Wonderwerk" begin

@@ -36,6 +36,8 @@ mutable struct Game
     logged::Vector{Named}
     logged_run::Union{Nothing,Machine}
     is_helping::Bool
+    # The draft puzzle on the workbench while its parts are edited.
+    editor::Union{Nothing,Editor}
 end
 
 """
@@ -50,7 +52,7 @@ function Game(adventure::Adventure=first(adventures()); folder::String="", puzzl
     move_old_progress!(folder, adventure, records)
     return Game(
         adventure, 0, nothing, records, nothing, Point(USUAL_WIDTH, USUAL_HEIGHT), folder, 0.0, 0.0, nothing, false,
-        puzzle_folder, Preview(), log_folder, Named[], nothing, false,
+        puzzle_folder, Preview(), log_folder, Named[], nothing, false, nothing,
     )
 end
 
@@ -165,6 +167,7 @@ function card_at(game::Game, at::Point)
 end
 
 function open_puzzle!(game::Game, index::Int)
+    stop_editing!(game)
     game.workbench === nothing || save_record(game, game.current)
     game.current = index
     workbench = Workbench(game.adventure.puzzles[index])
@@ -186,6 +189,7 @@ function Base.resize!(game::Game, width::Real, height::Real)
 end
 
 function choose_puzzle!(game::Game)
+    stop_editing!(game)
     game.workbench === nothing || save_record(game, game.current)
     log_changes!(game)
     log_play!(game, "close")
@@ -199,7 +203,7 @@ end
 function read_puzzles_again!(game::Game)
     (IS_TRIMMED || isempty(game.puzzle_folder)) && return nothing
     adventure = try
-        read_adventure(game.puzzle_folder)
+        read_adventure(game.puzzle_folder; reading=readable_file)
     catch problem
         println("Could not read the puzzles again: ", sprint(showerror, problem))
         return nothing
@@ -254,6 +258,7 @@ end
 function advance!(game::Game, seconds::Real)
     workbench = game.workbench
     workbench === nothing && return advance_preview!(game, seconds)
+    is_editing(game) && return nothing
     log_changes!(game)
     record = game.records[game.current]
     record.seconds += seconds
@@ -293,8 +298,12 @@ function click!(game::Game, at::Point)
         index !== nothing && is_unlocked(game, index) && open_puzzle!(game, index)
     elseif is_on_close(workbench, at)
         choose_puzzle!(game)
+    elseif !IS_TRIMMED && is_editing(game)
+        click_editor!(game, at)
     elseif can_go_on(game) && contains(NEXT_BUTTON, to_panel(workbench, at))
         next_puzzle!(game)
+    elseif !IS_TRIMMED && can_edit(game) && contains(EDIT_BUTTON, to_panel(workbench, at))
+        toggle_editing!(game)
     elseif contains(START_OVER_BUTTON, to_panel(workbench, at))
         start_over!(game)
     else
@@ -307,6 +316,7 @@ function tooltip(game::Game, at::Point)
     game.is_helping && return ""
     is_on_help(game, at) && return "How to play (H)"
     workbench = game.workbench
+    !IS_TRIMMED && is_editing(game) && game.editor.is_picking && return picker_tip(game.editor, workbench.view, at)
     if workbench === nothing
         index = card_at(game, at)
         is_open = index === nothing || is_unlocked(game, index)

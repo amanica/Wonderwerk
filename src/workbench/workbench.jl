@@ -24,6 +24,13 @@ const QUIET = 0.5
 const PICKING_UP = 1.0
 const LONG_QUIET = QUIET + PICKING_UP
 
+"A turn button that the mouse pressed and still holds: which way it turns, where, and how often it has."
+mutable struct TurnDrag
+    turns::Int
+    start::Point
+    done::Int
+end
+
 "Where the player arranges parts, runs the machine and puts everything back."
 mutable struct Workbench
     puzzle::Puzzle
@@ -66,6 +73,7 @@ mutable struct Workbench
     before_start_over::Union{Nothing,Tuple{Vector{Named},Vector{Named}}}
     # Seconds since the background was last tapped.
     since_tap::Float64
+    turn_drag::Union{Nothing,TurnDrag}
 end
 
 Workbench(puzzle::Puzzle) = Workbench(
@@ -97,6 +105,7 @@ Workbench(puzzle::Puzzle) = Workbench(
     0,
     nothing,
     Inf,
+    nothing,
 )
 
 # Without a puzzle, every part that can move may be moved.

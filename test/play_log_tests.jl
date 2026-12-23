@@ -142,6 +142,29 @@ function shouldLogPuttingAPartBack()
     return nothing
 end
 
+function shouldLogTwoPartsOfTheSameNameOnce()
+    #given
+    puzzle = Puzzle("Logged", "G"; fixed=[Floor(6)], inventory=["brick" => Brick(0, 0, 0), "brick" => Brick(0, 0, 0)])
+    game = Game(Adventure("Test", [puzzle]); log_folder=joinpath(mktempdir(), "log"))
+    Wonderwerk.open_puzzle!(game, 1)
+    log = game.log_folder
+
+    #when
+    for at in (Point(300, 100), Point(600, 100))
+        take!(game.workbench, 1, at)
+        release!(game.workbench)
+        advance!(game, 0.05)
+    end
+    turn!(game.workbench, last(game.workbench.placed), 1)
+    advance!(game, 0.05)
+    advance!(game, 0.05)
+
+    #then
+    @test actions(log) ==
+          ["open", "take \"brick\" to [300, 100]", "take \"brick\" to [600, 100]", "turn \"brick\" clockwise 1"]
+    return nothing
+end
+
 function shouldNotLogAPartWhileItIsHeld()
     #given
     game, log = logging_game()
@@ -193,6 +216,7 @@ function play_log_tests()
         shouldLogWhereEverythingIsWhenSolved()
         shouldLogWhereEverythingWasWhenReset()
         shouldLogPuttingAPartBack()
+        shouldLogTwoPartsOfTheSameNameOnce()
         shouldNotLogAPartWhileItIsHeld()
         shouldLogClosingThePuzzle()
         shouldNotLogWithoutALogFile()

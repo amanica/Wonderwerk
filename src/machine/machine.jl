@@ -99,7 +99,7 @@ function Machine(parts::Layout, world::World)
         prop.is_solid || continue
         # Surfaces are thick, so the lines lie half a thickness inside the picture's edges.
         inset = min(THICKNESS / 2, prop.width / 2, prop.height / 2)
-        sides = corners(Prop(prop.x, prop.y + inset, prop.width - 2inset, prop.height - 2inset, prop.picture, true))
+        sides = corners(Prop(prop.x, prop.y + inset, prop.width - 2inset, prop.height - 2inset, prop.picture, true, prop.angle))
         for k in 1:4
             add_surface!(world, sides[k], sides[mod1(k + 1, 4)], false)
         end
