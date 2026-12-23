@@ -1,0 +1,141 @@
+# A chain reaction: the brick opens the gate, the heavy marble it lets go throws the last one.
+title = "One thing leads to another"
+goal = "Oupa's newest machine stops before the end. Get the last marble into the basket."
+background = "workbench"
+# Sending the brick on to the crate leaves the heavy marble a narrow way past the shelf.
+wiggle_room = 4
+world = [1400, 700]
+
+[bonus]
+goal = "Oupa keeps his bricks in the crate. Send the brick there too."
+crown = [1130, 70]
+crown_for = "brick"
+crown_size = 15
+
+[[hint]]
+until = "started"
+text = "Press SPACE and watch Oupa's machine. Where does it stop?"
+
+[[hint]]
+until = "moved"
+text = "Each part only waits for the one before it. What is the first one waiting for?"
+
+[[hint]]
+until = "reset"
+text = "Follow the last marble. Where would Oupa catch it?"
+
+[[fixed]]
+kind = "prop"
+picture = "crate"
+at = [1150, 6]
+width = 100
+height = 70
+
+[[fixed]]
+kind = "floor"
+height = 6
+
+# The heavy marble, which waits at the gate.
+[[fixed]]
+kind = "ball"
+at = [60, 638]
+radius = 18
+
+[[fixed]]
+kind = "ramp"
+at = [150, 530]
+angle = -40
+length = 260
+
+# Uphill to the gate, so that the marble rests against it.
+[[fixed]]
+kind = "ramp"
+at = [290, 404]
+angle = 8
+length = 180
+
+# The gate: its left end shuts the way until weight lands on its right end.
+[[fixed]]
+kind = "seesaw"
+at = [520, 492]
+angle = 25
+length = 300
+
+# The brick that opens the gate, held up until the shelf under it is moved.
+[[fixed]]
+kind = "brick"
+at = [610, 626]
+
+# The heavy marble lands on its high end and throws the last marble.
+[[fixed]]
+kind = "seesaw"
+at = [766, 110]
+angle = -22.5
+length = 240
+
+[[fixed]]
+kind = "ball"
+at = [875, 85]
+radius = 12
+
+# Keeps that marble on the seesaw. It leans the way the marble goes, so that it does not stop it.
+[[fixed]]
+kind = "ramp"
+at = [891, 77]
+angle = 67.5
+length = 30
+
+# The last marble flies over it.
+[[fixed]]
+kind = "basket"
+at = [960, 12]
+width = 110
+height = 60
+
+[[movable]]
+name = "shelf"
+kind = "ramp"
+at = [610, 600]
+length = 120
+
+[[inventory]]
+name = "ramp"
+kind = "ramp"
+length = 180
+
+[[inventory]]
+name = "plank"
+kind = "ramp"
+length = 120
+
+# Looks as if it could hold the gate open, but it is too short to reach.
+[[inventory]]
+name = "steel ramp"
+kind = "ramp"
+length = 80
+material = "steel"
+
+# The shelf catches the brick.
+[[solution]]
+title = "The shelf catches the brick"
+steps = [
+    { move = "shelf", to = [688, 466] },
+    { take = "plank", to = [392, 405] },
+    { turn = "plank", anticlockwise = 1 },
+    { take = "ramp", to = [987, 191] },
+    { turn = "ramp", clockwise = 9 },
+]
+
+# The shelf and the steel ramp send the brick on to the far right.
+[[solution]]
+title = "The brick slides on to the crate"
+steps = [
+    { move = "shelf", to = [725, 386] },
+    { turn = "shelf", clockwise = 4 },
+    { take = "plank", to = [392, 405] },
+    { turn = "plank", anticlockwise = 1 },
+    { take = "ramp", to = [956, 219] },
+    { turn = "ramp", clockwise = 6 },
+    { take = "steel ramp", to = [836, 319] },
+    { turn = "steel ramp", clockwise = 4 },
+]

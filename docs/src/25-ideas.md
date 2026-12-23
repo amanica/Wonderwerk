@@ -7,6 +7,8 @@ Once one is used, it moves to [Adventures](20-adventures.md).
 
 - **Heavy ball**, like a bowling ball. A normal ball is far too light to push a brick off a ledge or
   tip one over, so a heavy one opens chain reactions where a ball sets a brick going.
+- **Domino**: a thin block, about 16 by 80, that tips over far more easily than a brick on its end, so
+  that a row of them falls one after another. Bricks stand too firmly for that.
 - **Rope, pulley, belt**: one at a time, each with its own puzzle.
 - **Shorter bricks** made by the player, not only the half bricks the inventory gives.
 - **Spikes the player can place**, to pop a balloon on purpose.

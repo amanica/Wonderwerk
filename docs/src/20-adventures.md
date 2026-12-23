@@ -53,6 +53,7 @@ for balls, because a brick could simply be dropped onto it, and no part can be p
 | Shut tight | a chain reaction, and squashing a balloon: one brick throws the ball onto a shelf, where a seesaw gate that a trapped balloon holds shut stops it; the other brick lands on the gate and pops the balloon, and the gate opens. The balloon sits just above a plank: a brick resting on the gate cannot squash it enough, so one has to fall from high up to pop it, and the gate stays shut until it does. The crown is for throwing high and catching the ball with the ramp. Decoys: a look-alike seesaw whose balloon pops easily but opens nothing, and hints that ask instead of tell |
 | In the way | balancing: a seesaw starts tilted over the ball's lane, and either end that dips blocks the ball. Equal weight does not turn it and its hinge is stiff, so the player drops bricks from different heights: weight on the high side turns it, and weight landing on the other side as it comes level stops it there. A post over the hinge leaves no room for a brick in the middle. The bonus is a brick near the middle against one half twice as far out |
 | The gate | timing: a seesaw gate shuts the lane; a brick has to tip it as the ball arrives. One brick on the gate and the other dropped from far up, or both bricks balanced on the gate; both found by playing it. Little wiggle room (3 pixels). The crown hangs high up, for a dropped brick to touch, and is four times the usual size so that it shows with the whole tall level in sight. Decoys: a spare ramp too short to carry the ball over the gate, and hints that ask instead of tell |
+| One thing leads to another | chain reactions: moving a shelf drops a brick onto a seesaw gate, which lets a heavy marble go; it has to be helped onto a seesaw that throws the last marble, which has to be caught into the basket. The brick has to be caught too, or it lands on that seesaw first and flings the last marble away. The bonus sends the brick on down the shelf and a steel ramp to Oupa's crate; that way leaves the heavy marble a narrow path, so the puzzle asks for 4 pixels of wiggle room |
 | later | see [Ideas](25-ideas.md) |
 
 ### The journey
@@ -73,6 +74,8 @@ again.
 4. **Weight and air** (Up the chimney, Shut tight, In the way): balloons that rise, chains of
    cause and effect, and weight that has to be balanced. From here on parts have to be placed more
    precisely; these puzzles use everything learned so far.
+5. **One thing leads to another**: a machine of several steps, which the player starts and mends
+   link by link.
 
 A new puzzle joins the stage whose skill it practises, or starts a new stage if it brings something
 new. The puzzles page shows a small rev counter for every puzzle the player has played, green on the
@@ -122,7 +125,8 @@ a complete example.
 Played from a checkout, the game also logs what the player does, in a file for each puzzle and day in
 `~/.wonderwerk/log/`, such as `20261223-the-gate.log`: an action a line after the time, as
 `2026-12-23T10:37:19 take "brick 1" to [612, 340]`. The actions are `open`, `take`, `move`, `turn`,
-`resize`, `put back`, `play`, `solved`, `reset` and `close`; a part is logged once it is let go, not
+`resize`, `put back`, `play`, `solved`, `reset` and `close`. After `solved` and `reset` a `where` line
+says where every ball, brick and balloon was then, such as `where ball 1 [100, 32], brick 1 [300, 26] turned 0`; a part is logged once it is let go, not
 while it is dragged. Puzzle titles in an adventure are different, as these files and the progress files
 are named after them. A puzzle or adventure can still be renamed: progress that is not under the new
 name is looked for by the puzzle's hash, and moved.
@@ -185,6 +189,33 @@ Not checked, but asked of every new puzzle:
   point the way.
 - Once the tutorial has taught the basics, at least one decoy: a part that looks useful but is not,
   so that the way to solve it is not obvious at a glance. [Ideas](25-ideas.md) lists kinds of decoys.
+- From here on, a chain reaction: the player sets one thing going, which sets off the next, and so
+  on, several steps before the goal; see below.
+
+## Chain reactions
+
+The fun of a contraption is watching one thing lead to another: a brick drops, a gate opens, a marble
+rolls, falls, and throws another. New puzzles should have several such steps between what the player
+does and the goal, and the player's part should be to start the chain or to mend a link in it, not to
+carry the ball the whole way. [Planned puzzles](26-planned-puzzles.md) keeps the ones being worked on.
+
+What carries a chain in the physics as it is, learned while building "One thing leads to another":
+
+- **Falling is what gives a link its strength.** A brick or heavy marble that falls onto a seesaw
+  throws a lighter one; the thrown one only rises a few hundred pixels and lands gently, too gently to
+  throw a third. Put a fall between two throws: a shelf, a ramp and a long drop.
+- **Balls do not move bricks.** A marble rolls over or stops at a brick, flat or on its end, however
+  fast it comes. A brick standing on its end tips only past about 27 degrees, so a row of them does
+  not fall like dominoes. A brick does not slide off a tilted seesaw either. Bricks move by falling.
+- **Gates and balloons** are good middle links: a seesaw gate that a falling brick opens ("The
+  gate"), a balloon that a brick pops ("Shut tight").
+- **Shut off the shortcut.** A loose brick from the inventory can usually be dropped straight onto
+  the last link, which skips the chain. Start the chain with fixed parts instead, such as a brick held
+  up by a plank the player moves away, and give the player the parts that mend a later link.
+- `bin/puzzle.sh` traces a run and sweeps a part over many places, which finds what works far
+  faster than trying by hand.
+- Keep each part that has done its work out of the way of the next: a brick that opened a gate needs
+  somewhere to land that is not in the marble's path.
 
 ## Our own work only
 

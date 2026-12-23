@@ -270,7 +270,7 @@ function advance!(game::Game, seconds::Real)
         follow!(workbench, min(seconds, LONGEST_GLIDE))
     end
     game.celebrated = was_solved ? game.celebrated + seconds : 0.0
-    is_solved(workbench) && !was_solved && log_play!(game, "solved")
+    is_solved(workbench) && !was_solved && log_play!(game, () -> ["solved", whereabouts(workbench.machine)])
     if is_solved(workbench) && !record.solved
         record.solved = true
         record.seconds_to_solve, record.runs_to_solve = record.seconds, record.runs

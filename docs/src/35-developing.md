@@ -15,6 +15,7 @@ command to use. The package, `test`, `docs` and `packaging` form one Julia works
 | `julia --project=packaging packaging/package-windows.jl` | on Windows: makes the setup program; needs Inno Setup 6 |
 | `julia --project=packaging packaging/test-windows.jl` | on Windows: installs it in a temporary folder and lets it play |
 | `julia +1.13 --project=docs docs/make.jl` | builds the docs |
+| `bin/puzzle.sh` | tries a puzzle file without a window: `check` lists its problems, difficulty and how each solution does; `trace` prints where each ball, brick and balloon is every half second; `sweep` puts one part in many places and turns, and lists where the puzzle is solved. Run it without arguments for the details |
 | `bin/screenshot.sh` | makes the screenshot in the README again, after the look changes |
 
 The first time, `bin/play.sh` downloads and compiles for a few minutes and shows how far it is. On the

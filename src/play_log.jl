@@ -48,6 +48,23 @@ function changes(puzzle::Puzzle, before::Vector{Named}, after::Vector{Named})
     return lines
 end
 
+"""
+    whereabouts(machine)
+
+Where each loose part of a run is, numbered by kind in the order the puzzle lists them, so that how a run
+ended can be read back: `where ball 1 [100, 32], brick 1 [300, 26] turned 0, rubble 3`.
+"""
+function whereabouts(machine::Machine)
+    parts = machine.parts
+    found = ["ball $k $(whole(middle(ball)))" for (k, ball) in enumerate(parts.balls)]
+    for (k, brick) in zip(machine.brick_numbers, parts.bricks)
+        push!(found, "brick $k $(whole(middle(brick))) turned $(round(Int, rad2deg(brick.angle)))")
+    end
+    append!(found, ["balloon $k $(whole(middle(balloon)))" for (k, balloon) in enumerate(parts.balloons)])
+    isempty(machine.rubble) || push!(found, "rubble $(length(machine.rubble))")
+    return "where " * join(found, ", ")
+end
+
 # The packaged game has no checkout to log in; the check comes first so that trimming drops the rest.
 function log_play!(game::Game, actions::Function)
     (IS_TRIMMED || isempty(game.log_folder)) && return nothing
@@ -72,7 +89,8 @@ function log_changes!(game::Game)
     workbench === nothing && return nothing
     machine = workbench.machine
     if machine !== game.logged_run
-        log_play!(game, machine === nothing ? "reset" : "play")
+        ended = game.logged_run
+        log_play!(game, () -> machine === nothing ? ["reset", whereabouts(something(ended))] : ["play"])
         game.logged_run = machine
     end
     # A part that is held is still on its way.

@@ -88,7 +88,40 @@ function shouldLogPlayingSolvingAndResetting()
     advance!(game, 0.05)
 
     #then
-    @test actions(log) == ["open", "play", "solved", "reset"]
+    @test filter(action -> !startswith(action, "where"), actions(log)) == ["open", "play", "solved", "reset"]
+    return nothing
+end
+
+function shouldLogWhereEverythingIsWhenSolved()
+    #given
+    game, log = logging_game()
+    take!(game.workbench, 1, Point(300, 100))
+    release!(game.workbench)
+
+    #when
+    start!(game.workbench)
+    advance!(game, 4.0)
+
+    #then
+    done = actions(log)
+    at = findfirst(==("solved"), done)
+    @test at !== nothing && occursin(r"^where ball 1 \[100, \d+\], brick 1 \[300, 2\d\] turned 0$", done[at + 1])
+    return nothing
+end
+
+function shouldLogWhereEverythingWasWhenReset()
+    #given
+    game, log = logging_game()
+    start!(game.workbench)
+    advance!(game, 0.05)
+
+    #when
+    stop!(game.workbench)
+    advance!(game, 0.05)
+
+    #then
+    done = actions(log)
+    @test done[end - 1] == "reset" && occursin(r"^where ball 1 \[100, 29\d\]$", done[end])
     return nothing
 end
 
@@ -157,6 +190,8 @@ function play_log_tests()
         shouldStartEachLineWithTheTime()
         shouldLogEachPuzzleInAFileOfItsOwnForTheDay()
         shouldLogPlayingSolvingAndResetting()
+        shouldLogWhereEverythingIsWhenSolved()
+        shouldLogWhereEverythingWasWhenReset()
         shouldLogPuttingAPartBack()
         shouldNotLogAPartWhileItIsHeld()
         shouldLogClosingThePuzzle()
