@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Plays the game from this checkout. On main it first fetches the newest version, if there is one.
-# Set WONDERWERK_UPDATE=no to skip that. Arguments go to the game; see README.md.
+# Set WONDERWERK_UPDATE=no to skip that. Arguments go to the game; see docs/src/15-playing.md.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

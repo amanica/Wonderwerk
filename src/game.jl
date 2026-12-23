@@ -35,6 +35,7 @@ mutable struct Game
     # The parts and the run as they were last logged.
     logged::Vector{Named}
     logged_run::Union{Nothing,Machine}
+    is_helping::Bool
 end
 
 """
@@ -49,7 +50,7 @@ function Game(campaign::Campaign=first(campaigns()); folder::String="", quest_fo
     move_old_progress!(folder, campaign, records)
     return Game(
         campaign, 0, nothing, records, nothing, Point(USUAL_WIDTH, USUAL_HEIGHT), folder, 0.0, 0.0, nothing, false,
-        quest_folder, Preview(), log_folder, Named[], nothing,
+        quest_folder, Preview(), log_folder, Named[], nothing, false,
     )
 end
 
@@ -285,7 +286,9 @@ end
 
 function click!(game::Game, at::Point)
     workbench = game.workbench
-    if workbench === nothing
+    if game.is_helping || is_on_help(game, at)
+        toggle_help!(game)
+    elseif workbench === nothing
         index = card_at(game, at)
         index !== nothing && is_unlocked(game, index) && open_quest!(game, index)
     elseif is_on_close(workbench, at)
@@ -301,6 +304,8 @@ function click!(game::Game, at::Point)
 end
 
 function tooltip(game::Game, at::Point)
+    game.is_helping && return ""
+    is_on_help(game, at) && return "How to play (H)"
     workbench = game.workbench
     if workbench === nothing
         index = card_at(game, at)

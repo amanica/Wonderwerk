@@ -65,6 +65,13 @@ the player's changes, so it shows what the quest is like without how to solve it
 `PREVIEW_SECONDS` the next of those follows; the quest under the mouse plays again instead. Drawing
 the level takes the top left of the board (`draw_level`), and is clipped to the preview.
 
+## Help
+
+`src/help.jl` keeps whether the help shows (`is_helping`) on the game, so that it can cover the quest
+list and a quest alike. While it shows, the first click or ESC only closes it, and nothing under it reacts
+to the mouse or keys, so that it never changes a level by surprise. Its keys come from `help_rows`; the
+controls table in [Playing](15-playing.md) lists the same keys in more detail, so change both together.
+
 ## Mouse and touch
 
 raylib reports one finger as a mouse. A press on the board is a tap until it slips more than a few pixels:
@@ -108,6 +115,19 @@ loading the C libraries by name, because the `_jll` packages could not be trimme
 The preference `bundled_libraries`, set only in `packaging/Project.toml`, switches to loading by
 name. It also sets `IS_TRIMMED`, which leaves out what cannot be trimmed and the packaged game does
 not need, such as reading the quest files again.
+
+### The single file
+
+`bin/package.sh` makes `dist/wonderwerk-linux-x86_64.run`, for 64-bit Linux from about 2022 or newer,
+such as MX Linux 23: an unpacking script with the packed game behind it. The first time, it installs the
+game into `~/.local/share/wonderwerk` and adds it to the menu, with an icon, under Games; then it plays.
+A newer file installs over the old version the same way.
+
+The game draws with OpenGL 3.3. When the graphics card is too old for that, `packaging/on-any-card.sh`
+starts it again drawing on the processor with Mesa, which nearly every Linux desktop has, and remembers
+to start that way from then on.
+
+The Windows setup program installs for one user and needs no administrator.
 
 ### Asking GitHub for a newer build
 

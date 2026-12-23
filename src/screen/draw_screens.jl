@@ -42,7 +42,8 @@ function draw_panel(game::Game, workbench::Workbench, mouse::Point, textures::Te
     Raylib.start_shift(Point(area.x - left, -panel_scroll(workbench)))
     quest = workbench.quest
     draw_close_button(to_panel_top(workbench, mouse), is_close_highlighted(game) ? pulsing_green(game) : CARD)
-    below = draw_wrapped(quest.title, left + 16, 14, 156, 20, DARK)
+    draw_help_button(to_panel_top(workbench, mouse))
+    below = draw_wrapped(quest.title, left + 16, 14, 116, 20, DARK)
     # The same for both, so that the buttons do not jump when the quest is solved.
     workbench.view.panel_push = max(0.0, words_bottom(quest, below) + 6 - PLAY_BUTTON.y)
     if is_solved(workbench)
@@ -337,6 +338,7 @@ function draw_quest_list(game::Game, mouse::Point, textures::Textures)
     Raylib.box(0, 0, game.window.x, quest_card(1).y - 2, PAPER)
     Raylib.text("Wonderwerk", 60, 30, 40, DARK)
     draw_campaign_title(game)
+    draw_text_button(help_button(game), "Help", mouse)
     draw_bottom_line(hint(game), game.window.x, game.window.y)
     is_newer = has_newer_version()
     version = is_newer ? update_text(is_packaged()) : version_text()
@@ -351,6 +353,7 @@ function draw(game::Game, mouse::Point, textures::Textures)
     draw_confetti(game)
     size = crown_burst(game)
     size > 0 && draw_crown(0.5 * game.window, size, GLOW, false, clamp(size / 30, 4.0, 16.0))
+    game.is_helping && draw_help(game)
     draw_tooltip(tooltip(game, mouse), mouse, game.window)
     return nothing
 end

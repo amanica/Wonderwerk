@@ -30,3 +30,5 @@ const BALLOON = Raylib.Color(225, 75, 140, 255)
 # Over the level that plays by itself beside the list of quests.
 const PREVIEW_HAZE = Raylib.Color(200, 196, 188, 110)
 const PREVIEW_MARK = Raylib.Color(120, 112, 98, 70)
+# Over the screen while the help shows on it.
+const HELP_HAZE = Raylib.Color(70, 60, 45, 120)

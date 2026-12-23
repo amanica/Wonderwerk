@@ -74,6 +74,7 @@ const RIGHT = 1
 const SPACE = 32
 const ESCAPE = 256
 const BACKSPACE = 259
+const F1 = 290
 const RIGHT_ARROW = 262
 const LEFT_ARROW = 263
 const DOWN_ARROW = 264

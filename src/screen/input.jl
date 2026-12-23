@@ -1,6 +1,7 @@
 function is_clickable(game::Game, at::Point)
     index = card_at(game, at)
     is_packaged() && contains(update_area(game), at) && has_newer_version() && return true
+    is_on_help(game, at) && return true
     return index !== nothing && is_unlocked(game, index)
 end
 is_clickable(workbench::Workbench, at::Point) =
@@ -54,7 +55,6 @@ function handle_keys!(game::Game, workbench::Workbench)
     is_key('E') && act!(workbench, TURN_CLOCKWISE)
     is_key('X') && put_back!(workbench)
     is_key('N') && next_quest!(game)
-    Raylib.is_key_pressed(Raylib.ESCAPE) && choose_quest!(game)
     return nothing
 end
 
@@ -65,6 +65,10 @@ function handle_input!(game::Game)
     playing = game.workbench
     playing === nothing || sense_finger!(playing, at, Raylib.is_down(Raylib.LEFT))
     Raylib.is_pressed(Raylib.LEFT) && click!(game, at)
+    (Raylib.is_key_pressed(Int('H')) || Raylib.is_key_pressed(Raylib.F1)) && toggle_help!(game)
+    Raylib.is_key_pressed(Raylib.ESCAPE) && (game.is_helping || game.workbench !== nothing) && escape!(game)
+    # The help covers the screen, so nothing under it is played with.
+    game.is_helping && (Raylib.cursor(Raylib.ARROW); return nothing)
     is_on_update =
         playing === nothing && is_packaged() && contains(update_area(game), at) && has_newer_version()
     is_on_update && Raylib.is_pressed(Raylib.LEFT) && Raylib.open_url(DOWNLOAD_PAGE)
@@ -82,7 +86,7 @@ function handle_input!(game::Game)
     drag!(workbench, to_world(workbench.view, at))
     Raylib.is_released(Raylib.LEFT) && drop!(workbench, at)
     hover!(workbench, at)
-    Raylib.cursor(is_clickable(workbench, at) ? Raylib.HAND : Raylib.ARROW)
+    Raylib.cursor(is_clickable(workbench, at) || is_on_help(game, at) ? Raylib.HAND : Raylib.ARROW)
     handle_keys!(game, workbench)
     return nothing
 end
