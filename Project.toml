@@ -11,14 +11,12 @@ Chipmunk_jll = "d4d167ca-650b-5bdd-911d-0fc9b8119a40"
 LibCURL_jll = "deac9b47-8bc7-5906-a0fe-35ac56dc84c0"
 Preferences = "21216c6a-2e73-6563-6e65-726566657250"
 Raylib_jll = "f9cae4b5-603c-5a13-b73f-1dfe71482639"
-TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
 
 [compat]
 Chipmunk_jll = "7.0.3"
 LibCURL_jll = "8.23.0"
 Preferences = "1"
 Raylib_jll = "~6.0"
-TOML = "1.0.3"
 julia = "1.13"
 
 [apps.wonderwerk]

@@ -5,7 +5,7 @@ function puzzle_file(folder::String, title::String)
     for name in sort(readdir(folder))
         (endswith(name, ".toml") && name != "adventure.toml") || continue
         path = joinpath(folder, name)
-        get(TOML.parsefile(path), "title", "") == title && return path
+        text_at(read_toml(read(path, String)), "title", "") == title && return path
     end
     return nothing
 end
@@ -128,84 +128,28 @@ function edit_spot_at(editor::Editor, view::View, at::Point)
     return index === nothing ? nothing : edit_spots(editor, view)[index]
 end
 
-const PICKER_CELL = 110.0
-const PICKER_COLUMNS = 5
-const PICKER_TITLE = 40.0
+# Five pictures to a row, with room for the scroll bar.
+picker_dialog() = Dialog("Pick a picture", 584, DIALOG_TITLE, 110, 5, 4)
 
-"The card with every picture a prop can have, in the middle of the board."
-function picker_area(view::View)
-    shown = board(view)
-    width = PICKER_COLUMNS * PICKER_CELL + 24
-    height = min(shown.height - 40, PICKER_TITLE + 4 * PICKER_CELL + 12)
-    return Area(round((shown.width - width) / 2), round((shown.height - height) / 2), width, height)
-end
+picture_count(editor::Editor) = length(prop_names(editor.adventure))
+picker_area(editor::Editor, view::View) = dialog_area(editor.picker, board(view))
+picker_close(editor::Editor, view::View) = dialog_close(editor.picker, board(view))
+picture_cell(view::View, editor::Editor, index::Int) = dialog_row(editor.picker, board(view), index)
+is_cell_shown(view::View, editor::Editor, index::Int) = is_row_shown(editor.picker, board(view), index)
+picture_at(editor::Editor, view::View, at::Point) = row_at(editor.picker, board(view), picture_count(editor), at)
+picker_scroll_bar(editor::Editor, view::View) = dialog_scroll_bar(editor.picker, board(view), picture_count(editor))
+picker_tip(editor::Editor, view::View, at::Point) = dialog_tip(editor.picker, board(view), picture_count(editor), at)
+scroll_picker!(editor::Editor, view::View, rows::Int) =
+    scroll_dialog!(editor.picker, board(view), picture_count(editor), rows)
 
-# The part of the card that the pictures scroll in.
-function picker_list(view::View)
-    area = picker_area(view)
-    return Area(area.x, area.y + PICKER_TITLE, area.width, area.height - PICKER_TITLE)
-end
-
-function picture_cell(view::View, editor::Editor, index::Int)
-    area = picker_area(view)
-    row, column = divrem(index - 1, PICKER_COLUMNS)
-    top = area.y + PICKER_TITLE + row * PICKER_CELL - editor.pick_scroll
-    return Area(area.x + 12 + column * PICKER_CELL, top, PICKER_CELL - 6, PICKER_CELL - 6)
-end
-
-"Whether a picture's place is wholly in sight; the list scrolls by whole rows."
-function is_cell_shown(view::View, editor::Editor, index::Int)
-    cell, list = picture_cell(view, editor, index), picker_list(view)
-    return cell.y >= list.y && cell.y + cell.height <= list.y + list.height
-end
-
-function picture_at(editor::Editor, view::View, at::Point)
-    names = prop_names(editor.adventure)
-    return findfirst(k -> is_cell_shown(view, editor, k) && contains(picture_cell(view, editor, k), at), eachindex(names))
-end
-
-picker_close(view::View) = (area = picker_area(view); Area(area.x + area.width - 40, area.y + 6, 28, 28))
-
-function picker_rows(editor::Editor, view::View)
-    shown_rows = floor(Int, picker_list(view).height / PICKER_CELL)
-    return shown_rows, cld(length(prop_names(editor.adventure)), PICKER_COLUMNS)
-end
-
-"The track down the side of the pictures, only when they do not all fit."
-function picker_scroll_bar(editor::Editor, view::View)
-    shown_rows, all_rows = picker_rows(editor, view)
-    all_rows <= shown_rows && return nothing
-    list = picker_list(view)
-    return Area(list.x + list.width - 11, list.y, 8, list.height - 8)
-end
-
-"The part of the scroll bar that stands for the rows in sight."
-function picker_knob(editor::Editor, view::View, bar::Area)
-    shown_rows, all_rows = picker_rows(editor, view)
-    height = bar.height * shown_rows / all_rows
-    first_row = round(Int, editor.pick_scroll / PICKER_CELL)
-    return Area(bar.x, bar.y + (bar.height - height) * first_row / (all_rows - shown_rows), bar.width, height)
-end
-
-function picker_tip(editor::Editor, view::View, at::Point)
-    contains(picker_close(view), at) && return "Close (ESC)"
-    bar = picker_scroll_bar(editor, view)
-    bar !== nothing && contains(Area(bar.x - 4, bar.y, bar.width + 8, bar.height), at) && return "The mouse wheel scrolls"
-    return ""
-end
-
-"    press_picker!(editor, view, at)\n\nPick the picture at `at`, or close the pictures when `at` is outside them."
+"    press_picker!(editor, view, at)\n\nPick the picture at `at`, take the card by its title, or close it when `at` is outside it."
 function press_picker!(editor::Editor, view::View, at::Point)
+    picker, shown = editor.picker, board(view)
+    is_on_dialog_title(picker, shown, at) && return grab_dialog!(picker, at)
     index = picture_at(editor, view, at)
     index === nothing || pick!(editor, index)
-    is_closing = index !== nothing || !contains(picker_area(view), at) || contains(picker_close(view), at)
-    is_closing && (editor.is_picking = false)
-    return nothing
-end
-
-function scroll_picker!(editor::Editor, view::View, rows::Int)
-    shown_rows, all_rows = picker_rows(editor, view)
-    editor.pick_scroll = PICKER_CELL * clamp(round(Int, editor.pick_scroll / PICKER_CELL) + rows, 0, max(0, all_rows - shown_rows))
+    is_closing = index !== nothing || !contains(picker_area(editor, view), at) || contains(picker_close(editor, view), at)
+    is_closing && (editor.is_picking = false; release_dialog!(picker))
     return nothing
 end
 

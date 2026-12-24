@@ -18,9 +18,33 @@ loudness(sound::Sound, t::Float64) =
     elseif sound == CRUMBLE
         # A few dull knocks that tumble over each other.
         sum(k -> fading_tone(t, 260.0 - 35.0 * k, 0.05 * k, 30.0), 0:4) / 2
+    elseif sound == DISK
+        disk_drive(t)
     else
         fanfare(t)
     end
+
+# An old floppy drive, softly: the head lands with a clunk, the motor whirrs, the head steps across the disk
+# in buzzing bursts, each step a tick and a thump, and lifts again.
+function disk_drive(t::Float64)
+    clunk = fading_tone(t, 140.0, 0.0, 35.0) + 0.6 * fading_tone(t, 170.0, DISK_SECONDS - 0.3, 40.0)
+    running = clamp(t / 0.05, 0.0, 1.0) * clamp((DISK_SECONDS - t) / 0.1, 0.0, 1.0)
+    motor = 0.12 * sin(2pi * 92.0 * t) * running
+    steps = 0.0
+    for (start, stop, rate) in DISK_SEEKS
+        start <= t < stop || continue
+        since = mod(t - start, 1 / rate)
+        tick = 0.4 * sin(2pi * 1700.0 * since) * exp(-700.0 * since)
+        steps = tick + 0.3 * sin(2pi * 280.0 * since) * exp(-160.0 * since)
+    end
+    return 0.25 * (0.7 * clunk + motor + steps)
+end
+
+const DISK_SECONDS = 0.9
+# When the fanfare reaches its last chord.
+const DISK_AFTER_CHIME = 0.8
+# When the head seeks, and how many steps a second it makes.
+const DISK_SEEKS = ((0.05, 0.23, 75.0), (0.52, 0.7, 75.0))
 
 # How fast the pop slides down: to half its pitch in a tenth of a second or so.
 const POP_SLIDE = 6.0
@@ -42,7 +66,7 @@ fanfare(t) =
 
 "The sound as the contents of a WAV file."
 function wav(sound::Sound)
-    seconds = sound == CHIME ? 2.0 : sound in (CRUMBLE, POP) ? 0.4 : 0.12
+    seconds = sound == CHIME ? 2.0 : sound == DISK ? DISK_SECONDS : sound in (CRUMBLE, POP) ? 0.4 : 0.12
     samples = Int16[
         round(Int16, 20_000 * loudness(sound, i / SAMPLE_RATE)) for i in 0:round(Int, seconds * SAMPLE_RATE)
     ]

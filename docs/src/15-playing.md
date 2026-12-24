@@ -18,8 +18,9 @@ Parts with a green outline can be dragged; the others are fixed. Blue marks the 
 chosen. Point at one for its round buttons, or click or tap it to keep them there until you click beside
 it. Drag the handles at the ends of a plank to make it longer or shorter.
 
-Parts cannot overlap: one that is dropped a little into another slides out of it, or else goes back;
-while it is in the way its outline is red, and so is a turn arrow when the part would run into another.
+Parts cannot overlap: one that is dropped a little into another slides out of it, or else goes back.
+Nor can a part hang over the edge of the level: one dropped there comes back inside. While a part is in
+the way or over the edge its outline is red, and so is a turn arrow when the part would run into another.
 Turning it anyway moves it out of the way too, or else it does not turn. Changing a part rewinds by
 itself.
 
@@ -37,6 +38,8 @@ the view stays where you point. In large levels a slider makes time go up to eig
 
 ## Controls
 
+Rest the mouse on a button for half a second and a tip says what it does.
+
 | Key | Does |
 |---|---|
 | SPACE | play or pause; play again once everything has stopped |
@@ -46,6 +49,7 @@ the view stays where you point. In large levels a slider makes time go up to eig
 | Q, E | turn the plank or brick under the mouse, or else the selected one, anticlockwise, clockwise |
 | X | put the part under the mouse, or else the selected one, in the inventory |
 | N | next puzzle |
+| Ctrl+S | save how your parts are laid out |
 | ESC | close the help, or else go back to the puzzles |
 | H, F1 | show or hide the help; any click also hides it |
 | mouse wheel, arrow keys | scroll the list of puzzles (or drag its bar), or the level when it is larger than the window; Shift and the wheel go sideways. The scroll bars and the empty space can be dragged too. Over the panel on the right, the wheel scrolls that when the window is short |
@@ -55,6 +59,20 @@ the view stays where you point. In large levels a slider makes time go up to eig
 
 What you did in each puzzle (solved, crowned, how long and how many tries) is remembered in
 `~/.wonderwerk`, one file per puzzle. Delete that folder to start afresh.
+
+## Saved layouts
+
+The disk button at the top of the panel, or Ctrl+S, saves how your parts are laid out, solved or not;
+it blinks blue whenever a layout is saved, and the folder button when one is loaded; both sound like an
+old floppy drive. When a solve saves itself, the drive waits for the fanfare's last chord. The folder button left of it lists the layouts saved for the puzzle: any you
+saved, and every layout that solved it, saved by itself and marked "(auto save)". Each shows when it was saved, whether it
+solved the puzzle (with a crown for the bonus) and how many parts you placed. Point at one to see it on
+the board, click it to lay the parts out like that again; the red X deletes it. Drag the list by its
+title to see what it covers. The same layout is saved only once.
+
+A layout keeps the puzzle as it was, in `~/.wonderwerk/<adventure>/saves/<puzzle>/`. When the puzzle has
+changed since, the list says "an older puzzle", and clicking it opens the puzzle as it was then, which
+counts for nothing.
 
 ## Updates
 

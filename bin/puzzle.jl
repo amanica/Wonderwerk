@@ -12,7 +12,8 @@ Usage:
   bin/puzzle.sh sweep FILE SOLUTION PART XS YS [TURNS]
       carries out the solution without its steps for PART, then puts PART at each x and y, turned
       each number of clicks (clockwise is positive), and lists where it solves the puzzle;
-      XS, YS and TURNS are a number or a range such as 600:20:800 or -2:2, TURNS 0 if left out
+      XS, YS and TURNS are a number or a range such as 600:20:800 or -2:2, TURNS 0 if left out;
+      a * after a place means it also earns the bonus
 """
 
 function read_file(file::String)
@@ -97,7 +98,9 @@ function sweep(file, number, part, xs, ys, turns)
         turn == 0 || push!(steps, W.Step(W.TURN, part; turns=round(Int, turn)))
         workbench = W.Workbench(puzzle)
         W.carry_out!(workbench, W.Solution("sweep", steps)) || continue
-        seconds_to_solve(workbench) === nothing || push!(found, "($(round(Int, x)),$(round(Int, y)),$(round(Int, turn)))")
+        seconds_to_solve(workbench) === nothing && continue
+        crown = puzzle.bonus !== nothing && W.has_earned_bonus(workbench) ? "*" : ""
+        push!(found, "($(round(Int, x)),$(round(Int, y)),$(round(Int, turn)))" * crown)
     end
     println(length(found), " of ", length(xs) * length(ys) * length(turns), " places solve it, as (x,y,turns): ", join(found, " "))
     return nothing

@@ -133,4 +133,9 @@ end
 struct Adventure
     title::String
     puzzles::Vector{Puzzle}
+    # The folder its pictures are owned by, and the text of each puzzle, so that a saved layout keeps it.
+    name::String
+    texts::Vector{String}
 end
+
+Adventure(title::String, puzzles::Vector{Puzzle}) = Adventure(title, puzzles, "", fill("", length(puzzles)))

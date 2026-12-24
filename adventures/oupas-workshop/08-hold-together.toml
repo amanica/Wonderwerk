@@ -1,6 +1,7 @@
 title = "Over the top"
 goal = "Oupa wants his marble to go over a tower and into the basket. Help it over."
 background = "backyard"
+world = [950, 660]
 
 [bonus]
 goal = "Bricks cost money, says Ouma. Use only nine."
@@ -25,37 +26,37 @@ height = 6
 # The post, narrower than one brick.
 [[fixed]]
 kind = "ramp"
-at = [460.0, 120.0]
+at = [510, 120.0]
 angle = 0.0
 length = 40.0
 
 [[fixed]]
 kind = "ramp"
-at = [460.0, 57.0]
+at = [510, 57.0]
 angle = 90.0
 length = 114.0
 
 # The way to the tower, and the way on.
 [[fixed]]
 kind = "ramp"
-at = [193.0, 367.9]
+at = [243, 367.9]
 angle = -10.0
 length = 355.4
 
 [[fixed]]
 kind = "ramp"
-at = [627.0, 309.0]
+at = [677, 309.0]
 angle = -6.09
 length = 150.9
 
 [[fixed]]
 kind = "ball"
-at = [48.0, 420.4]
+at = [98, 420.4]
 radius = 18
 
 [[fixed]]
 kind = "basket"
-at = [777.0, 206.0]
+at = [827, 206.0]
 width = 120
 height = 60
 
@@ -107,28 +108,28 @@ length = 40
 [[solution]]
 title = "Whole and half in every layer"
 steps = [
-    { take = "brick 1", to = [439.5, 146.0] },
-    { take = "half 1", to = [500.5, 146.0] },
-    { take = "half 2", to = [419.5, 187.0] },
-    { take = "brick 2", to = [480.5, 187.0] },
-    { take = "brick 3", to = [439.5, 228.0] },
-    { take = "half 3", to = [500.5, 228.0] },
-    { take = "half 4", to = [419.5, 269.0] },
-    { take = "brick 4", to = [480.5, 269.0] },
-    { take = "brick 5", to = [439.5, 310.0] },
-    { take = "half 5", to = [500.5, 310.0] },
+    { take = "brick 1", to = [489.5, 146.0] },
+    { take = "half 1", to = [550.5, 146.0] },
+    { take = "half 2", to = [469.5, 187.0] },
+    { take = "brick 2", to = [530.5, 187.0] },
+    { take = "brick 3", to = [489.5, 228.0] },
+    { take = "half 3", to = [550.5, 228.0] },
+    { take = "half 4", to = [469.5, 269.0] },
+    { take = "brick 4", to = [530.5, 269.0] },
+    { take = "brick 5", to = [489.5, 310.0] },
+    { take = "half 5", to = [550.5, 310.0] },
 ]
 
 [[solution]]
 title = "One brick at the bottom"
 steps = [
-    { take = "brick 1", to = [460.0, 146.0] },
-    { take = "brick 2", to = [439.5, 187.0] },
-    { take = "half 1", to = [500.5, 187.0] },
-    { take = "half 2", to = [419.5, 228.0] },
-    { take = "brick 3", to = [480.5, 228.0] },
-    { take = "brick 4", to = [439.5, 269.0] },
-    { take = "half 3", to = [500.5, 269.0] },
-    { take = "half 4", to = [419.5, 310.0] },
-    { take = "brick 5", to = [480.5, 310.0] },
+    { take = "brick 1", to = [510, 146.0] },
+    { take = "brick 2", to = [489.5, 187.0] },
+    { take = "half 1", to = [550.5, 187.0] },
+    { take = "half 2", to = [469.5, 228.0] },
+    { take = "brick 3", to = [530.5, 228.0] },
+    { take = "brick 4", to = [489.5, 269.0] },
+    { take = "half 3", to = [550.5, 269.0] },
+    { take = "half 4", to = [469.5, 310.0] },
+    { take = "brick 5", to = [530.5, 310.0] },
 ]

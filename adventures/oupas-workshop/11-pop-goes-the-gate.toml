@@ -1,6 +1,7 @@
 title = "Shut tight"
 goal = "Oupa's basket is shut away up here. Get the marble into it anyway."
 background = "attic"
+world = [960, 600]
 
 [bonus]
 goal = "Ouma hid the rusk tin in the attic. Let the marble find it on its way."

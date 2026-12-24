@@ -132,3 +132,25 @@ function draw_zoom_buttons(view::View, mouse::Point)
     end
     return nothing
 end
+
+"A dialog's card with its title, close button and scroll bar; blue where it can be dragged."
+function draw_dialog(d::Dialog, shown::Area, count::Int, mouse::Point)
+    area = dialog_area(d, shown)
+    is_lit = is_dialog_lit(d, shown, mouse)
+    draw_card(area, is_lit ? SELECTION : DARK)
+    edge = is_lit ? 3 : 2
+    Raylib.rounded_box(area.x + edge, area.y + edge, area.width - 2edge, area.height - 2edge, CORNER - edge, PANEL)
+    Raylib.text(d.title, area.x + 12, area.y + 10, 20, DARK)
+    close = dialog_close(d, shown)
+    draw_button(close, mouse, CARD)
+    at = middle_of(close)
+    Raylib.line(at + Point(-6, -6), at + Point(6, 6), 3.0, DARK)
+    Raylib.line(at + Point(-6, 6), at + Point(6, -6), 3.0, DARK)
+    bar = dialog_scroll_bar(d, shown, count)
+    if bar !== nothing
+        Raylib.rounded_box(bar.x, bar.y, bar.width, bar.height, 4, FAINT)
+        knob = dialog_knob(d, shown, count, bar)
+        Raylib.rounded_box(knob.x, knob.y, knob.width, knob.height, 4, DARK)
+    end
+    return nothing
+end

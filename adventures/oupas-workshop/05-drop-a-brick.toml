@@ -1,6 +1,7 @@
 title = "The wall"
 goal = "Oupa's basket is on the far side of the wall. Get a marble over it and in."
 background = "backyard"
+world = [980, 600]
 
 [bonus]
 goal = "Oupa put his pocket watch down somewhere. Let the marble find it on its way."

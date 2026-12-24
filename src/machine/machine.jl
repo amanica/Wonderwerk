@@ -1,5 +1,6 @@
 "What happened that can be heard."
-@enum Sound KNOCK CHIME CLACK CRUMBLE POP
+# DISK is made by the game rather than a machine: saving or loading a layout.
+@enum Sound KNOCK CHIME CLACK CRUMBLE POP DISK
 
 "Parts, sorted by kind. `Layout(parts)` copies them."
 struct Layout

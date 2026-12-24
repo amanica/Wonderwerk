@@ -43,7 +43,9 @@ function draw_panel(game::Game, workbench::Workbench, mouse::Point, textures::Te
     puzzle = workbench.puzzle
     draw_close_button(to_panel_top(workbench, mouse), is_close_highlighted(game) ? pulsing_green(game) : CARD)
     draw_help_button(to_panel_top(workbench, mouse))
-    below = draw_wrapped(puzzle.title, left + 16, 14, 116, 20, DARK)
+    draw_saves_button(to_panel_top(workbench, mouse), is_lit_flash(game.just_loaded))
+    draw_save_now_button(to_panel_top(workbench, mouse), is_lit_flash(game.just_saved))
+    below = draw_wrapped(puzzle.title, left + 16, 48, 188, 20, DARK)
     # The same for both, so that the buttons do not jump when the puzzle is solved.
     workbench.view.panel_push = max(0.0, words_bottom(puzzle, below) + 6 - PLAY_BUTTON.y)
     if is_solved(workbench)
@@ -104,7 +106,8 @@ function draw(game::Game, workbench::Workbench, mouse::Point, textures::Textures
     # The packaged game has no puzzle files to edit, so it is built without the editor.
     editor = game.editor
     IS_TRIMMED || editor === nothing || return draw_editor(game, workbench, editor, mouse, textures)
-    draw_level(workbench, textures)
+    preview = game.is_choosing_save ? game.save_preview : nothing
+    draw_level(something(preview, workbench), textures)
     view = workbench.view
     draw_spots(workbench, mouse)
     draw_scroll_bars(workbench, mouse)
@@ -115,6 +118,7 @@ function draw(game::Game, workbench::Workbench, mouse::Point, textures::Textures
     draw_panel(game, workbench, mouse, textures)
     has_control(workbench, INVENTORY) && draw_inventory(workbench, mouse, textures)
     draw_held(workbench, textures)
+    game.is_choosing_save && draw_saves(game, mouse)
     return nothing
 end
 
@@ -380,13 +384,13 @@ function draw_puzzle_list(game::Game, mouse::Point, textures::Textures)
     return nothing
 end
 
-function draw(game::Game, mouse::Point, textures::Textures)
+function draw(game::Game, mouse::Point, textures::Textures, tip::String=tooltip(game, mouse))
     workbench = game.workbench
     workbench === nothing ? draw_puzzle_list(game, mouse, textures) : draw(game, workbench, mouse, textures)
     draw_confetti(game)
     size = crown_burst(game)
     size > 0 && draw_crown(0.5 * game.window, size, GLOW, false, clamp(size / 30, 4.0, 16.0))
     game.is_helping && draw_help(game)
-    draw_tooltip(tooltip(game, mouse), mouse, game.window)
+    draw_tooltip(tip, mouse, game.window)
     return nothing
 end

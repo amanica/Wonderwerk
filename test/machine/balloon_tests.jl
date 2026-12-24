@@ -151,12 +151,12 @@ end
 
 function shouldReadBalloonOpeningAndSpikesFromPuzzleFile()
     #given
-    part(kind, size) = Wonderwerk.read_part(Dict("kind" => kind, "at" => [100, 200], size...))
+    part(kind, size) = Wonderwerk.read_part(Wonderwerk.read_toml("kind = \"$kind\"\nat = [100, 200]\n$size\n"))
 
     #when
-    balloon = part("balloon", ("radius" => 20,))
-    opening = part("opening", ("width" => 80,))
-    spikes = part("spikes", ("length" => 200,))
+    balloon = part("balloon", "radius = 20")
+    opening = part("opening", "width = 80")
+    spikes = part("spikes", "length = 200")
 
     #then
     @test (balloon.x, balloon.y, balloon.radius) == (100, 200, 20)

@@ -22,8 +22,10 @@ include("workbench/speed_tests.jl")
 include("workbench/hint_tests.jl")
 include("workbench/brick_handling_tests.jl")
 include("workbench/overlap_tests.jl")
+include("workbench/dialog_tests.jl")
 include("puzzles/puzzle_tests.jl")
 include("puzzles/rating_tests.jl")
+include("puzzles/toml_reader_tests.jl")
 include("progress_tests.jl")
 include("game_tests.jl")
 include("preview_tests.jl")
@@ -32,6 +34,7 @@ include("help_tests.jl")
 include("bonus_tests.jl")
 include("workbench/view_tests.jl")
 include("editor_tests.jl")
+include("saves_tests.jl")
 
 const ALL_TESTS = [
     physics_tests
@@ -55,8 +58,10 @@ const ALL_TESTS = [
     hint_tests
     brick_handling_tests
     overlap_tests
+    dialog_tests
     puzzle_tests
     rating_tests
+    toml_reader_tests
     progress_tests
     game_tests
     preview_tests
@@ -65,6 +70,7 @@ const ALL_TESTS = [
     bonus_tests
     view_tests
     editor_tests
+    saves_tests
 ]
 
 @testset "Wonderwerk" begin

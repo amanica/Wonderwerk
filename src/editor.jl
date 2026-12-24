@@ -34,13 +34,13 @@ end
 
 "    edited_parts(text)\n\nEvery part in a puzzle file: the fixed ones, then the movable ones, then those in the inventory."
 function edited_parts(text::String)
-    d = TOML.parse(text)
+    d = read_toml(text)
     lines = split(text, '\n')
     parts = EditedPart[]
     for (role, key) in ROLE_TABLES
         comments = part_comments(lines, "[[$key]]")
-        for (k, p) in enumerate(get(d, key, []))
-            push!(parts, EditedPart(read_part(p), role, get(p, "name", ""), comments[k]))
+        for (k, p) in enumerate(list_at(d, key))
+            push!(parts, EditedPart(read_part(p), role, text_at(p, "name", ""), comments[k]))
         end
     end
     return parts
@@ -164,9 +164,9 @@ mutable struct Editor
     shelf::Point
     is_shelf_open::Bool
     is_holding_shelf::Bool
-    # Whether the selected prop's pictures are shown to pick from, and how far down they are scrolled.
+    # Whether the selected prop's pictures are shown to pick from, and the card they are on.
     is_picking::Bool
-    pick_scroll::Float64
+    picker::Dialog
     spot_drag::Union{Nothing,SpotDrag}
     stretch::Union{Nothing,SizeHandle}
     # The parts as last saved, written as `with_parts` writes them, to tell whether anything changed.
@@ -189,7 +189,7 @@ function Editor(file::String, adventure::String=basename(dirname(file)))
     crown = bonus_crown(read_puzzle(text).bonus)
     return Editor(
         file, adventure, edited_parts(text), crown, nothing, nothing, false, Point(0, 0), Point(12, 12), true, false,
-        false, 0.0, nothing, nothing, as_saved(file),
+        false, picker_dialog(), nothing, nothing, as_saved(file),
     )
 end
 
@@ -533,7 +533,7 @@ end
 "    use!(editor, action)\n\nDo what a round button does to the selected part, `times` times; negative undoes it."
 function use!(editor::Editor, action::EditAction, times::Int=1)
     if action == EDIT_PICTURE
-        editor.is_picking, editor.pick_scroll = true, 0.0
+        editor.is_picking, editor.picker.scroll = true, 0.0
     elseif action == EDIT_REMOVE
         remove!(editor)
     elseif action in (EDIT_SMALLER, EDIT_LARGER)

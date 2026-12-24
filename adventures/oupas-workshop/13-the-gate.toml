@@ -1,7 +1,7 @@
 title = "The gate"
 goal = "Oupa's gate is shut, and his marble is on the wrong side. Get it into the basket."
 background = "backyard"
-world = [1000, 2700]
+world = [1060, 2700]
 # The bricks have to land as the ball arrives, which leaves little room.
 wiggle_room = 3
 

@@ -14,6 +14,7 @@ end
 
 "    escape!(game)\n\nClose the help if it shows, or else go back to the puzzles."
 function escape!(game::Game)
+    game.is_choosing_save && return close_saves!(game)
     if !IS_TRIMMED && game.editor !== nothing && game.editor.is_picking
         game.editor.is_picking = false
         return nothing
@@ -46,6 +47,7 @@ help_rows() = [
     "wheel, arrow keys" => "scroll; with Shift, sideways",
     "Ctrl and wheel, Ctrl+0" => "zoom, show the whole level",
     "N" => "next puzzle",
+    "Ctrl+S" => "save the layout; the folder button loads one",
     "ESC" => "back to the puzzles",
     "H, F1" => "this help; any click closes it",
 ]

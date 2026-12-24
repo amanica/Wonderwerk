@@ -194,6 +194,56 @@ function shouldTellWhichWayAPartCannotTurn()
     return nothing
 end
 
+# How far a part reaches to the right, past its middle.
+right_end(part) = maximum(o -> maximum(c -> c.x, o.corners) + o.radius, Wonderwerk.outlines(part))
+
+function shouldTellWhileHeldPartHangsOverTheEdge()
+    #given
+    workbench = crowded_board()
+    edge = workbench.puzzle.world.x
+    grab!(workbench, Point(600, middle(visible_parts(workbench).bricks[end]).y))
+
+    #when
+    drag!(workbench, Point(edge - 10, 300))
+
+    #then
+    @test Wonderwerk.overlaps(workbench)
+    return nothing
+end
+
+function shouldMovePartThatHangsOverTheEdgeInside()
+    #given
+    workbench = crowded_board()
+    edge = workbench.puzzle.world.x
+
+    #when
+    found = brick_dropped_at(Point(edge - 10, 300); workbench)
+    brick = visible_parts(workbench).bricks[end]
+
+    #then
+    @test right_end(brick) <= edge + 0.5
+    @test right_end(brick) > edge - 2
+    @test found.y ≈ 300
+    return nothing
+end
+
+function shouldMoveLongPlankThatHangsFarOverTheEdgeInside()
+    #given
+    workbench = crowded_board()
+    edge = workbench.puzzle.world.x
+    plank = only(named for named in workbench.placed if named.part isa Ramp)
+    grab!(workbench, middle(plank.part))
+
+    #when
+    drag!(workbench, Point(edge - 30, 450))
+    release!(workbench)
+
+    #then
+    @test right_end(plank.part) <= edge + 0.5
+    @test middle(plank.part).y ≈ 450
+    return nothing
+end
+
 overlap_tests = [
     shouldMovePlankAsideWhenTurnedIntoAnother,
     shouldTellWhichWayAPartCannotTurn,
@@ -206,4 +256,7 @@ overlap_tests = [
     shouldGoBackToTheInventoryWhenThereIsNoRoomNearby,
     shouldNotTurnPartIntoAnother,
     shouldNotStretchPlankIntoAnother,
+    shouldTellWhileHeldPartHangsOverTheEdge,
+    shouldMovePartThatHangsOverTheEdgeInside,
+    shouldMoveLongPlankThatHangsFarOverTheEdgeInside,
 ]

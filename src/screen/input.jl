@@ -55,6 +55,7 @@ function handle_keys!(game::Game, workbench::Workbench)
     is_key('E') && act!(workbench, TURN_CLOCKWISE)
     is_key('X') && put_back!(workbench)
     is_key('N') && next_puzzle!(game)
+    either_down(Raylib.LEFT_CONTROL, Raylib.RIGHT_CONTROL) && is_key('S') && save_now!(game)
     IS_TRIMMED || (Raylib.is_key_pressed(Raylib.TAB) && toggle_editing!(game))
     return nothing
 end
@@ -75,8 +76,13 @@ end
 # The view scrolls and zooms as when playing; the mouse moves the parts and the crown.
 function handle_editing!(game::Game, workbench::Workbench, editor::Editor, at::Point)
     if editor.is_picking
-        scroll_picker!(editor, workbench.view, -round(Int, Raylib.wheel().y))
-        Raylib.cursor(picture_at(editor, workbench.view, at) === nothing ? Raylib.ARROW : Raylib.HAND)
+        view, picker = workbench.view, editor.picker
+        scroll_picker!(editor, view, -round(Int, Raylib.wheel().y))
+        Raylib.is_down(Raylib.LEFT) ? drag_dialog!(picker, board(view), at) : release_dialog!(picker)
+        is_on =
+            picture_at(editor, view, at) !== nothing || contains(picker_close(editor, view), at) ||
+            is_on_dialog_title(picker, board(view), at)
+        Raylib.cursor(is_on ? Raylib.HAND : Raylib.ARROW)
         return nothing
     end
     handle_scrolling!(workbench, at)
@@ -121,12 +127,23 @@ function handle_input!(game::Game)
     end
     editor = game.editor
     IS_TRIMMED || editor === nothing || return handle_editing!(game, workbench, editor, at)
+    if game.is_choosing_save
+        scroll_saves!(game, -round(Int, Raylib.wheel().y))
+        Raylib.is_down(Raylib.LEFT) ? drag_saves!(game, at) : release_saves!(game)
+        show_save!(game, at)
+        is_on =
+            save_at(game, at) !== nothing || contains(saves_close(game), at) || contains(save_now_button(game), at) ||
+            is_on_dialog_title(game.saves_dialog, saves_board(game), at)
+        Raylib.cursor(is_on ? Raylib.HAND : Raylib.ARROW)
+        return nothing
+    end
     handle_scrolling!(workbench, at)
     explore!(workbench, at)
     drag!(workbench, to_world(workbench.view, at))
     Raylib.is_released(Raylib.LEFT) && drop!(workbench, at)
     hover!(workbench, at)
-    Raylib.cursor(is_clickable(workbench, at) || is_on_help(game, at) ? Raylib.HAND : Raylib.ARROW)
+    is_on_button = is_on_help(game, at) || is_on_saves_button(game, at) || is_on_save_now_button(game, at)
+    Raylib.cursor(is_clickable(workbench, at) || is_on_button ? Raylib.HAND : Raylib.ARROW)
     handle_keys!(game, workbench)
     return nothing
 end

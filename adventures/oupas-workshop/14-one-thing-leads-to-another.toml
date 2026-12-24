@@ -4,11 +4,11 @@ goal = "Oupa's newest machine stops before the end. Get the last marble into the
 background = "workbench"
 # Sending the brick on to the crate leaves the heavy marble a narrow way past the shelf.
 wiggle_room = 4
-world = [1400, 700]
+world = [1460, 760]
 
 [bonus]
 goal = "Oupa keeps his bricks in the crate. Send the brick there too."
-crown = [1171, 63]
+crown = [1231, 63]
 crown_for = "brick"
 crown_size = 15
 
@@ -26,7 +26,7 @@ text = "Follow the last marble. Where would Oupa catch it?"
 
 [[fixed]]
 kind = "prop"
-at = [1170, 7]
+at = [1230, 7]
 picture = "crate"
 width = 100
 height = 70
@@ -34,50 +34,50 @@ height = 70
 # The heavy marble, which waits at the gate.
 [[fixed]]
 kind = "ball"
-at = [39, 676]
+at = [99, 676]
 radius = 18
 
 [[fixed]]
 kind = "ramp"
-at = [102, 529]
+at = [162, 529]
 angle = -40
 length = 240
 
 # Uphill to the gate, so that the marble rests against it.
 [[fixed]]
 kind = "ramp"
-at = [227, 414]
+at = [287, 414]
 angle = 8
 length = 180
 
 # The brick that opens the gate, held up until the shelf under it is moved.
 [[fixed]]
 kind = "brick"
-at = [591, 652]
+at = [651, 652]
 
 # The heavy marble lands on its high end and throws the last marble.
 [[fixed]]
 kind = "seesaw"
-at = [832, 107]
+at = [892, 107]
 angle = -22.5
 length = 240
 
 [[fixed]]
 kind = "ball"
-at = [938, 85]
+at = [998, 85]
 radius = 12
 
 # Keeps that marble on the seesaw. It leans the way the marble goes, so that it does not stop it.
 [[fixed]]
 kind = "ramp"
-at = [960, 79]
+at = [1020, 79]
 angle = 67.5
 length = 30
 
 # The last marble flies over it.
 [[fixed]]
 kind = "basket"
-at = [1029, 10]
+at = [1089, 10]
 width = 110
 height = 60
 
@@ -88,18 +88,18 @@ height = 6
 # The gate: its left end shuts the way until weight lands on its right end.
 [[fixed]]
 kind = "seesaw"
-at = [419, 493]
+at = [479, 493]
 angle = 17.5
 length = 300
 
 [[fixed]]
 kind = "balloon"
-at = [724, 66]
+at = [784, 66]
 radius = 30
 
 [[fixed]]
 kind = "ramp"
-at = [763, 333]
+at = [823, 333]
 angle = -22.5
 length = 520
 material = "steel"
@@ -107,7 +107,7 @@ material = "steel"
 [[movable]]
 name = "shelf"
 kind = "ramp"
-at = [588, 623]
+at = [648, 623]
 length = 120
 
 [[inventory]]
@@ -132,14 +132,25 @@ name = "ramp"
 kind = "ramp"
 length = 180
 
-# The shelf tips the brick down the steel ramp, and the ramp and the plank carry the heavy marble on.
+# The brick stops on the steel ramp, and the plank keeps the balloon where it is.
 [[solution]]
-title = "The shelf tips the brick away"
+title = "The plank holds the balloon"
 steps = [
-    { move = "shelf", to = [606, 466] },
-    { turn = "shelf", clockwise = 3 },
-    { take = "ramp", to = [454, 356] },
+    { move = "shelf", to = [604, 436] },
+    { turn = "shelf", clockwise = 1 },
+    { take = "ramp", to = [526, 356] },
     { turn = "ramp", clockwise = 2 },
-    { take = "plank", to = [652, 184] },
+    { take = "plank", to = [770, 110] },
+]
+
+# The brick rides the steel ramp on to the crate, and the plank sends the heavy marble on.
+[[solution]]
+title = "The brick rides on to the crate"
+steps = [
+    { move = "shelf", to = [674, 462] },
+    { turn = "shelf", clockwise = 3 },
+    { take = "ramp", to = [526, 356] },
+    { turn = "ramp", clockwise = 2 },
+    { take = "plank", to = [696, 188] },
     { turn = "plank", clockwise = 2 },
 ]

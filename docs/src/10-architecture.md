@@ -21,9 +21,10 @@ Chipmunk adapter   (later perhaps: Box2D, or our own engine in Julia)
 |---|---|
 | `physics/` | the physics interface, and Chipmunk behind it |
 | `machine/` | the parts and the running machine |
-| `puzzles/` | puzzles, reading them from `adventures/`, and checking that they are fair |
-| `workbench/` | arranging parts, buttons, hints, playing and pausing |
+| `puzzles/` | puzzles, reading them from `adventures/` with our own TOML reader, and checking that they are fair |
+| `workbench/` | arranging parts, buttons, hints, playing and pausing; `dialog.jl` is the card that the prop pictures and the saved layouts share |
 | `progress.jl` | remembering what the player did in each puzzle |
+| `saved_layout.jl`, `saves.jl` | layouts the player saved, with the puzzle as it was: the file format, then saving, loading, listing and previewing them |
 | `game.jl` | choosing a puzzle and going to the next |
 | `screen/` | raylib, drawing, sounds, mouse and keys; only `raylib.jl` calls raylib |
 | `self_test.jl`, `command.jl` | the unattended check and the command line |
@@ -81,8 +82,9 @@ without hovering, and does not rewind the machine.
 ## No overlapping parts
 
 `machine/outlines.jl` describes where each part is solid, and `workbench/fitting.jl` uses that when the player lets
-go of a part, turns it or drags its end. A dropped part slides up to 30 pixels to the nearest place where it fits;
-otherwise it goes back. A turned part slides that far too (a brick that lies on something cannot turn
+go of a part, turns it or drags its end. A dropped part that hangs over the edge of the world first
+comes wholly inside, however far that is; then it slides up to 30 pixels to the nearest place where it fits,
+kept inside the edges too, or else it goes back. A turned part slides that far too (a brick that lies on something cannot turn
 without rising), or else it does not turn. A red turn arrow only warns that the part will have to move. The physics engine is not asked, as nothing moves yet.
 
 ## Physics interface
@@ -211,5 +213,3 @@ to be added to `numbers` in `progress.jl`; doing that for an existing kind chang
 
 - **Materials:** steel is hard and wood is not, which only matters to a falling brick. They could also get
   their own weight, bounce and grip, so that what a part looks like tells the player what it does.
-- **Level editor:** the workbench with every part movable, saving the same puzzle files. It needs a
-  puzzle reader in the packaged game, which now reads puzzles only while it is compiled.

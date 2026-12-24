@@ -69,6 +69,14 @@ as one more factor, for instance:
 - how much there is to search in a big world: faults that only show up close, as in "The long way
   down" (its size already counts).
 
+## Points for how a puzzle was solved
+
+Points, or a second kind of crown, for the way a puzzle was solved rather than only that it was: few
+parts and few moves for a neat solve, or many parts touched in one long chain for a grand one. A start:
+count the parts the player placed and the parts that moved during the run, and show both with the solve
+(the saved layouts already count the placed parts). Then decide whether a puzzle names its own par, like
+golf, or the game compares the player only with themselves.
+
 ## Players' stats
 
 Each puzzle file in `~/.wonderwerk` notes how long a player battled with a puzzle, and how many runs it

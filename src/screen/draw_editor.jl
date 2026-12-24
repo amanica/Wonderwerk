@@ -171,21 +171,7 @@ end
 "Every picture the selected prop can have, to pick one from."
 function draw_picker(editor::Editor, view::View, mouse::Point, textures::Textures)
     editor.is_picking || return nothing
-    area = picker_area(view)
-    draw_card(area, DARK)
-    Raylib.rounded_box(area.x + 2, area.y + 2, area.width - 4, area.height - 4, CORNER - 2, PANEL)
-    Raylib.text("Pick a picture", area.x + 12, area.y + 10, 20, DARK)
-    close = picker_close(view)
-    draw_button(close, mouse, CARD)
-    at = middle_of(close)
-    Raylib.line(at + Point(-6, -6), at + Point(6, 6), 3.0, DARK)
-    Raylib.line(at + Point(-6, 6), at + Point(6, -6), 3.0, DARK)
-    bar = picker_scroll_bar(editor, view)
-    if bar !== nothing
-        Raylib.rounded_box(bar.x, bar.y, bar.width, bar.height, 4, FAINT)
-        knob = picker_knob(editor, view, bar)
-        Raylib.rounded_box(knob.x, knob.y, knob.width, knob.height, 4, DARK)
-    end
+    draw_dialog(editor.picker, board(view), picture_count(editor), mouse)
     selected = editor.selected
     current = selected !== nothing && selected.part isa Prop ? last(split(selected.part.picture, '/')) : ""
     for (k, name) in enumerate(prop_names(editor.adventure))

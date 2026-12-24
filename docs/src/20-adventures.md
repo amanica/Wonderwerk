@@ -119,8 +119,13 @@ starts far away, so that a loose tower has fallen before it arrives. Ideas that 
 Each puzzle is a file in `adventures/<adventure>/`, played in the order of the file names. They are read
 while the game is compiled, so the packaged game needs no extra files. Played from a checkout, the game
 reads them again whenever it goes back to the list of puzzles or a puzzle is started over, so a change
-shows without restarting the game; a file it cannot read leaves the puzzles as they were and prints why. `01-into-the-basket.toml` is
+shows without restarting the game; a file it cannot read leaves the puzzles as they were and prints why. `oupas-workshop/01-oupas-lost-marbles.toml` is
 a complete example.
+
+The files are TOML, but only the part of it they need: names, text in double quotes, numbers, `true` and
+`false`, lists, `{ inline = "tables" }`, `[table]` and `[[list of tables]]`, and comments.
+`src/puzzles/toml_reader.jl` reads that part into values of one type, because the packaged game reads
+puzzles too, the ones kept with saved layouts, and a general TOML reader cannot be trimmed.
 
 Played from a checkout, the game also logs what the player does, in a file for each puzzle and day in
 `~/.wonderwerk/log/`, such as `20261223-the-gate.log`: an action a line after the time, as
@@ -186,7 +191,7 @@ title bar, which turns blue under the mouse, and fold it away with its button.
   less. Hold a turn button and drag as if pulling a wheel round: up on the left one turns clockwise, up on
   the right one anticlockwise. M, or the button under Reset, makes it movable or fixed again.
 - A prop also has a picture button, which opens every picture its adventure has, to scroll through with the
-  wheel and pick one; a scroll bar shows when they do not all fit, and its X button or ESC closes them. A selected prop or basket has square handles: the one on its side
+  wheel and pick one; a scroll bar shows when they do not all fit, and its X button or ESC closes them. Drag the card by its title, which turns blue, to see what it covers. A selected prop or basket has square handles: the one on its side
   changes the width, the one on top the height, the corner both. A prop keeps its middle, around which it
   turns; a basket keeps its bottom.
 - In the inventory editor each kind of part has a row with how many there are, which its - and + buttons

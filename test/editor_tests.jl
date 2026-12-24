@@ -595,7 +595,7 @@ function shouldCloseThePickerWithItsButton()
     Wonderwerk.drop!(editor, Point(300, 300), true)
     picture = editor.selected.part.picture
     Wonderwerk.use!(editor, Wonderwerk.EDIT_PICTURE)
-    close = middle_of(Wonderwerk.picker_close(view))
+    close = middle_of(Wonderwerk.picker_close(editor, view))
 
     #when
     tip = Wonderwerk.picker_tip(editor, view, close)

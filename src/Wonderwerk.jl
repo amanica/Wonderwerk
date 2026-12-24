@@ -4,7 +4,7 @@ export Point, middle_of
 export WOOD, STEEL
 export Part, Floor, Ball, Ramp, Seesaw, Brick, Basket, Balloon, Opening, Spikes, Prop, Machine
 export advance!, balls, balloons, popped, seesaws, bricks, rubble, is_solved, is_at_rest, take_sounds!
-export Sound, KNOCK, CHIME, CLACK, CRUMBLE, POP
+export Sound, KNOCK, CHIME, CLACK, CRUMBLE, POP, DISK
 export Puzzle, Adventure, Hint, Solution, Step, MOVE, TURN, TAKE, RESIZE
 export adventures, read_puzzle, problems, wiggle_room, difficulty, out_of_order
 export Workbench, start_over!, start!, pause!, stop!, is_running, is_paused, is_finished, visible_parts, inventory
@@ -29,6 +29,7 @@ include("machine/outlines.jl")
 include("machine/machine.jl")
 
 include("puzzles/puzzle.jl")
+include("puzzles/toml_reader.jl")
 include("puzzles/files.jl")
 include("pictures.jl")
 
@@ -47,17 +48,20 @@ include("workbench/following.jl")
 include("workbench/inventory.jl")
 include("workbench/pointing.jl")
 include("workbench/hints.jl")
+include("workbench/dialog.jl")
 
 include("puzzles/fairness.jl")
 include("puzzles/rating.jl")
 include("editor.jl")
 include("progress.jl")
+include("saved_layout.jl")
 include("asking.jl")
 include("game.jl")
 include("help.jl")
 include("editing.jl")
 include("updating.jl")
 include("play_log.jl")
+include("saves.jl")
 include("preview.jl")
 include("celebration.jl")
 
@@ -73,6 +77,7 @@ include("screen/draw_minimap.jl")
 include("screen/draw_screens.jl")
 include("screen/draw_help.jl")
 include("screen/draw_editor.jl")
+include("screen/draw_saves.jl")
 include("screen/input.jl")
 include("screen/window.jl")
 

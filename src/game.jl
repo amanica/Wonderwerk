@@ -38,6 +38,23 @@ mutable struct Game
     is_helping::Bool
     # The draft puzzle on the workbench while its parts are edited.
     editor::Union{Nothing,Editor}
+    is_choosing_save::Bool
+    # The layouts saved for the puzzle on the workbench, newest first, while they are listed.
+    saves::Vector{SavedLayout}
+    saves_dialog::Dialog
+    # The saved layout under the mouse, laid out to be shown on the board, and its file.
+    save_preview::Union{Nothing,Workbench}
+    previewed::String
+    # Count down after a layout was saved or loaded, while its button says so.
+    just_saved::Float64
+    just_loaded::Float64
+    # Made by the game itself since they were last played.
+    sounds::Vector{Sound}
+    # An older version of the puzzle, opened from a saved layout, which counts for nothing.
+    is_other_version::Bool
+    # The tooltip under the mouse, and how long it has been there.
+    tip::String
+    tip_seconds::Float64
 end
 
 """
@@ -52,7 +69,8 @@ function Game(adventure::Adventure=first(adventures()); folder::String="", puzzl
     move_old_progress!(folder, adventure, records)
     return Game(
         adventure, 0, nothing, records, nothing, Point(USUAL_WIDTH, USUAL_HEIGHT), folder, 0.0, 0.0, nothing, false,
-        puzzle_folder, Preview(), log_folder, Named[], nothing, false, nothing,
+        puzzle_folder, Preview(), log_folder, Named[], nothing, false, nothing, false, SavedLayout[], saves_dialog(),
+        nothing, "", 0.0, 0.0, Sound[], false, "", 0.0,
     )
 end
 
@@ -170,13 +188,21 @@ function open_puzzle!(game::Game, index::Int)
     stop_editing!(game)
     game.workbench === nothing || save_record(game, game.current)
     game.current = index
-    workbench = Workbench(game.adventure.puzzles[index])
+    put_on_workbench!(game, game.adventure.puzzles[index])
+    log_play!(game, "open")
+    return nothing
+end
+
+# The current puzzle, or another version of it that a saved layout was made for.
+function put_on_workbench!(game::Game, puzzle::Puzzle)
+    workbench = Workbench(puzzle)
     resize!(workbench.view, game.window.x, game.window.y)
     fit!(workbench.view)
     game.workbench = workbench
     game.logged, game.logged_run = copy.(workbench.placed), nothing
-    log_play!(game, "open")
-    return nothing
+    game.is_other_version = puzzle !== game.adventure.puzzles[game.current]
+    game.is_choosing_save = false
+    return workbench
 end
 
 function Base.resize!(game::Game, width::Real, height::Real)
@@ -199,7 +225,7 @@ function choose_puzzle!(game::Game)
 end
 
 # A file that cannot be read leaves the puzzles as they were, so that it can be fixed while playing.
-# Reading TOML cannot be trimmed, and the packaged game has no puzzle files to read anyway.
+# The packaged game has no puzzle files to read again.
 function read_puzzles_again!(game::Game)
     (IS_TRIMMED || isempty(game.puzzle_folder)) && return nothing
     adventure = try
@@ -256,10 +282,13 @@ function next_puzzle!(game::Game)
 end
 
 function advance!(game::Game, seconds::Real)
+    game.just_saved = max(0.0, game.just_saved - seconds)
+    game.just_loaded = max(0.0, game.just_loaded - seconds)
     workbench = game.workbench
     workbench === nothing && return advance_preview!(game, seconds)
     is_editing(game) && return nothing
     log_changes!(game)
+    game.is_other_version && return advance_other_version!(game, workbench, seconds)
     record = game.records[game.current]
     record.seconds += seconds
     machine = workbench.machine
@@ -268,7 +297,7 @@ function advance!(game::Game, seconds::Real)
         record.runs += 1
         save_record(game, game.current)
     end
-    was_solved = is_solved(workbench)
+    was_solved, was_crowned = is_solved(workbench), has_earned_bonus(workbench)
     # Like a film that plays faster: every step is the same, so the outcome is too.
     for _ in 1:speed(workbench)
         advance!(workbench, seconds)
@@ -276,6 +305,9 @@ function advance!(game::Game, seconds::Real)
     end
     game.celebrated = was_solved ? game.celebrated + seconds : 0.0
     is_solved(workbench) && !was_solved && log_play!(game, () -> ["solved", whereabouts(workbench.machine)])
+    is_crowned = has_earned_bonus(workbench)
+    is_solved(workbench) && (!was_solved || (is_crowned && !was_crowned)) &&
+        save_layout!(game; is_solved=true, is_crowned, is_auto=true)
     if is_solved(workbench) && !record.solved
         record.solved = true
         record.seconds_to_solve, record.runs_to_solve = record.seconds, record.runs
@@ -291,13 +323,19 @@ end
 
 function click!(game::Game, at::Point)
     workbench = game.workbench
-    if game.is_helping || is_on_help(game, at)
+    if game.is_choosing_save && workbench !== nothing
+        press_saves!(game, at)
+    elseif game.is_helping || is_on_help(game, at)
         toggle_help!(game)
     elseif workbench === nothing
         index = card_at(game, at)
         index !== nothing && is_unlocked(game, index) && open_puzzle!(game, index)
     elseif is_on_close(workbench, at)
         choose_puzzle!(game)
+    elseif is_on_saves_button(game, at)
+        open_saves!(game)
+    elseif is_on_save_now_button(game, at)
+        save_now!(game)
     elseif !IS_TRIMMED && is_editing(game)
         click_editor!(game, at)
     elseif can_go_on(game) && contains(NEXT_BUTTON, to_panel(workbench, at))
@@ -310,6 +348,20 @@ function click!(game::Game, at::Point)
         click!(workbench, at)
     end
     return nothing
+end
+
+# So that tips do not flicker past while the mouse only crosses what they explain.
+const TOOLTIP_DELAY = 0.5
+
+"    wait_for_tooltip!(game, at, seconds)\n\nThe tooltip at `at`, `seconds` later: empty until the mouse has rested there a while."
+function wait_for_tooltip!(game::Game, at::Point, seconds::Real)
+    words = tooltip(game, at)
+    if words == game.tip
+        game.tip_seconds += seconds
+    else
+        game.tip, game.tip_seconds = words, Float64(seconds)
+    end
+    return game.tip_seconds >= TOOLTIP_DELAY ? words : ""
 end
 
 function tooltip(game::Game, at::Point)
@@ -328,7 +380,10 @@ function tooltip(game::Game, at::Point)
         is_on_crown = contains(crown_area(card), at)
         return puzzle.bonus !== nothing && is_on_crown ? "Bonus: $(bonus_goal(puzzle.bonus))" : ""
     end
+    game.is_choosing_save && return saves_tip(game, at)
     is_on_close(workbench, at) && return "Back to the puzzles (ESC)"
+    is_on_saves_button(game, at) && return "Load a saved layout: what you saved, and every solve"
+    is_on_save_now_button(game, at) && return game.just_saved > 0 ? "Saved" : "Save this layout (Ctrl+S)"
     can_go_on(game) && contains(NEXT_BUTTON, to_panel(workbench, at)) && return "Next puzzle (N)"
     return tooltip(workbench, at)
 end
@@ -420,3 +475,10 @@ has_newer_version() = is_newer_available(get(ENV, "WONDERWERK_VERSION", ""), NEW
 
 "Where the version shows, at the right of the bottom line of the puzzle list."
 update_area(game::Game) = Area(game.window.x - 470, game.window.y - HINT_HEIGHT, 470, HINT_HEIGHT)
+
+"    take_sounds!(game)\n\nThe sounds the game itself made since the last call, such as saving."
+function take_sounds!(game::Game)
+    sounds = game.sounds
+    game.sounds = Sound[]
+    return sounds
+end

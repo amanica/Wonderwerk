@@ -16,6 +16,9 @@ const RESET_BUTTON = Area(916, 246, 84, 36)
 const START_OVER_BUTTON = Area(1008, 246, 96, 36)
 const SPEED_SLIDER = Area(916, 290, 84, 36)
 const CLOSE_BUTTON = Area(1076, 12, 28, 28)
+# Beside the help and close buttons, above the title.
+const SAVES_BUTTON = Area(974, 12, 28, 28)
+const SAVE_NOW_BUTTON = Area(1008, 12, 28, 28)
 # In the top left corner of the board, where nothing else is.
 const BROKEN_COUNT = Area(12, 10, 110, 24)
 const BROKEN_CROWN = Area(126, 9, 28, 26)

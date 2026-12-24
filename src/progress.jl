@@ -160,6 +160,19 @@ function save_record(folder::String, adventure::Adventure, puzzle::Puzzle, recor
 end
 
 # A renamed puzzle, or one in a renamed adventure, keeps its progress: its file is found by the puzzle's hash.
+remove_if_empty(folder::String) = isdir(folder) && isempty(readdir(folder)) && rm(folder)
+
+# The layouts saved for a puzzle are kept beside its record, in a folder named like it.
+saves_beside(record::String) = joinpath(dirname(record), "saves", splitext(basename(record))[1])
+
+function move_saves(old_record::String, record::String)
+    from, to = saves_beside(old_record), saves_beside(record)
+    (isdir(from) && !ispath(to)) || return nothing
+    mkpath(dirname(to))
+    mv(from, to)
+    return nothing
+end
+
 function find_renamed_record!(folder::String, file::String, puzzle::Puzzle)
     (isfile(file) || !isdir(folder)) && return nothing
     line = "puzzle " * puzzle_hash(puzzle)
@@ -171,7 +184,9 @@ function find_renamed_record!(folder::String, file::String, puzzle::Puzzle)
                 (endswith(old, ".txt") && line in split(read(old, String), '\n')) || continue
                 mkpath(dirname(file))
                 mv(old, file)
-                isempty(readdir(old_folder)) && rm(old_folder)
+                move_saves(old, file)
+                remove_if_empty(joinpath(old_folder, "saves"))
+                remove_if_empty(old_folder)
                 return nothing
             end
         end

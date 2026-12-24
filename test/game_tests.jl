@@ -583,7 +583,39 @@ function shouldLeaveDraftsOutOfTheOrderAndThePackage()
     return nothing
 end
 
+function shouldShowATooltipOnlyOnceTheMouseHasRested()
+    #given
+    game = Game(three_small_puzzles())
+    click!(game, middle_of(puzzle_card(1)))
+    on_close = middle_of(CLOSE_BUTTON)
+
+    #when
+    at_first = Wonderwerk.wait_for_tooltip!(game, on_close, 0.3)
+    a_little_later = Wonderwerk.wait_for_tooltip!(game, on_close, 0.3)
+
+    #then
+    @test at_first == ""
+    @test a_little_later == "Back to the puzzles (ESC)"
+    return nothing
+end
+
+function shouldWaitAgainForTheTooltipOfSomethingElse()
+    #given
+    game = Game(three_small_puzzles())
+    click!(game, middle_of(puzzle_card(1)))
+    Wonderwerk.wait_for_tooltip!(game, middle_of(CLOSE_BUTTON), 0.6)
+
+    #when
+    elsewhere = Wonderwerk.wait_for_tooltip!(game, middle_of(Wonderwerk.HELP_BUTTON), 0.1)
+
+    #then
+    @test elsewhere == ""
+    return nothing
+end
+
 game_tests = [
+    shouldShowATooltipOnlyOnceTheMouseHasRested,
+    shouldWaitAgainForTheTooltipOfSomethingElse,
     shouldOpenADraftBeforeThePuzzlesAreSolved,
     shouldCountTheAdventureSolvedWithoutItsDrafts,
     shouldLeaveDraftsOutOfTheOrderAndThePackage,
