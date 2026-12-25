@@ -526,7 +526,40 @@ function shouldKeepAPictureForEachVersionOfADrawing()
     return nothing
 end
 
+function shouldNumberCopiesOfAPartInTheInventory()
+    #given
+    inventory = ["ramp 2" => Ramp(0, 0, 0, 160), "ramp 2" => Ramp(0, 0, 0, 160), "wedge" => Brick(0, 0, 0)]
+
+    #when
+    puzzle = Puzzle("T", "G"; fixed=[Floor(6)], inventory=inventory)
+
+    #then
+    @test [named.name for named in puzzle.inventory] == ["ramp 2 #1", "ramp 2 #2", "wedge"]
+    return nothing
+end
+
+function shouldTakeACopyByTheNameOfThePartAsWellAsItsOwn()
+    #given
+    inventory = ["ramp 2" => Ramp(0, 0, 0, 160), "ramp 2" => Ramp(0, 0, 0, 160)]
+    workbench = Workbench(Puzzle("T", "G"; fixed=[Floor(6)], inventory=inventory))
+
+    #when
+    taken = [
+        Wonderwerk.carry_out!(workbench, Wonderwerk.Step(Wonderwerk.TAKE, "ramp 2"; to=Point(200, 300))),
+        Wonderwerk.carry_out!(workbench, Wonderwerk.Step(Wonderwerk.TAKE, "ramp 2 #2"; to=Point(600, 300))),
+    ]
+
+    #then
+    @test all(taken)
+    @test [named.name for named in workbench.placed] == ["ramp 2 #1", "ramp 2 #2"]
+    @test Wonderwerk.carry_out!(workbench, Wonderwerk.Step(Wonderwerk.TURN, "ramp 2 #1"; turns=1))
+    @test workbench.placed[1].part.angle != 0 && workbench.placed[2].part.angle == 0
+    return nothing
+end
+
 puzzle_tests = [
+    shouldNumberCopiesOfAPartInTheInventory,
+    shouldTakeACopyByTheNameOfThePartAsWellAsItsOwn,
     shouldAskLessWiggleRoomFromWhereTheAdventureSays,
     shouldLetPuzzleAskLessWiggleRoomThanItsAdventure,
     shouldMeasureWiggleRoomOfFewerThanFivePixels,

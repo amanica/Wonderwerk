@@ -369,6 +369,10 @@ function tooltip(game::Game, at::Point)
     is_on_help(game, at) && return "How to play (H)"
     workbench = game.workbench
     !IS_TRIMMED && is_editing(game) && game.editor.is_picking && return picker_tip(game.editor, workbench.view, at)
+    if !IS_TRIMMED && is_editing(game)
+        words = editor_tip(workbench, at)
+        isempty(words) || return words
+    end
     if workbench === nothing
         index = card_at(game, at)
         is_open = index === nothing || is_unlocked(game, index)

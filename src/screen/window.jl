@@ -63,6 +63,11 @@ function show_frame!(game::Game, speaker::Speaker, textures::Textures, seconds::
     handle_input!(game)
     advance!(game, seconds)
     workbench = game.workbench
+    at = Raylib.mouse()
+    editor = game.editor
+    # The editor's windows lie on the board, near its edges.
+    is_on_window = !IS_TRIMMED && editor !== nothing && (editor.is_picking || is_over_shelf(editor, at))
+    workbench === nothing || is_on_window || scroll_at_edge!(workbench, at, seconds)
     workbench === nothing || play(speaker, take_sounds!(workbench))
     play(speaker, take_sounds!(game))
     tip = wait_for_tooltip!(game, Raylib.mouse(), seconds)

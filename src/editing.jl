@@ -63,6 +63,8 @@ function editor_button_at(workbench::Workbench, at::Point)
     contains(SAVE_BUTTON, place) && return "save"
     contains(EDITOR_RESET_BUTTON, place) && return "reset"
     contains(ROLE_BUTTON, place) && return "role"
+    contains(UNDO_BUTTON, place) && return "undo"
+    contains(REDO_BUTTON, place) && return "redo"
     index = findfirst(k -> contains(add_button(k), place), eachindex(ADDED_KINDS))
     return index === nothing ? nothing : ADDED_KINDS[index]
 end
@@ -138,6 +140,14 @@ picture_cell(view::View, editor::Editor, index::Int) = dialog_row(editor.picker,
 is_cell_shown(view::View, editor::Editor, index::Int) = is_row_shown(editor.picker, board(view), index)
 picture_at(editor::Editor, view::View, at::Point) = row_at(editor.picker, board(view), picture_count(editor), at)
 picker_scroll_bar(editor::Editor, view::View) = dialog_scroll_bar(editor.picker, board(view), picture_count(editor))
+function editor_tip(workbench::Workbench, at::Point)
+    button = editor_button_at(workbench, at)
+    button == "undo" && return "Undo (Ctrl+Z)"
+    button == "redo" && return "Redo (Ctrl+Shift+Z)"
+    button == "save" && return "Save the draft (Ctrl+S)"
+    return ""
+end
+
 picker_tip(editor::Editor, view::View, at::Point) = dialog_tip(editor.picker, board(view), picture_count(editor), at)
 scroll_picker!(editor::Editor, view::View, rows::Int) =
     scroll_dialog!(editor.picker, board(view), picture_count(editor), rows)
@@ -167,6 +177,10 @@ function click_editor!(game::Game, at::Point)
         save!(editor)
     elseif button == "reset"
         reset_edits!(editor)
+    elseif button == "undo"
+        undo!(editor)
+    elseif button == "redo"
+        redo!(editor)
     elseif button == "role"
         change_role!(editor)
     elseif button !== nothing
@@ -178,12 +192,12 @@ function click_editor!(game::Game, at::Point)
     elseif is_over_shelf(editor, at)
         press!(editor, at, to_world(view, at))
     elseif zoom_action !== nothing
-        act!(workbench, zoom_action)
+        press_zoom!(workbench, zoom_action, at)
     elseif tool_at(workbench, at) != NO_TOOL
         grab_tool!(workbench, at)
     elseif contains(board(view), at)
         press!(editor, at, to_world(view, at))
-        editor.held === nothing && !editor.is_holding_crown && press_empty_space!(workbench, at)
+        editor.held === nothing && editor.box === nothing && !editor.is_holding_crown && press_empty_space!(workbench, at)
     end
     return nothing
 end

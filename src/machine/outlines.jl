@@ -17,7 +17,7 @@ end
 outlines(b::Ball) = [Outline([middle(b)], b.radius)]
 outlines(r::Ramp) = [Outline(collect(ends(r)), THICKNESS / 2)]
 outlines(s::Seesaw) = [block(middle(s), s.angle, s.length, THICKNESS)]
-outlines(b::Brick) = [block(middle(b), b.angle, b.length, BRICK_HEIGHT)]
+outlines(b::Brick) = [Outline(brick_corners(b), 0.0)]
 outlines(b::Basket) = [Outline([from, to], THICKNESS / 2) for (from, to) in sides(b)]
 outlines(b::Balloon) = [Outline([middle(b)], b.radius)]
 function outlines(s::Spikes)

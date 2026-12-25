@@ -37,12 +37,13 @@ end
     explore!(workbench, at)
 
 With the mouse at `at`, use the tool it went down on: look at a place on the minimap, move the map by
-its border, drag a scroll bar or the empty space, or change the speed. Does nothing without one.
+its border, drag a scroll bar, a zoom button or the empty space, or change the speed. Does nothing without one.
 """
 function explore!(workbench::Workbench, at::Point)
     view, tool = workbench.view, workbench.tool
     tool == NO_TOOL && return nothing
     tool == SLIDER && return slide_speed!(workbench, at)
+    tool == ZOOM_DRAG && return drag_zoom!(workbench, at)
     place = at + workbench.tool_grip
     if tool == MAP_EDGE
         view.map_corner = place

@@ -2,19 +2,13 @@
 # download at the "latest" release; on other runs download it from the run's page, under Artifacts.
 name: Linux game
 
+# Tests runs this once the tests pass; it can also be started by hand.
 on:
-  push:
-    branches: [main]
-    paths-ignore: ["**.md", "docs/**"]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: write
-
-# A newer push makes the older build pointless.
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   run-file:

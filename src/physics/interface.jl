@@ -17,6 +17,9 @@ function add_plank! end
 "    add_brick!(world, at, angle, width, height, grip)\n\nAdd a loose, heavy block; return its body number. With less `grip` it slides more easily."
 function add_brick! end
 
+"    add_wedge!(world, at, angle, width, height, grip)\n\nAdd a block cut from corner to corner, its slope rising to the right; return its body number. `at` is the middle of the block it was cut from."
+function add_wedge! end
+
 "    remove_brick!(world, body)\n\nTake a block away. Its number is not used again."
 function remove_brick! end
 

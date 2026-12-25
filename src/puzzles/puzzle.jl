@@ -119,7 +119,7 @@ function Puzzle(
         world,
         Layout(fixed),
         named(movable),
-        named(inventory),
+        numbered(named(inventory)),
         controls,
         hints,
         solutions,
@@ -129,6 +129,22 @@ function Puzzle(
         background,
     )
 end
+
+# Copies in the inventory get a number each, so that what is done to one of them can tell which.
+function numbered(parts::Vector{Named})
+    seen = Dict{String,Int}()
+    return map(parts) do named
+        count(other -> other.name == named.name, parts) > 1 || return named
+        seen[named.name] = get(seen, named.name, 0) + 1
+        return Named(string(named.name, " #", seen[named.name]), named.part)
+    end
+end
+
+"The name a part has in its puzzle's file, without the number that tells its copies apart."
+file_name(name::String) = replace(name, r" #\d+$" => "")
+
+"Whether a step or a saved layout that names `name` means `named`: by its own name, or by that of all its copies."
+is_called(named::Named, name::String) = named.name == name || file_name(named.name) == name
 
 struct Adventure
     title::String

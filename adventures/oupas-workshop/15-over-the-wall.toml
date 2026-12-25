@@ -1,0 +1,151 @@
+title = "Over the top again"
+goal = "Oupa's basket is behind the wall. Get the marble in."
+background = "backyard"
+world = [1200, 600]
+
+[bonus]
+goal = "Oupa's keys hang high up. Let the marble touch them on its way."
+crown = [990, 142]
+
+[[hint]]
+until = "taken"
+text = "Oupa cut some bricks from corner to corner. They lie in the inventory with the whole ones."
+
+[[fixed]]
+kind = "ball"
+at = [260, 440]
+radius = 14
+
+# The wall.
+[[fixed]]
+kind = "ramp"
+at = [980, 46]
+angle = 90
+length = 80
+
+[[fixed]]
+kind = "basket"
+at = [1052, 12]
+width = 130
+height = 50
+
+[[fixed]]
+kind = "prop"
+at = [990, 154]
+picture = "keys"
+width = 30
+height = 34
+
+[[fixed]]
+kind = "floor"
+height = 6
+
+[[fixed]]
+kind = "ramp"
+at = [690, 298]
+angle = -90
+length = 460
+material = "steel"
+
+[[fixed]]
+kind = "ramp"
+at = [1195, 297]
+angle = -90
+length = 460
+material = "steel"
+
+[[fixed]]
+kind = "prop"
+at = [941, 417]
+picture = "phone-line"
+width = 504
+height = 110
+
+[[inventory]]
+name = "wedge"
+kind = "wedge"
+
+[[inventory]]
+name = "wedge"
+kind = "wedge"
+
+[[inventory]]
+name = "brick"
+kind = "brick"
+
+[[inventory]]
+name = "brick"
+kind = "brick"
+
+[[inventory]]
+name = "small wedge"
+kind = "wedge"
+length = 40
+
+[[inventory]]
+name = "ramp 2"
+kind = "ramp"
+angle = 0
+length = 160
+
+[[inventory]]
+name = "ramp 2"
+kind = "ramp"
+angle = 0
+length = 160
+
+[[inventory]]
+name = "ramp 2"
+kind = "ramp"
+angle = 0
+length = 160
+
+[[inventory]]
+name = "ramp 2"
+kind = "ramp"
+angle = 0
+length = 160
+
+[[solution]]
+title = "Four planks, straight"
+steps = [
+    { take = "ramp 2", to = [269, 402] },
+    { turn = "ramp 2", clockwise = 6 },
+    { move = "ramp 2", to = [269, 402] },
+    { take = "ramp 2", to = [334, 312] },
+    { turn = "ramp 2", clockwise = 6 },
+    { move = "ramp 2", to = [334, 312] },
+    { take = "ramp 2", to = [456, 190] },
+    { turn = "ramp 2", clockwise = 6 },
+    { move = "ramp 2", to = [456, 190] },
+    { take = "ramp 2", to = [577, 68] },
+    { turn = "ramp 2", clockwise = 6 },
+    { move = "ramp 2", to = [577, 68] },
+    { take = "wedge", to = [748, 26] },
+    { take = "brick", to = [831, 26] },
+    { take = "wedge", to = [831, 66] },
+]
+
+[[solution]]
+title = "A tower at the end"
+steps = [
+    { take = "ramp 2", to = [269, 402] },
+    { turn = "ramp 2", clockwise = 5 },
+    { move = "ramp 2", to = [269, 402] },
+    { take = "ramp 2", to = [348, 306] },
+    { turn = "ramp 2", clockwise = 6 },
+    { move = "ramp 2", to = [348, 306] },
+    { take = "ramp 2", to = [468, 182] },
+    { turn = "ramp 2", clockwise = 6 },
+    { move = "ramp 2", to = [468, 182] },
+    { take = "ramp 2", to = [595, 66] },
+    { turn = "ramp 2", clockwise = 5 },
+    { move = "ramp 2", to = [595, 66] },
+    { take = "wedge", to = [771, 26] },
+    { take = "brick", to = [852, 26] },
+    { take = "wedge", to = [854, 66] },
+    { take = "brick", to = [951, 300] },
+    { turn = "brick", anticlockwise = 2 },
+    { move = "brick", to = [951, 46] },
+    { take = "small wedge", to = [949, 106] },
+]

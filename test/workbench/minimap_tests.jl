@@ -90,11 +90,11 @@ function shouldMoveMinimapByItsBorder()
     @test tooltip(workbench, border_of(before)) == "Drag to move the map"
 
     #when
-    drag_border!(workbench, Point(-300, -50))
+    drag_border!(workbench, Point(-300, 50))
 
     #then
     after = minimap_area(workbench.view)
-    @test (after.x, after.y) == (before.x - 300, before.y - 50)
+    @test (after.x, after.y) == (before.x - 300, before.y + 50)
     @test (after.width, after.height) == (before.width, before.height)
     @test place_in_sight(workbench) == place
     return nothing
@@ -244,7 +244,22 @@ function shouldKeepMinimapOffTheScrollBars()
     return nothing
 end
 
+# Baskets are usually low on the right, and the sky above them is empty.
+function shouldRestInTheTopRightCornerOfTheBoard()
+    #given
+    workbench = zoomed_workbench()
+
+    #when
+    panel, shown = map_panel(workbench.view), board(workbench.view)
+
+    #then
+    @test panel.y < shown.y + shown.height / 4
+    @test panel.x + panel.width > shown.x + 3shown.width / 4
+    return nothing
+end
+
 minimap_tests = [
+    shouldRestInTheTopRightCornerOfTheBoard,
     shouldKeepMinimapOffTheScrollBars,
     shouldShowMinimapOnlyWhenTheLevelDoesNotFit,
     shouldShowMinimapOnTheBoardWithoutMovingTheInventory,

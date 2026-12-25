@@ -68,7 +68,11 @@ function handle_editing_keys!(game::Game, editor::Editor)
     is_key('-') && resize!(editor, -1)
     is_key('M') && change_role!(editor)
     (Raylib.is_key_pressed(Raylib.DELETE) || is_key('X')) && remove!(editor)
-    either_down(Raylib.LEFT_CONTROL, Raylib.RIGHT_CONTROL) && is_key('S') && save!(editor)
+    is_ctrl = either_down(Raylib.LEFT_CONTROL, Raylib.RIGHT_CONTROL)
+    is_ctrl && is_key('S') && save!(editor)
+    is_shifted = either_down(Raylib.LEFT_SHIFT, Raylib.RIGHT_SHIFT)
+    is_ctrl && is_key('Z') && (is_shifted ? redo!(editor) : undo!(editor))
+    is_ctrl && is_key('Y') && redo!(editor)
     Raylib.is_key_pressed(Raylib.TAB) && toggle_editing!(game)
     return nothing
 end
@@ -93,6 +97,8 @@ function handle_editing!(game::Game, workbench::Workbench, editor::Editor, at::P
         drop!(editor, at, contains(board(workbench.view), at))
         workbench.tool = NO_TOOL
     end
+    # A drag is one change, kept once the mouse lets go.
+    Raylib.is_down(Raylib.LEFT) || remember!(editor)
     is_over =
         editor_button_at(workbench, at) !== nothing || edit_spot_at(editor, workbench.view, at) !== nothing ||
         size_handle_at(editor, workbench.view, at) !== nothing ||
@@ -108,6 +114,11 @@ function handle_input!(game::Game)
     at = Raylib.mouse()
     playing = game.workbench
     playing === nothing || sense_finger!(playing, at, Raylib.is_down(Raylib.LEFT))
+    editor = game.editor
+    if editor !== nothing
+        editor.is_adding = either_down(Raylib.LEFT_CONTROL, Raylib.RIGHT_CONTROL)
+        editor.is_boxing = either_down(Raylib.LEFT_SHIFT, Raylib.RIGHT_SHIFT)
+    end
     Raylib.is_pressed(Raylib.LEFT) && click!(game, at)
     (Raylib.is_key_pressed(Int('H')) || Raylib.is_key_pressed(Raylib.F1)) && toggle_help!(game)
     Raylib.is_key_pressed(Raylib.ESCAPE) && (game.is_helping || game.workbench !== nothing) && escape!(game)
@@ -132,7 +143,7 @@ function handle_input!(game::Game)
         Raylib.is_down(Raylib.LEFT) ? drag_saves!(game, at) : release_saves!(game)
         show_save!(game, at)
         is_on =
-            save_at(game, at) !== nothing || contains(saves_close(game), at) || contains(save_now_button(game), at) ||
+            save_at(game, at) !== nothing || contains(saves_close(game), at) ||
             is_on_dialog_title(game.saves_dialog, saves_board(game), at)
         Raylib.cursor(is_on ? Raylib.HAND : Raylib.ARROW)
         return nothing

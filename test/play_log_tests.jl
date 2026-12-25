@@ -142,7 +142,7 @@ function shouldLogPuttingAPartBack()
     return nothing
 end
 
-function shouldLogTwoPartsOfTheSameNameOnce()
+function shouldLogEachCopyOfAPartByItsNumber()
     #given
     puzzle = Puzzle("Logged", "G"; fixed=[Floor(6)], inventory=["brick" => Brick(0, 0, 0), "brick" => Brick(0, 0, 0)])
     game = Game(Adventure("Test", [puzzle]); log_folder=joinpath(mktempdir(), "log"))
@@ -161,7 +161,7 @@ function shouldLogTwoPartsOfTheSameNameOnce()
 
     #then
     @test actions(log) ==
-          ["open", "take \"brick\" to [300, 100]", "take \"brick\" to [600, 100]", "turn \"brick\" clockwise 1"]
+          ["open", "take \"brick #1\" to [300, 100]", "take \"brick #2\" to [600, 100]", "turn \"brick #2\" clockwise 1"]
     return nothing
 end
 
@@ -216,7 +216,7 @@ function play_log_tests()
         shouldLogWhereEverythingIsWhenSolved()
         shouldLogWhereEverythingWasWhenReset()
         shouldLogPuttingAPartBack()
-        shouldLogTwoPartsOfTheSameNameOnce()
+        shouldLogEachCopyOfAPartByItsNumber()
         shouldNotLogAPartWhileItIsHeld()
         shouldLogClosingThePuzzle()
         shouldNotLogWithoutALogFile()

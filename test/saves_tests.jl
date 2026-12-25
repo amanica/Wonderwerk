@@ -165,20 +165,17 @@ function shouldLoadASaveFromTheListAndClose()
     return nothing
 end
 
-function shouldSaveFromTheListAndCloseItWithItsButton()
+function shouldCloseTheListWithItsButton()
     #given
     game = saving_game()
     Wonderwerk.open_saves!(game)
     close = middle_of(Wonderwerk.saves_close(game))
 
     #when
-    click!(game, middle_of(Wonderwerk.save_now_button(game)))
-    saved = length(Wonderwerk.saved_layouts(game))
     tip = tooltip(game, close)
     click!(game, close)
 
     #then
-    @test saved == 1
     @test tip == "Close (ESC)"
     @test !game.is_choosing_save
     return nothing
@@ -384,19 +381,6 @@ function shouldSoundLikeADiskDriveWhenSavingOrLoading()
     return nothing
 end
 
-function shouldSoundTheDiskDriveWhenSavingFromTheList()
-    #given
-    game = saving_game()
-    Wonderwerk.open_saves!(game)
-
-    #when
-    click!(game, middle_of(Wonderwerk.save_now_button(game)))
-
-    #then
-    @test take_sounds!(game) == [DISK]
-    return nothing
-end
-
 function shouldSoundTheDiskDriveWhenASolveSavesItself()
     #given
     game = saving_game()
@@ -416,7 +400,6 @@ function saves_tests()
     @testset "saves" begin
         shouldSoundLikeADiskDriveWhenSavingOrLoading()
         shouldSoundTheDiskDriveWhenASolveSavesItself()
-        shouldSoundTheDiskDriveWhenSavingFromTheList()
         shouldBlinkAFewTimesAndStop()
         shouldFlashTheSaveButtonWhenASolveSavesItself()
         shouldFlashTheLoadButtonWhenALayoutLoads()
@@ -434,7 +417,7 @@ function saves_tests()
         shouldListTheNewestSaveFirst()
         shouldOpenTheLevelAsItWasWhenItHasChangedSince()
         shouldLoadASaveFromTheListAndClose()
-        shouldSaveFromTheListAndCloseItWithItsButton()
+        shouldCloseTheListWithItsButton()
         shouldDeleteASave()
     end
     return nothing

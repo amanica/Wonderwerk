@@ -8,13 +8,25 @@ const LONGEST_SLIDE = 30.0
 # Sliding out of one part may push it into the next, and so on.
 const SLIDES = 12
 
-# Everything that `named` may not overlap, as arranged.
+# How much of a plank's end another plank's end may lie on, so that two can meet end to end at an angle.
+const PLANK_JOIN = 1.2 * THICKNESS
+
+# A plank as another plank may not overlap it: without the ends that may join that one's.
+function joining_outline(ramp::Ramp)
+    from, to = ends(ramp)
+    along = min(PLANK_JOIN, ramp.length / 2) * direction(ramp.angle)
+    return Outline([from + along, to - along], THICKNESS / 2)
+end
+
+# Everything that `named` may not overlap, as arranged; planks next to a plank without their joining ends.
 function obstacles(workbench::Workbench, named::Named)
     fixed = workbench.puzzle.fixed
     found = Outline[]
+    is_plank = named.part isa Ramp
+    of_plank(ramp::Ramp) = is_plank ? [joining_outline(ramp)] : outlines(ramp)
     foreach(part -> append!(found, outlines(part)), fixed.floors)
     foreach(part -> append!(found, outlines(part)), fixed.balls)
-    foreach(part -> append!(found, outlines(part)), fixed.ramps)
+    foreach(part -> append!(found, of_plank(part)), fixed.ramps)
     foreach(part -> append!(found, outlines(part)), fixed.seesaws)
     foreach(part -> append!(found, outlines(part)), fixed.bricks)
     foreach(part -> append!(found, outlines(part)), fixed.baskets)
@@ -22,7 +34,8 @@ function obstacles(workbench::Workbench, named::Named)
     foreach(part -> append!(found, outlines(part)), fixed.spikes)
     foreach(part -> append!(found, outlines(part)), fixed.props)
     for other in workbench.placed
-        other === named || append!(found, outlines(other.part))
+        other === named && continue
+        append!(found, is_plank && other.part isa Ramp ? of_plank(other.part) : outlines(other.part))
     end
     crown = bonus_crown(workbench.puzzle.bonus)
     crown === nothing || push!(found, crown_outline(crown, crown_size(workbench.puzzle.bonus), CROWN_ROOM))

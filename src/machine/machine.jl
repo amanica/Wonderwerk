@@ -109,7 +109,7 @@ function Machine(parts::Layout, world::World)
     ball_bodies = Int[add_ball!(world, middle(b), b.angle, b.radius) for b in parts.balls]
     seesaw_bodies = Int[add_plank!(world, middle(s), s.angle, s.length) for s in parts.seesaws]
     brick_bodies = Int[
-        add_brick!(world, middle(b), b.angle, b.length, BRICK_HEIGHT, BRICK_GRIP) for
+        (b.is_wedge ? add_wedge! : add_brick!)(world, middle(b), b.angle, b.length, BRICK_HEIGHT, BRICK_GRIP) for
         b in parts.bricks
     ]
     return Machine(
@@ -354,6 +354,9 @@ function break_brick!(machine::Machine, index::Int)
     columns = round(Int, brick.length / PIECE_SIZE)
     for column in 1:columns, row in 1:PIECE_ROWS
         from_left, from_bottom = (column - 0.5) * PIECE_SIZE, (row - 0.5) * PIECE_SIZE
+        # Of a wedge, only the pieces wholly under its slope.
+        slope = BRICK_HEIGHT / (columns * PIECE_SIZE)
+        brick.is_wedge && from_bottom + PIECE_SIZE / 2 > (from_left - PIECE_SIZE / 2) * slope + 1e-9 && continue
         off = (from_left - columns * PIECE_SIZE / 2) * along + (from_bottom - BRICK_HEIGHT / 2) * up
         at = middle(brick) + off
         piece = add_brick!(world, at, brick.angle, PIECE_SIZE, PIECE_SIZE, RUBBLE_GRIP)

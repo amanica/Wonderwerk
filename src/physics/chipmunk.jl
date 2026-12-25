@@ -45,8 +45,10 @@ function add_shape!(world::ChipmunkWorld, shape::Pointer, friction, bounce)
     return nothing
 end
 
-function add_body!(world::ChipmunkWorld, at::Point, angle, mass, moment)
+# The center of gravity, from the body's own place, comes before the place, which would move otherwise.
+function add_body!(world::ChipmunkWorld, at::Point, angle, mass, moment, gravity_center::Point=Point(0, 0))
     body = @ccall libchipmunk.cpBodyNew(mass::Cdouble, moment::Cdouble)::Pointer
+    @ccall libchipmunk.cpBodySetCenterOfGravity(body::Pointer, gravity_center::Point)::Cvoid
     @ccall libchipmunk.cpBodySetPosition(body::Pointer, at::Point)::Cvoid
     @ccall libchipmunk.cpBodySetAngle(body::Pointer, angle::Cdouble)::Cvoid
     @ccall libchipmunk.cpSpaceAddBody(world.space::Pointer, body::Pointer)::Pointer
@@ -127,6 +129,25 @@ function add_brick!(
     body = add_body!(world, at, angle, mass, moment)
     shape = @ccall libchipmunk.cpBoxShapeNew(
         body::Pointer, width::Cdouble, height::Cdouble, 0.0::Cdouble
+    )::Pointer
+    add_shape!(world, shape, grip, 0.1)
+    set_hard!(shape, true)
+    world.blocks[length(world.bodies)] = shape
+    return length(world.bodies)
+end
+
+function add_wedge!(
+    world::ChipmunkWorld, at::Point, angle::Real, width::Real, height::Real, grip::Real
+)
+    mass = width * height / 2 / (100 * pi)
+    corners = [Point(-width / 2, -height / 2), Point(width / 2, -height / 2), Point(width / 2, height / 2)]
+    gravity_center = Point(width / 6, -height / 6)
+    moment = GC.@preserve corners @ccall libchipmunk.cpMomentForPoly(
+        mass::Cdouble, 3::Cint, pointer(corners)::Ptr{Point}, Point(-width / 6, height / 6)::Point, 0.0::Cdouble
+    )::Cdouble
+    body = add_body!(world, at, angle, mass, moment, gravity_center)
+    shape = GC.@preserve corners @ccall libchipmunk.cpPolyShapeNewRaw(
+        body::Pointer, 3::Cint, pointer(corners)::Ptr{Point}, 0.0::Cdouble
     )::Pointer
     add_shape!(world, shape, grip, 0.1)
     set_hard!(shape, true)

@@ -244,7 +244,44 @@ function shouldMoveLongPlankThatHangsFarOverTheEdgeInside()
     return nothing
 end
 
+# A plank whose end lies at `joint`, going down to the right at `degrees`.
+plank_from(joint, degrees; length=200) = Ramp(joint.x + length / 2 * cosd(degrees), joint.y + length / 2 * sind(degrees), deg2rad(degrees), length)
+
+function shouldLetPlanksMeetEndToEndSoThatTheSlopeIsSmooth()
+    for degrees in (-30, -45, -10)
+        #given
+        joint = Point(300, 300)
+        workbench = Workbench([Floor(6), Ramp(joint.x - 100cosd(45), joint.y + 100sind(45), -pi / 4, 200), Ramp(600, 500, deg2rad(degrees), 200)])
+        lower = plank_from(joint, degrees)
+
+        #when
+        grab!(workbench, Point(600, 500))
+        drag!(workbench, middle(lower))
+        release!(workbench)
+
+        #then
+        @test distance(middle(visible_parts(workbench).ramps[end]), middle(lower)) < 1
+    end
+    return nothing
+end
+
+function shouldNotLetAPlankEndPokeThroughAnother()
+    #given
+    workbench = Workbench([Floor(6), Ramp(300, 300, 0, 200), Ramp(600, 500, pi / 2, 100)])
+
+    #when
+    grab!(workbench, Point(600, 500))
+    drag!(workbench, Point(300, 320))
+    release!(workbench)
+
+    #then
+    @test middle(visible_parts(workbench).ramps[end]).y >= 300 + 50 + Wonderwerk.THICKNESS / 2
+    return nothing
+end
+
 overlap_tests = [
+    shouldLetPlanksMeetEndToEndSoThatTheSlopeIsSmooth,
+    shouldNotLetAPlankEndPokeThroughAnother,
     shouldMovePlankAsideWhenTurnedIntoAnother,
     shouldTellWhichWayAPartCannotTurn,
     shouldTellWhileHeldPartOverlapsAnother,

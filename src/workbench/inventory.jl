@@ -14,11 +14,11 @@ end
 
 const BOX_SPACE = 68.0
 
-# The order of the boxes. Bricks of each length have their own, right after the whole ones.
+# The order of the boxes. Bricks of each length have their own, right after the whole ones; wedges come last.
 kind_number(ramp::Ramp) = is_hard(ramp.material) ? 5.0 : 1.0
 kind_number(::Seesaw) = 2.0
 kind_number(::Ball) = 3.0
-kind_number(brick::Brick) = 5.0 - brick.length / BRICK_WIDTH
+kind_number(brick::Brick) = (brick.is_wedge ? 7.0 : 5.0) - brick.length / BRICK_WIDTH
 
 kinds_in(inventory::Vector{Named}) =
     sort!(unique(Float64[kind_number(named.part) for named in inventory]))

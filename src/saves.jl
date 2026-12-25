@@ -93,8 +93,8 @@ function write_layout!(game::Game, is_solved::Bool, is_crowned::Bool, is_auto::B
     end
 end
 
-set_length!(ramp::Ramp, length::Float64) = (ramp.length = length; nothing)
-set_length!(::Union{Ball,Seesaw,Brick}, ::Float64) = nothing
+set_length!(part::Union{Ramp,Brick}, length::Float64) = (part.length = length; nothing)
+set_length!(::Union{Ball,Seesaw}, ::Float64) = nothing
 
 function lay_out!(part::Movable, saved::SavedPart)
     place!(part, Point(saved.x, saved.y))
@@ -159,13 +159,11 @@ function load_layout!(game::Game, saved::SavedLayout)
     return true
 end
 
-# Room for the title and the button that saves.
-saves_dialog() = Dialog("Saved layouts", 460, 96, 48, 1, 6)
+saves_dialog() = Dialog("Saved layouts", 460, DIALOG_TITLE + 8, 48, 1, 6)
 
 saves_board(game::Game) = board(something(game.workbench).view)
 saves_card(game::Game) = dialog_area(game.saves_dialog, saves_board(game))
 saves_close(game::Game) = dialog_close(game.saves_dialog, saves_board(game))
-save_now_button(game::Game) = (card = saves_card(game); Area(card.x + 12, card.y + 44, card.width - 24, 38))
 save_row(game::Game, index::Int) = dialog_row(game.saves_dialog, saves_board(game), index)
 is_save_shown(game::Game, index::Int) = is_row_shown(game.saves_dialog, saves_board(game), index)
 save_at(game::Game, at::Point) = row_at(game.saves_dialog, saves_board(game), length(game.saves), at)
@@ -228,15 +226,12 @@ function show_save!(game::Game, at::Point)
     return nothing
 end
 
-"    press_saves!(game, at)\n\nSave, delete, or load and close, as the list's buttons and rows say; outside it, close it."
+"    press_saves!(game, at)\n\nDelete, or load and close, as the list's buttons and rows say; outside it, close it."
 function press_saves!(game::Game, at::Point)
     if contains(saves_close(game), at) || !contains(saves_card(game), at)
         close_saves!(game)
     elseif is_on_dialog_title(game.saves_dialog, saves_board(game), at)
         grab_dialog!(game.saves_dialog, at)
-    elseif contains(save_now_button(game), at)
-        save_layout!(game)
-        open_saves!(game)
     else
         index = save_at(game, at)
         index === nothing && return nothing
@@ -255,7 +250,6 @@ end
 function saves_tip(game::Game, at::Point)
     tip = dialog_tip(game.saves_dialog, saves_board(game), length(game.saves), at)
     isempty(tip) || return tip
-    contains(save_now_button(game), at) && return "Ctrl+S saves too"
     index = save_at(game, at)
     index === nothing && return ""
     contains(delete_save_button(game, index), at) && return "Delete this layout"

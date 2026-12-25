@@ -24,8 +24,8 @@ struct SavedLayout
     level::String
 end
 
-saved_length(ramp::Ramp) = ramp.length
-saved_length(::Union{Ball,Seesaw,Brick}) = 0.0
+saved_length(part::Union{Ramp,Brick}) = part.length
+saved_length(::Union{Ball,Seesaw}) = 0.0
 
 part_line(part::SavedPart) = join(
     [part.is_taken ? "taken" : "moved", repr(part.name), string(part.x), string(part.y), string(part.angle), string(part.length)],

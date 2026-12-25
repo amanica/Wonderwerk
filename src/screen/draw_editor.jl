@@ -52,8 +52,8 @@ end
 
 role_colour(role::Role) = role == MOVABLE ? OUTLINE : FAINT
 
-function draw_box(view::View, part::Part, color::Raylib.Color, width)
-    lo, hi = bounds(part)
+draw_box(view::View, part::Part, color::Raylib.Color, width) = draw_box(view, bounds(part)..., color, width)
+function draw_box(view::View, lo::Point, hi::Point, color::Raylib.Color, width)
     a, b = to_canvas(view, Point(lo.x, hi.y)), to_canvas(view, Point(hi.x, lo.y))
     for (from, to) in ((a, Point(b.x, a.y)), (Point(b.x, a.y), b), (b, Point(a.x, b.y)), (Point(a.x, b.y), a))
         Raylib.line(from, to, width, color)
@@ -73,8 +73,12 @@ function draw_edited_level(workbench::Workbench, editor::Editor, textures::Textu
         part isa Union{Ramp,Seesaw,Brick} ? outline(on_canvas(view, part), role_colour(edited.role), 3) :
         draw_box(view, part, role_colour(edited.role), 3.0)
     end
-    selected = editor.selected
-    selected === nothing || draw_box(view, selected.part, SELECTION, 4.0)
+    foreach(edited -> draw_box(view, edited.part, SELECTION, 4.0), chosen(editor))
+    box = editor.box
+    if box !== nothing
+        lo, hi = first(box), last(box)
+        draw_box(view, Point(min(lo.x, hi.x), min(lo.y, hi.y)), Point(max(lo.x, hi.x), max(lo.y, hi.y)), SELECTION, 2.0)
+    end
     for edited in editor.parts
         edited.role == IN_INVENTORY || draw_edited(edited.part, edited.role == FIXED, view, textures)
     end
@@ -211,15 +215,17 @@ function draw_editor(game::Game, workbench::Workbench, editor::Editor, mouse::Po
     at = to_panel(view, mouse)
     draw_close_button(at, CARD)
     draw_help_button(at)
-    below = draw_wrapped(workbench.puzzle.title, left + 16, 14, 116, 20, DARK)
+    draw_save_now_button(at, false, SAVE_BUTTON)
+    draw_undo_button(UNDO_BUTTON, at, -1, can_undo(editor))
+    draw_undo_button(REDO_BUTTON, at, 1, can_redo(editor))
+    below = draw_wrapped(workbench.puzzle.title, left + 16, 48, 188, 20, DARK)
     Raylib.text("Editing the draft", left + 16, below + 10, 20, GREEN)
     is_saved = !has_unsaved_edits(editor)
     Raylib.text(is_saved ? "Saved" : "Not saved yet", left + 16, below + 34, 20, is_saved ? FAINT : RED)
     draw_text_button(EDITOR_PLAY_BUTTON, "Play", at)
-    draw_text_button(SAVE_BUTTON, "Save", at)
-    draw_text_button(EDITOR_RESET_BUTTON, "Reset", at)
     draw_text_button(ROLE_BUTTON, role_words(editor.selected), at)
-    Raylib.text("Drag in parts", left + 16, 314, 20, DARK)
+    draw_text_button(EDITOR_RESET_BUTTON, "Reset", at)
+    Raylib.text("Drag in parts", left + 16, ADD_TITLE_TOP, 20, DARK)
     foreach(k -> draw_button(add_button(k), at, INVENTORY_BOX), eachindex(ADDED_KINDS))
     Raylib.end_shift()
     # A picture sets its own shift, so it is placed where the panel is now.

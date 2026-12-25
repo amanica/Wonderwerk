@@ -6,7 +6,10 @@ const LOOK_SECONDS = 0.25
 "The least distance, in pixels, that every part of a solution may be off."
 const WIDEST_WIGGLE = 40
 
-find(parts::Vector{Named}, name::String) = findfirst(named -> named.name == name, parts)
+function find(parts::Vector{Named}, name::String)
+    index = findfirst(named -> named.name == name, parts)
+    return index === nothing ? findfirst(named -> is_called(named, name), parts) : index
+end
 
 # Returns whether the player can do this step.
 function carry_out!(workbench::Workbench, step::Step)
@@ -15,9 +18,10 @@ function carry_out!(workbench::Workbench, step::Step)
         index === nothing && return false
         take!(workbench, index, step.to)
         release!(workbench)
-        return workbench.placed != [] && last(workbench.placed).name == step.part
+        return workbench.placed != [] && is_called(last(workbench.placed), step.part)
     end
-    index = find(workbench.placed, step.part)
+    # The last one taken of that name, so that a step after taking it works on that one.
+    index = findlast(named -> is_called(named, step.part), workbench.placed)
     index === nothing && return false
     named = workbench.placed[index]
     if step.kind == TURN

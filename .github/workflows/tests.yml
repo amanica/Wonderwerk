@@ -34,3 +34,35 @@ jobs:
         shell: bash
         env:
           JULIA: julia
+
+  # The installers are made only on main, only once the tests pass, and not when only the docs changed.
+  game-changed:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: diff
+        run: |
+          # Without the commit from before, as on a first push, everything counts as changed.
+          files=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" 2>/dev/null) || files=everything
+          if grep -qvE '(\.md$|^docs/)' <<< "$files"; then echo changed=true; else echo changed=false; fi >> "$GITHUB_OUTPUT"
+        env:
+          BEFORE: ${{ github.event.before }}
+
+  linux:
+    needs: [test, game-changed]
+    if: needs.game-changed.outputs.changed == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/linux.yml
+
+  windows:
+    needs: [test, game-changed]
+    if: needs.game-changed.outputs.changed == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/windows.yml

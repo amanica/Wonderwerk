@@ -5,6 +5,7 @@ include("physics/physics_tests.jl")
 include("machine/machine_tests.jl")
 include("machine/basket_tests.jl")
 include("machine/brick_tests.jl")
+include("machine/wedge_tests.jl")
 include("machine/rubble_tests.jl")
 include("machine/balloon_tests.jl")
 include("machine/prop_tests.jl")
@@ -14,6 +15,7 @@ include("workbench/resizing_tests.jl")
 include("workbench/hidden_controls_tests.jl")
 include("workbench/minimap_tests.jl")
 include("workbench/following_tests.jl")
+include("workbench/edge_scroll_tests.jl")
 include("workbench/scroll_bar_tests.jl")
 include("workbench/smooth_scrolling_tests.jl")
 include("workbench/control_tests.jl")
@@ -34,6 +36,8 @@ include("help_tests.jl")
 include("bonus_tests.jl")
 include("workbench/view_tests.jl")
 include("editor_tests.jl")
+include("selecting_tests.jl")
+include("editor_undo_tests.jl")
 include("saves_tests.jl")
 
 const ALL_TESTS = [
@@ -41,6 +45,7 @@ const ALL_TESTS = [
     machine_tests
     basket_tests
     brick_tests
+    wedge_tests
     rubble_tests
     balloon_tests
     prop_tests
@@ -50,6 +55,7 @@ const ALL_TESTS = [
     hidden_controls_tests
     minimap_tests
     following_tests
+    edge_scroll_tests
     scroll_bar_tests
     smooth_scrolling_tests
     control_tests
@@ -70,6 +76,8 @@ const ALL_TESTS = [
     bonus_tests
     view_tests
     editor_tests
+    selecting_tests
+    editor_undo_tests
     saves_tests
 ]
 

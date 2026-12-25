@@ -15,7 +15,18 @@ function touches(plank::Union{Ramp,Seesaw}, at::Point)
     return distance(at, middle(plank) + reach * along) < THICKNESS
 end
 
+"    is_near_inside(corners, at, margin)\n\nWhether `at` is within `margin` of the inside of the anticlockwise `corners`."
+function is_near_inside(corners::Vector{Point}, at::Point, margin::Float64)
+    for k in eachindex(corners)
+        side = corners[mod1(k + 1, length(corners))] - corners[k]
+        outward = 1 / distance(side, Point(0, 0)) * Point(side.y, -side.x)
+        dot(at - corners[k], outward) < margin || return false
+    end
+    return true
+end
+
 function touches(brick::Brick, at::Point)
+    brick.is_wedge && return is_near_inside(brick_corners(brick), at, 4.0)
     along = direction(brick.angle)
     off = at - middle(brick)
     return abs(dot(off, along)) < brick.length / 2 + 4 &&

@@ -54,7 +54,7 @@ kind_word(::Floor) = "floor"
 kind_word(::Ball) = "ball"
 kind_word(::Ramp) = "ramp"
 kind_word(::Seesaw) = "seesaw"
-kind_word(::Brick) = "brick"
+kind_word(b::Brick) = b.is_wedge ? "wedge" : "brick"
 kind_word(::Basket) = "basket"
 kind_word(::Balloon) = "balloon"
 kind_word(::Opening) = "opening"
@@ -149,6 +149,18 @@ mutable struct SpotDrag
     done::Int
 end
 
+"The parts and the crown at one moment, written out to tell moments apart."
+struct Snapshot
+    words::String
+    parts::Vector{EditedPart}
+    crown::Union{Nothing,Point}
+end
+
+copy_edited(edited::EditedPart) = EditedPart(copy_part(edited.part), edited.role, edited.name, edited.comment)
+snapshot_words(parts::Vector{EditedPart}, crown::Union{Nothing,Point}) = string(join(part_block.(parts), '\n'), crown)
+Snapshot(parts::Vector{EditedPart}, crown::Union{Nothing,Point}) =
+    Snapshot(snapshot_words(parts, crown), copy_edited.(parts), crown)
+
 "A draft puzzle's file being edited, and what the mouse holds."
 mutable struct Editor
     file::String
@@ -156,7 +168,9 @@ mutable struct Editor
     adventure::String
     parts::Vector{EditedPart}
     crown::Union{Nothing,Point}
+    # The selected part has the round buttons; the others are selected with it, and change with it.
     selected::Union{Nothing,EditedPart}
+    others::Vector{EditedPart}
     held::Union{Nothing,EditedPart}
     is_holding_crown::Bool
     grip::Point
@@ -169,8 +183,18 @@ mutable struct Editor
     picker::Dialog
     spot_drag::Union{Nothing,SpotDrag}
     stretch::Union{Nothing,SizeHandle}
+    # Two corners of the box being drawn to select what it touches, in the level.
+    box::Union{Nothing,Tuple{Point,Point}}
+    # Whether Ctrl or Shift was held when the mouse was pressed.
+    is_adding::Bool
+    is_boxing::Bool
     # The parts as last saved, written as `with_parts` writes them, to tell whether anything changed.
     saved::String
+    # Every state of the parts and the crown so far, oldest first, and which of them is shown.
+    history::Vector{Snapshot}
+    history_at::Int
+    # How far each brick in the selection would have turned, had it not kept to the angles a brick can have.
+    free_angles::IdDict{EditedPart,Float64}
 end
 
 "Where edits are kept until they are saved, so that they can be played while the file stays as it was."
@@ -187,10 +211,53 @@ end
 function Editor(file::String, adventure::String=basename(dirname(file)))
     text = read(readable_file(file), String)
     crown = bonus_crown(read_puzzle(text).bonus)
+    parts = edited_parts(text)
     return Editor(
-        file, adventure, edited_parts(text), crown, nothing, nothing, false, Point(0, 0), Point(12, 12), true, false,
-        false, picker_dialog(), nothing, nothing, as_saved(file),
+        file, adventure, parts, crown, nothing, EditedPart[], nothing, false, Point(0, 0), Point(12, 12),
+        true, false, false, picker_dialog(), nothing, nothing, nothing, false, false, as_saved(file),
+        [Snapshot(parts, crown)], 1, IdDict{EditedPart,Float64}(),
     )
+end
+
+# Edits are only undone one at a time, so a long day of them need not all be kept.
+const MOST_SNAPSHOTS = 500
+
+"    remember!(editor)\n\nKeep the parts and the crown as they are now, when they changed, so that this can be undone."
+function remember!(editor::Editor)
+    words = snapshot_words(editor.parts, editor.crown)
+    words == editor.history[editor.history_at].words && return nothing
+    resize!(editor.history, editor.history_at)
+    push!(editor.history, Snapshot(words, copy_edited.(editor.parts), editor.crown))
+    length(editor.history) > MOST_SNAPSHOTS && popfirst!(editor.history)
+    editor.history_at = length(editor.history)
+    return nothing
+end
+
+can_undo(editor::Editor) = editor.history_at > 1
+can_redo(editor::Editor) = editor.history_at < length(editor.history)
+
+# Copies, so that changing them leaves the history as it was.
+function go_back_to!(editor::Editor, at::Int)
+    editor.history_at = at
+    moment = editor.history[at]
+    editor.parts, editor.crown = copy_edited.(moment.parts), moment.crown
+    select!(editor, nothing)
+    editor.held, editor.is_holding_crown = nothing, false
+    return nothing
+end
+
+"    undo!(editor)\n\nGo back to the parts and the crown as they were before the last change."
+function undo!(editor::Editor)
+    remember!(editor)
+    can_undo(editor) && go_back_to!(editor, editor.history_at - 1)
+    return nothing
+end
+
+"    redo!(editor)\n\nDo again what was undone last."
+function redo!(editor::Editor)
+    remember!(editor)
+    can_redo(editor) && go_back_to!(editor, editor.history_at + 1)
+    return nothing
 end
 
 edited_text(editor::Editor) = with_parts(read(editor.file, String), editor.parts; crown=editor.crown)
@@ -221,7 +288,7 @@ moved(f::Floor, ::Point) = f
 moved(b::Ball, at::Point) = Ball(at.x, at.y, b.radius)
 moved(r::Ramp, at::Point) = Ramp(at.x, at.y, r.angle, r.length, r.material)
 moved(s::Seesaw, at::Point) = Seesaw(at.x, at.y, s.angle, s.length)
-moved(b::Brick, at::Point) = Brick(at.x, at.y, b.angle, b.length)
+moved(b::Brick, at::Point) = Brick(at.x, at.y, b.angle, b.length, b.is_wedge)
 moved(b::Basket, at::Point) = Basket(at.x, at.y, b.width, b.height)
 moved(b::Balloon, at::Point) = Balloon(at.x, at.y, b.radius)
 moved(o::Opening, at::Point) = Opening(at.x, at.y, o.width)
@@ -231,7 +298,7 @@ moved(p::Prop, at::Point) = Prop(at.x, at.y, p.width, p.height, p.picture, p.is_
 turned_part(part::Part, ::Int) = part
 turned_part(r::Ramp, turns::Int) = Ramp(r.x, r.y, r.angle - turns * TURN_STEP, r.length, r.material)
 turned_part(s::Seesaw, turns::Int) = Seesaw(s.x, s.y, s.angle - turns * TURN_STEP, s.length)
-turned_part(b::Brick, turns::Int) = Brick(b.x, b.y, b.angle - turns * BRICK_TURN, b.length)
+turned_part(b::Brick, turns::Int) = Brick(b.x, b.y, b.angle - turns * BRICK_TURN, b.length, b.is_wedge)
 turned_part(p::Prop, turns::Int) = Prop(p.x, p.y, p.width, p.height, p.picture, p.is_solid, p.angle - turns * TURN_STEP)
 
 # Each step is about as much as a part's size is usually changed by hand.
@@ -239,7 +306,7 @@ resized(f::Floor, steps::Int) = Floor(max(1.0, f.height + 2steps))
 resized(b::Ball, steps::Int) = Ball(b.x, b.y, max(6.0, b.radius + 2steps))
 resized(r::Ramp, steps::Int) = Ramp(r.x, r.y, r.angle, max(20.0, r.length + 20steps), r.material)
 resized(s::Seesaw, steps::Int) = Seesaw(s.x, s.y, s.angle, max(40.0, s.length + 20steps))
-resized(b::Brick, steps::Int) = Brick(b.x, b.y, b.angle, clamp(b.length + 20steps, 20.0, BRICK_WIDTH))
+resized(b::Brick, steps::Int) = Brick(b.x, b.y, b.angle, clamp(b.length + 20steps, 20.0, BRICK_WIDTH), b.is_wedge)
 resized(b::Basket, steps::Int) = Basket(b.x, b.y, max(40.0, b.width + 10steps), b.height)
 resized(b::Balloon, steps::Int) = Balloon(b.x, b.y, max(8.0, b.radius + 2steps))
 resized(o::Opening, steps::Int) = Opening(o.x, o.y, max(20.0, o.width + 10steps))
@@ -272,6 +339,45 @@ function is_touched(part::Part, at::Point)
     return lo.x - 4 <= at.x <= hi.x + 4 && lo.y - 4 <= at.y <= hi.y + 4
 end
 
+is_in_box(part::Union{Ball,Ramp,Seesaw,Brick}, lo::Point, hi::Point) =
+    any(outline -> is_in_box(outline, lo, hi), outlines(part))
+function is_in_box(part::Part, lo::Point, hi::Point)
+    low, high = bounds(part)
+    return low.x <= hi.x && lo.x <= high.x && low.y <= hi.y && lo.y <= high.y
+end
+
+# Within its radius of the box, or with the box inside it.
+function is_in_box(outline::Outline, lo::Point, hi::Point)
+    corners = outline.corners
+    sides = length(corners) == 1 ? [(only(corners), only(corners))] : [(c, corners[mod1(k + 1, length(corners))]) for (k, c) in enumerate(corners)]
+    any(((a, b),) -> distance_to_box(a, b, lo, hi) <= outline.radius, sides) && return true
+    return length(corners) >= 3 && is_near_inside(corners, lo, 0.0)
+end
+
+box_corners(lo::Point, hi::Point) = [lo, Point(hi.x, lo.y), hi, Point(lo.x, hi.y)]
+
+# How far the line from `a` to `b` is from the box; nothing when it crosses it.
+function distance_to_box(a::Point, b::Point, lo::Point, hi::Point)
+    is_inside(p) = lo.x <= p.x <= hi.x && lo.y <= p.y <= hi.y
+    (is_inside(a) || is_inside(b)) && return 0.0
+    edges = box_corners(lo, hi)
+    any(k -> do_cross(a, b, edges[k], edges[mod1(k + 1, 4)]), 1:4) && return 0.0
+    to_box(p) = distance(p, Point(clamp(p.x, lo.x, hi.x), clamp(p.y, lo.y, hi.y)))
+    return min(to_box(a), to_box(b), minimum(c -> distance_to_line(c, a, b), edges))
+end
+
+side_of(p::Point, a::Point, b::Point) = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)
+do_cross(a::Point, b::Point, c::Point, d::Point) =
+    side_of(c, a, b) * side_of(d, a, b) <= 0 && side_of(a, c, d) * side_of(b, c, d) <= 0
+
+function distance_to_line(p::Point, a::Point, b::Point)
+    along = b - a
+    length2 = along.x^2 + along.y^2
+    length2 == 0 && return distance(p, a)
+    t = clamp(((p.x - a.x) * along.x + (p.y - a.y) * along.y) / length2, 0.0, 1.0)
+    return distance(p, a + t * along)
+end
+
 const CROWN_REACH = 24.0
 
 # The part added last lies on top; the floor, which is under everything, comes last.
@@ -282,36 +388,100 @@ function part_at(editor::Editor, at::Point)
     return index === nothing ? nothing : editor.parts[index]
 end
 
-"    grab!(editor, at)\n\nTake hold of the crown or the part at `at` and select it, or select nothing."
-function grab!(editor::Editor, at::Point)
+"    chosen(editor)\n\nThe selected parts, the one with the round buttons last."
+chosen(editor::Editor) = editor.selected === nothing ? EditedPart[] : [editor.others; editor.selected]
+
+"    select!(editor, edited)\n\nSelect only `edited`, or nothing."
+function select!(editor::Editor, edited::Union{Nothing,EditedPart})
+    editor.selected = edited
+    empty!(editor.others)
+    empty!(editor.free_angles)
+    return nothing
+end
+
+# Unselect one part; another selected part gets the round buttons.
+function unselect!(editor::Editor, edited::EditedPart)
+    filter!(other -> other !== edited, editor.others)
+    editor.selected === edited && (editor.selected = isempty(editor.others) ? nothing : pop!(editor.others))
+    return nothing
+end
+
+# The part gets the round buttons, and the others stay selected.
+function make_main!(editor::Editor, edited::EditedPart)
+    previous = editor.selected
+    filter!(other -> other !== edited, editor.others)
+    previous === nothing || previous === edited || push!(editor.others, previous)
+    editor.selected = edited
+    return nothing
+end
+
+"""
+    grab!(editor, at; is_adding=false)
+
+Take hold of the crown or the part at `at` and select it, or select nothing. A part that is selected with others
+keeps them selected, to move them together. Adding, a part joins the selection, or leaves it if it was in it.
+"""
+function grab!(editor::Editor, at::Point; is_adding::Bool=false)
     crown = editor.crown
     if crown !== nothing && distance(crown, at) <= CROWN_REACH
         editor.is_holding_crown, editor.grip = true, crown - at
         return nothing
     end
     edited = part_at(editor, at)
-    editor.selected = edited
+    is_chosen = edited !== nothing && any(other -> other === edited, chosen(editor))
+    if is_adding && is_chosen
+        unselect!(editor, edited)
+        return nothing
+    end
+    is_adding && edited === nothing && return nothing
+    is_adding || is_chosen ? make_main!(editor, edited) : select!(editor, edited)
     editor.held = edited
     edited === nothing || (editor.grip = place_of(edited.part) - at)
     return nothing
 end
 
+"    start_box!(editor, at)\n\nStart drawing a box at `at` in the level, to select what it touches."
+function start_box!(editor::Editor, at::Point)
+    select!(editor, nothing)
+    editor.box = (at, at)
+    return nothing
+end
+
 function drag!(editor::Editor, to::Point)
+    box = editor.box
+    box === nothing || (editor.box = (first(box), to); return nothing)
     # Whole pixels, as the files are written by hand.
     place = Point(round(to.x + editor.grip.x), round(to.y + editor.grip.y))
     editor.is_holding_crown && (editor.crown = place)
     held = editor.held
-    held === nothing || (held.part = moved(held.part, place))
+    held === nothing && return nothing
+    by = place - place_of(held.part)
+    together = any(other -> other === held, chosen(editor)) ? chosen(editor) : [held]
+    foreach(edited -> edited.part = moved(edited.part, place_of(edited.part) + by), together)
     return nothing
 end
 
 function release!(editor::Editor)
+    box = editor.box
+    box === nothing || select_in_box!(editor, box...)
+    editor.box = nothing
     editor.held = nothing
     editor.is_holding_crown = false
     return nothing
 end
 
-const ADDED_KINDS = ["ball", "ramp", "steel ramp", "seesaw", "brick", "basket", "balloon", "spikes", "opening", "prop", "floor"]
+# The floor lies under everything, so a box would always take it along.
+function select_in_box!(editor::Editor, from::Point, to::Point)
+    lo, hi = Point(min(from.x, to.x), min(from.y, to.y)), Point(max(from.x, to.x), max(from.y, to.y))
+    touched = filter(editor.parts) do edited
+        return edited.role != IN_INVENTORY && !(edited.part isa Floor) && is_in_box(edited.part, lo, hi)
+    end
+    select!(editor, isempty(touched) ? nothing : pop!(touched))
+    append!(editor.others, touched)
+    return nothing
+end
+
+const ADDED_KINDS = ["ball", "ramp", "steel ramp", "seesaw", "brick", "wedge", "basket", "balloon", "spikes", "opening", "prop", "floor"]
 
 "The props an adventure has pictures of, by their names in a puzzle file."
 prop_names(adventure::String) =
@@ -323,6 +493,7 @@ function new_part(editor::Editor, kind::String, at::Point)
     kind == "steel ramp" && return Ramp(at.x, at.y, 0, 160, STEEL)
     kind == "seesaw" && return Seesaw(at.x, at.y, 0, 240)
     kind == "brick" && return Brick(at.x, at.y, 0)
+    kind == "wedge" && return Brick(at.x, at.y, 0, BRICK_WIDTH, true)
     kind == "basket" && return Basket(at.x, at.y, 110, 60)
     kind == "balloon" && return Balloon(at.x, at.y, 30)
     kind == "spikes" && return Spikes(at.x, at.y, 100)
@@ -336,7 +507,7 @@ end
 function add!(editor::Editor, kind::String, at::Point)
     edited = EditedPart(new_part(editor, kind, at), FIXED, "", "")
     push!(editor.parts, edited)
-    editor.selected = edited
+    select!(editor, edited)
     return nothing
 end
 
@@ -357,31 +528,111 @@ function change_role!(editor::Editor)
     return nothing
 end
 
-"    turn!(editor, turns)\n\nTurn the selected part; clockwise when `turns` is positive."
+"""
+    turn!(editor, turns)
+
+Turn the selected part; clockwise when `turns` is positive. Parts selected together turn around their middle
+in the steps of a plank; a brick among them takes the angle it can have nearest to where it would be.
+"""
 function turn!(editor::Editor, turns::Int)
     edited = editor.selected
     edited === nothing && return nothing
-    foreach(copy -> copy.part = turned_part(copy.part, turns), copies(editor, edited))
+    if isempty(editor.others)
+        foreach(copy -> copy.part = turned_part(copy.part, turns), copies(editor, edited))
+        return nothing
+    end
+    angle = -turns * TURN_STEP
+    around = middle_of_parts(chosen(editor))
+    for other in chosen(editor)
+        at = box_middle(other.part)
+        put = shifted(other.part, around + rotated(at - around, angle) - at)
+        other.part = put isa Brick ? brick_turned(editor, other, put, angle) : turned_by(put, angle)
+    end
     return nothing
 end
 
-"    resize!(editor, steps)\n\nMake the selected part larger, or smaller when `steps` is negative."
+function brick_turned(editor::Editor, edited::EditedPart, brick::Brick, angle::Real)
+    free = get(editor.free_angles, edited, brick.angle) + angle
+    editor.free_angles[edited] = free
+    return Brick(brick.x, brick.y, BRICK_TURN * round(free / BRICK_TURN), brick.length, brick.is_wedge)
+end
+
+"""
+    resize!(editor, steps)
+
+Make the selected part larger, or smaller when `steps` is negative. Parts selected together all grow as much as
+the one with the round buttons, and spread out from their middle as much, so that what fits together still does.
+Bricks keep their size, and only move; the first other part sets how much the rest grows.
+"""
 function Base.resize!(editor::Editor, steps::Int)
     edited = editor.selected
     edited === nothing && return nothing
-    foreach(copy -> copy.part = resized(copy.part, steps), copies(editor, edited))
+    if isempty(editor.others)
+        foreach(copy -> copy.part = resized(copy.part, steps), copies(editor, edited))
+        return nothing
+    end
+    parts = chosen(editor)
+    leader = findlast(other -> !(other.part isa Brick), parts)
+    # Bricks alone only spread out, a tenth for each step.
+    scale = leader === nothing ? 1.1^steps : extent(resized(parts[leader].part, steps)) / extent(parts[leader].part)
+    around = middle_of_parts(chosen(editor))
+    for other in chosen(editor)
+        at = box_middle(other.part)
+        grown = scaled(other.part, scale)
+        other.part = shifted(grown, around + scale * (at - around) - box_middle(grown))
+    end
     return nothing
 end
 
-"    remove!(editor)\n\nTake the selected part out of the puzzle."
+"    remove!(editor)\n\nTake the selected parts out of the puzzle."
 function remove!(editor::Editor)
-    edited = editor.selected
-    edited === nothing && return nothing
-    filter!(other -> other !== edited, editor.parts)
-    editor.selected = nothing
+    gone = chosen(editor)
+    filter!(other -> !any(edited -> edited === other, gone), editor.parts)
+    select!(editor, nothing)
     editor.held = nothing
     return nothing
 end
+
+function box_middle(part::Part)
+    lo, hi = bounds(part)
+    return 0.5 * (lo + hi)
+end
+
+"The middle of the box around the middles of `parts`."
+function middle_of_parts(parts::Vector{EditedPart})
+    at = [box_middle(edited.part) for edited in parts]
+    return 0.5 * Point(minimum(p -> p.x, at) + maximum(p -> p.x, at), minimum(p -> p.y, at) + maximum(p -> p.y, at))
+end
+
+# Whole pixels, as the files are written by hand.
+function shifted(part::Part, by::Point)
+    at = place_of(part) + by
+    return moved(part, Point(round(at.x), round(at.y)))
+end
+
+
+turned_by(part::Part, ::Real) = part
+turned_by(r::Ramp, angle::Real) = Ramp(r.x, r.y, r.angle + angle, r.length, r.material)
+turned_by(s::Seesaw, angle::Real) = Seesaw(s.x, s.y, s.angle + angle, s.length)
+turned_by(b::Brick, angle::Real) = Brick(b.x, b.y, b.angle + angle, b.length, b.is_wedge)
+turned_by(p::Prop, angle::Real) = Prop(p.x, p.y, p.width, p.height, p.picture, p.is_solid, p.angle + angle)
+
+# Whole pixels, as the files are written by hand; a brick is never longer than a whole one.
+scaled(f::Floor, ::Real) = f
+scaled(b::Ball, by::Real) = Ball(b.x, b.y, round(b.radius * by))
+scaled(b::Balloon, by::Real) = Balloon(b.x, b.y, round(b.radius * by))
+scaled(r::Ramp, by::Real) = Ramp(r.x, r.y, r.angle, round(r.length * by), r.material)
+scaled(s::Seesaw, by::Real) = Seesaw(s.x, s.y, s.angle, round(s.length * by))
+scaled(b::Brick, ::Real) = b
+scaled(s::Spikes, by::Real) = Spikes(s.x, s.y, round(s.length * by))
+scaled(o::Opening, by::Real) = Opening(o.x, o.y, round(o.width * by))
+scaled(part::Union{Basket,Prop}, by::Real) = with_size(part, round(part.width * by), round(part.height * by))
+
+"How large a part is, measured as `resized` changes it."
+extent(f::Floor) = f.height
+extent(b::Union{Ball,Balloon}) = b.radius
+extent(part::Union{Ramp,Seesaw,Brick,Spikes}) = part.length
+extent(part::Union{Basket,Opening,Prop}) = part.width
 
 "    reset_edits!(editor)\n\nForget what was changed since the puzzle's file was last saved."
 function reset_edits!(editor::Editor)
@@ -389,7 +640,8 @@ function reset_edits!(editor::Editor)
     text = read(editor.file, String)
     editor.parts = edited_parts(text)
     editor.crown = bonus_crown(read_puzzle(text).bonus)
-    editor.selected, editor.held, editor.is_holding_crown = nothing, nothing, false
+    select!(editor, nothing)
+    editor.held, editor.is_holding_crown = nothing, false
     return nothing
 end
 
@@ -468,7 +720,7 @@ function take_new!(editor::Editor, kind::String, at::Point)
     # A level has one floor, and a second one on top of it would be hard to see.
     floor = findfirst(edited -> edited.part isa Floor, editor.parts)
     if kind == "floor" && floor !== nothing
-        editor.selected = editor.parts[floor]
+        select!(editor, editor.parts[floor])
         return nothing
     end
     add!(editor, kind, at)
@@ -486,7 +738,7 @@ crown or a part.
 """
 function press!(editor::Editor, at::Point, world::Point)
     if !is_over_shelf(editor, at)
-        grab!(editor, world)
+        editor.is_boxing ? start_box!(editor, world) : grab!(editor, world; is_adding=editor.is_adding)
         return nothing
     end
     if contains(fold_area(editor), at)
@@ -518,14 +770,15 @@ function take_out!(editor::Editor, edited::EditedPart, world::Point)
     # Last, so that it lies on top.
     filter!(other -> other !== edited, editor.parts)
     push!(editor.parts, edited)
-    editor.selected = editor.held = edited
+    select!(editor, edited)
+    editor.held = edited
     editor.grip = Point(0, 0)
     return nothing
 end
 
 function remove_part!(editor::Editor, edited::EditedPart)
     filter!(other -> other !== edited, editor.parts)
-    editor.selected === edited && (editor.selected = nothing)
+    unselect!(editor, edited)
     editor.held === edited && (editor.held = nothing)
     return nothing
 end

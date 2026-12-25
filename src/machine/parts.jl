@@ -42,17 +42,20 @@ mutable struct Seesaw <: Part
 end
 Base.copy(s::Seesaw) = Seesaw(s.x, s.y, s.angle, s.length)
 
-"A loose brick with its middle at `x`, `y`. It can be shorter than normal, never longer."
+"""
+A loose brick with its middle at `x`, `y`. It can be shorter than normal, never longer. A wedge is a brick
+cut from corner to corner: lying flat, its slope rises to the right.
+"""
 mutable struct Brick <: Part
     x::Float64
     y::Float64
     angle::Float64
-
-
     length::Float64
+    is_wedge::Bool
 end
-Brick(x, y, angle) = Brick(x, y, angle, BRICK_WIDTH)
-Base.copy(b::Brick) = Brick(b.x, b.y, b.angle, b.length)
+Brick(x, y, angle) = Brick(x, y, angle, BRICK_WIDTH, false)
+Brick(x, y, angle, length) = Brick(x, y, angle, length, false)
+Base.copy(b::Brick) = Brick(b.x, b.y, b.angle, b.length, b.is_wedge)
 
 const BRICK_WIDTH = 80.0
 const BRICK_HEIGHT = 40.0
@@ -75,6 +78,25 @@ end
 middle(piece::Rubble) = Point(piece.x, piece.y)
 
 # The middles of its short sides.
+"""
+    brick_shape(brick, up=1)
+
+The corners of a brick lying flat with its middle at the origin, anticlockwise from the bottom left. An `up`
+of -1 turns it upside down, as on the screen, where y points down.
+"""
+function brick_shape(brick::Brick, up::Real=1)
+    half = Point(brick.length / 2, up * BRICK_HEIGHT / 2)
+    low_left, low_right, high_right = Point(-half.x, -half.y), Point(half.x, -half.y), half
+    return brick.is_wedge ? [low_left, low_right, high_right] : [low_left, low_right, high_right, Point(-half.x, half.y)]
+end
+
+"    brick_corners(brick, up=1)\n\nWhere the corners of a brick are, as `brick_shape` lists them."
+function brick_corners(brick::Brick, up::Real=1)
+    along = direction(brick.angle)
+    across = Point(-along.y, along.x)
+    return [middle(brick) + c.x * along + c.y * across for c in brick_shape(brick, up)]
+end
+
 function ends(brick::Brick)
     half = brick.length / 2 * direction(brick.angle)
     return (middle(brick) - half, middle(brick) + half)

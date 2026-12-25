@@ -19,6 +19,8 @@ chosen. Point at one for its round buttons, or click or tap it to keep them ther
 it. Drag the handles at the ends of a plank to make it longer or shorter.
 
 Parts cannot overlap: one that is dropped a little into another slides out of it, or else goes back.
+Planks may meet end to end, so that a slope of several is smooth. Rest the mouse near the edge of the
+board, also while holding a part, and the view slowly scrolls that way.
 Nor can a part hang over the edge of the level: one dropped there comes back inside. While a part is in
 the way or over the edge its outline is red, and so is a turn arrow when the part would run into another.
 Turning it anyway moves it out of the way too, or else it does not turn. Changing a part rewinds by
@@ -53,7 +55,7 @@ Rest the mouse on a button for half a second and a tip says what it does.
 | ESC | close the help, or else go back to the puzzles |
 | H, F1 | show or hide the help; any click also hides it |
 | mouse wheel, arrow keys | scroll the list of puzzles (or drag its bar), or the level when it is larger than the window; Shift and the wheel go sideways. The scroll bars and the empty space can be dragged too. Over the panel on the right, the wheel scrolls that when the window is short |
-| Ctrl and mouse wheel, Ctrl+0 | zoom, show the whole level; also with the buttons under the minimap. When zoomed in, click or drag on the minimap to look elsewhere; drag its border to move it with the buttons |
+| Ctrl and mouse wheel, Ctrl+0 | zoom, show the whole level; also with the buttons in the top right of the board, under the minimap when there is one; hold plus or minus and drag up or down to zoom further. When zoomed in, click or drag on the minimap to look elsewhere; drag its border to move it with the buttons |
 
 ## Progress
 

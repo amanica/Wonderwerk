@@ -1,6 +1,6 @@
 # Inventory pictures look the same for every part of a kind.
 picture(::Ball, at::Point) = Ball(at.x, at.y, 18)
-picture(brick::Brick, at::Point) = Brick(at.x, at.y, 0, brick.length)
+picture(brick::Brick, at::Point) = Brick(at.x, at.y, 0, brick.length, brick.is_wedge)
 picture(ramp::Ramp, at::Point) = Ramp(at.x, at.y, 0, 126, ramp.material)
 picture(::Seesaw, at::Point) = Seesaw(at.x, at.y - 12, 0, 126)
 

@@ -6,7 +6,7 @@ struct Stretch
 end
 
 # What the view can be moved with, and the slider for the speed.
-@enum ViewTool NO_TOOL MAP MAP_EDGE UP_BAR ACROSS_BAR EMPTY_SPACE SLIDER
+@enum ViewTool NO_TOOL MAP MAP_EDGE UP_BAR ACROSS_BAR EMPTY_SPACE SLIDER ZOOM_DRAG
 
 "The mouse as it was in the last frame, and whether it is a finger."
 mutable struct Mouse
@@ -74,6 +74,11 @@ mutable struct Workbench
     # Seconds since the background was last tapped.
     since_tap::Float64
     turn_drag::Union{Nothing,TurnDrag}
+    # Where the mouse rests near the edge of the board, and for how many seconds.
+    edge_rest::Union{Nothing,Point}
+    edge_seconds::Float64
+    # The zoom when a zoom button was pressed, which dragging it goes on from.
+    zoom_from::Float64
 end
 
 Workbench(puzzle::Puzzle) = Workbench(
@@ -106,6 +111,9 @@ Workbench(puzzle::Puzzle) = Workbench(
     nothing,
     Inf,
     nothing,
+    nothing,
+    0.0,
+    1.0,
 )
 
 # Without a puzzle, every part that can move may be moved.

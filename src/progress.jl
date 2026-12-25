@@ -34,7 +34,7 @@ numbers(s::Spikes) = (10.0, s.x, s.y, s.length)
 # Upright props add nothing, so that puzzles made before props turned keep their records.
 numbers(p::Prop) = p.angle == 0 ? (11.0, p.x, p.y, p.width, p.height) : (11.0, p.x, p.y, p.width, p.height, p.angle)
 # A whole brick has the same numbers as before bricks could be shorter.
-numbers(b::Brick) = (6.0 + (1 - b.length / BRICK_WIDTH), b.x, b.y, b.angle)
+numbers(b::Brick) = ((b.is_wedge ? 12.0 : 6.0) + (1 - b.length / BRICK_WIDTH), b.x, b.y, b.angle)
 
 mix_parts(hash::UInt64, parts) = foldl((h, part) -> mix(h, numbers(part)), parts; init=hash)
 

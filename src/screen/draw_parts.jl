@@ -51,8 +51,39 @@ function draw(ball::Ball, ::Bool, ::Textures)
     return nothing
 end
 
+# Raylib draws only the side of a triangle that faces it, so both are drawn.
+function filled_triangle(corners::Vector{Point}, color::Raylib.Color)
+    a, b, c = corners
+    Raylib.triangle(a, b, c, color)
+    Raylib.triangle(a, c, b, color)
+    return nothing
+end
+
+"    grown(corners, by)\n\nThe triangle `corners` with every side moved `by` outward, or inward when negative."
+function grown(corners::Vector{Point}, by::Real)
+    a, b, c = corners
+    sides = (distance(b, c), distance(c, a), distance(a, b))
+    inner = 1 / sum(sides) * (sides[1] * a + sides[2] * b + sides[3] * c)
+    u, v = b - a, c - a
+    # Twice the area over the length all round.
+    radius = abs(u.x * v.y - u.y * v.x) / sum(sides)
+    scale = (radius + by) / radius
+    return [inner + scale * (corner - inner) for corner in corners]
+end
+
+# Lying on the screen, where y points down.
+canvas_corners(brick::Brick) = brick_corners(brick, -1)
+
+function draw_wedge(brick::Brick)
+    corners = canvas_corners(brick)
+    filled_triangle(corners, BRICK_EDGE)
+    filled_triangle(grown(corners, -2), BRICK_RED)
+    return nothing
+end
+
 # The hollow in its face tells a brick from a thick plank.
 function draw(brick::Brick, ::Bool, ::Textures)
+    brick.is_wedge && return draw_wedge(brick)
     from, to = ends(brick)
     along = direction(brick.angle)
     Raylib.line(from, to, BRICK_HEIGHT, BRICK_EDGE)
@@ -110,6 +141,7 @@ function draw(floor::Floor, view::View)
 end
 
 function draw_shadow(part::Union{Ramp,Seesaw,Brick}, offset::Point)
+    part isa Brick && part.is_wedge && return filled_triangle([c + offset for c in canvas_corners(part)], SHADOW)
     from, to = ends(part)
     Raylib.line(from + offset, to + offset, thickness(part), SHADOW)
     return nothing
@@ -138,6 +170,7 @@ thickness(::Union{Ramp,Seesaw}) = THICKNESS
 thickness(::Brick) = BRICK_HEIGHT
 
 function outline(plank::Union{Ramp,Seesaw,Brick}, color::Raylib.Color, width)
+    plank isa Brick && plank.is_wedge && return filled_triangle(grown(canvas_corners(plank), width), color)
     from, to = ends(plank)
     along = width * direction(plank.angle)
     Raylib.line(from - along, to + along, thickness(plank) + 2 * width, color)

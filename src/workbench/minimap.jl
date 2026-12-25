@@ -28,7 +28,8 @@ function map_panel(view::View)
     inside = size === nothing ? ZOOM_ROW : Point(max(size.x, ZOOM_ROW.x), size.y + ZOOM_GAP + ZOOM_ROW.y)
     outside = inside + Point(2 * MAP_BORDER, 2 * MAP_BORDER)
     shown = board(view)
-    usual = Point(shown.width, shown.height) - outside - Point(MAP_MARGIN - MAP_BORDER, MAP_MARGIN - MAP_BORDER)
+    # Top right, as baskets are usually low on the right and the sky above them empty.
+    usual = Point(shown.width - outside.x - (MAP_MARGIN - MAP_BORDER), MAP_MARGIN - MAP_BORDER)
     corner = something(view.map_corner, usual)
     # Whole pixels keep the picture sharp.
     x = clamp(round(corner.x), 0, floor(room(view).x - outside.x))

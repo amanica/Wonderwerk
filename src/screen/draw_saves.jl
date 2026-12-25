@@ -11,11 +11,11 @@ function draw_saves_button(mouse::Point, is_lit::Bool)
 end
 
 # A floppy disk, blue for a moment once it has saved.
-function draw_save_now_button(mouse::Point, is_lit::Bool)
-    draw_button(SAVE_NOW_BUTTON, mouse)
-    at = middle_of(SAVE_NOW_BUTTON)
+function draw_save_now_button(mouse::Point, is_lit::Bool, area::Area=SAVE_NOW_BUTTON)
+    draw_button(area, mouse)
+    at = middle_of(area)
     ink = is_lit ? SELECTION : DARK
-    face = contains(SAVE_NOW_BUTTON, mouse) ? GLOW : CARD
+    face = contains(area, mouse) ? GLOW : CARD
     Raylib.rounded_box(at.x - 9, at.y - 9, 18, 18, 2, ink)
     Raylib.box(at.x - 5, at.y - 7, 9, 5, face)
     Raylib.box(at.x + 1, at.y - 6, 2, 3, ink)
@@ -46,7 +46,6 @@ end
 "The saved layouts of the puzzle on the workbench, to load one, save another or delete one."
 function draw_saves(game::Game, mouse::Point)
     draw_dialog(game.saves_dialog, saves_board(game), length(game.saves), mouse)
-    draw_text_button(save_now_button(game), "Save this layout", mouse)
     first = save_row(game, 1)
     isempty(game.saves) && Raylib.text("Nothing saved yet", first.x + 4, first.y + 8, 20, FAINT)
     for index in eachindex(game.saves)

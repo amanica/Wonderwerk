@@ -143,7 +143,7 @@ function click!(workbench::Workbench, at::Point)
     in_panel = to_panel(workbench, at)
     zoom_action = zoom_action_at(workbench, at)
     if zoom_action !== nothing
-        act!(workbench, zoom_action)
+        press_zoom!(workbench, zoom_action, at)
     elseif tool_at(workbench, at) != NO_TOOL
         grab_tool!(workbench, at)
     elseif spot !== nothing
@@ -183,9 +183,9 @@ end
 "    tooltip(workbench, at)\n\nA short explanation of what is at `at`, or nothing to say."
 function tooltip(workbench::Workbench, at::Point)
     zoom_action = zoom_action_at(workbench, at)
-    zoom_action == ZOOM_OUT && return "Zoom out (Ctrl + wheel down)"
+    zoom_action == ZOOM_OUT && return "Zoom out, or hold and drag (Ctrl + wheel down)"
     zoom_action == SHOW_ALL && return "Show the whole level (Ctrl + 0)"
-    zoom_action == ZOOM_IN && return "Zoom in (Ctrl + wheel up)"
+    zoom_action == ZOOM_IN && return "Zoom in, or hold and drag (Ctrl + wheel up)"
     tool_at(workbench, at) == MAP && return "Click or drag to look there"
     tool_at(workbench, at) == MAP_EDGE && return "Drag to move the map"
     crown = bonus_crown(workbench.puzzle.bonus)
@@ -237,11 +237,27 @@ function zoom!(workbench::Workbench, factor::Real, at::Point)
     return nothing
 end
 
-# As much as two notches of the wheel.
-const BUTTON_ZOOM = wheel_zoom(Point(0, 2))
+# As much as a notch of the wheel.
+const BUTTON_ZOOM = wheel_zoom(Point(0, 1))
 
 zoom_action_at(workbench::Workbench, at::Point) =
     has_control(workbench, ZOOMING) ? zoom_action_at(workbench.view, at) : nothing
+
+# Held, the plus and minus buttons go on zooming as they are dragged, as the turn buttons go on turning.
+function press_zoom!(workbench::Workbench, action::ZoomAction, at::Point)
+    act!(workbench, action)
+    action == SHOW_ALL && return nothing
+    workbench.tool, workbench.tool_grip, workbench.zoom_from = ZOOM_DRAG, at, workbench.view.zoom
+    return nothing
+end
+
+function drag_zoom!(workbench::Workbench, at::Point)
+    view = workbench.view
+    steps = ((at.x - workbench.tool_grip.x) - (at.y - workbench.tool_grip.y)) / BUTTON_DRAG_STEP
+    wanted = workbench.zoom_from * BUTTON_ZOOM^steps
+    zoom!(workbench, wanted / view.zoom, middle_of(board(view)))
+    return nothing
+end
 
 function act!(workbench::Workbench, action::ZoomAction)
     has_control(workbench, ZOOMING) || return nothing

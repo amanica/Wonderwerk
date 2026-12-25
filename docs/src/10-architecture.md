@@ -42,8 +42,10 @@ a part is held. When the window is too short for everything in the panel, the pa
 down as a whole, with a thin bar along its right edge. A long title, goal or bonus pushes the buttons
 and the inventory down; the drawing measures the words, as only it can, and the layout uses that.
 
-A small panel lies on top of the board, in its bottom right corner, with the zoom buttons, in every
-puzzle that has zooming. When the level does not fit, as once zoomed in, a minimap stands above them. Its border moves the whole panel, but never over a
+A small panel lies on top of the board, in its top right corner, where baskets seldom are, with the zoom buttons, in every
+puzzle that has zooming. Whenever not all of the level is in sight, a minimap stands above them. A click
+on plus or minus zooms as much as a notch of the wheel; held and dragged, up or right zooms on in, left or
+down out. Its border moves the whole panel, but never over a
 scroll bar. All planks look alike on the minimap, so that it gives nothing away.
 
 While the machine runs, the view then flies after a ball like a drone: the further the ball is
@@ -61,7 +63,7 @@ At a higher speed the game takes more of the same steps for each frame, so a mac
 ## The preview beside the puzzle list
 
 `src/preview.jl` keeps a workbench of its own for the room beside the list of puzzles (`preview_area`),
-fitted to show the whole level. It stands still for a moment, then runs the puzzle as it starts, without
+zoomed to cover it as a level is when it opens. It stands still for a moment, then runs the puzzle as it starts, without
 the player's changes, so it shows what the puzzle is like without how to solve it. Only open puzzles are shown, and the first locked one as a taste of what comes next. After
 `PREVIEW_SECONDS` the next of those follows; the puzzle under the mouse plays again instead. Drawing
 the level takes the top left of the board (`draw_level`), and is clipped to the preview.
@@ -86,6 +88,15 @@ go of a part, turns it or drags its end. A dropped part that hangs over the edge
 comes wholly inside, however far that is; then it slides up to 30 pixels to the nearest place where it fits,
 kept inside the edges too, or else it goes back. A turned part slides that far too (a brick that lies on something cannot turn
 without rising), or else it does not turn. A red turn arrow only warns that the part will have to move. The physics engine is not asked, as nothing moves yet.
+Planks are round at their ends, so two that meet at an angle would leave a dip; the last 1.2 thicknesses
+of a plank's end may therefore lie on another plank's end, never on its middle.
+
+## Scrolling at the edge
+
+While parts are arranged or edited, a mouse that rests near the edge of the board (`workbench/edge_scrolling.jl`)
+scrolls the view that way after 0.4 seconds, picking up speed. It holds still within a few pixels, so
+moving along the edge does not scroll. Not while the machine runs, when the view follows a ball, nor
+over the minimap or the editor's windows.
 
 ## Physics interface
 
@@ -127,6 +138,11 @@ A newer file installs over the old version the same way.
 `packaging/uninstall.sh`, reached with `--uninstall` on the launcher or the downloaded file, or from
 the menu item's Uninstall action, takes it out again. Saved progress and logs are the player's, so
 it asks about them, as the Windows uninstaller does (`installer.iss`); quietly that one keeps them.
+
+On GitHub, the Tests workflow runs the tests on Linux and Windows. Only on `main`, only once they pass,
+and only when more than the docs changed, it goes on to make the Linux file and the Windows setup
+program (`linux.yml`, `windows.yml`, which can also be started by hand) and offers them at the "latest"
+release.
 
 The game draws with OpenGL 3.3. When the graphics card is too old for that, `packaging/on-any-card.sh`
 starts it again drawing on the processor with Mesa, which nearly every Linux desktop has, and remembers

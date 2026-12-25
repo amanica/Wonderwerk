@@ -31,8 +31,13 @@ inventory_slot(index::Int) = Area(916, 364 + 68 * (index - 1), 188, 60)
 const EDIT_BUTTON = Area(916, 290, 84, 36)
 # The editor's panel, which nothing pushes down.
 const EDITOR_PLAY_BUTTON = Area(916, 170, 188, 44)
-const SAVE_BUTTON = Area(916, 222, 90, 36)
-const EDITOR_RESET_BUTTON = Area(1014, 222, 90, 36)
-const ROLE_BUTTON = Area(916, 266, 188, 36)
+# Beside the help button, where saving is while playing too.
+const UNDO_BUTTON = Area(940, 12, 28, 28)
+const REDO_BUTTON = Area(974, 12, 28, 28)
+const SAVE_BUTTON = SAVE_NOW_BUTTON
+const ROLE_BUTTON = Area(916, 222, 188, 36)
+const EDITOR_RESET_BUTTON = Area(916, 266, 188, 36)
+# Where the words above the boxes stand.
+const ADD_TITLE_TOP = 314
 # A box with a picture for each kind of part, in two columns.
 add_button(index::Int) = Area(916 + 98 * mod(index - 1, 2), 340 + 48 * div(index - 1, 2), 90, 42)

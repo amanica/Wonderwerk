@@ -603,7 +603,7 @@ function shouldMoveZoomButtonsWithTheMinimap()
     return nothing
 end
 
-function shouldKeepZoomButtonsInTheBottomRightOfTheBoardWithoutMinimap()
+function shouldKeepZoomButtonsInTheTopRightOfTheBoardWithoutMinimap()
     #given
     workbench = tower_workbench()
 
@@ -614,7 +614,7 @@ function shouldKeepZoomButtonsInTheBottomRightOfTheBoardWithoutMinimap()
     shown = board(workbench.view)
     @test minimap_area(workbench.view) === nothing
     @test all(b -> is_inside(b, shown), buttons)
-    @test all(b -> bottom_of(shown) - bottom_of(b) < 40, buttons)
+    @test all(b -> b.y - shown.y < 40, buttons)
     @test shown.width - (last(buttons).x + last(buttons).width) < 40
     return nothing
 end
@@ -629,7 +629,7 @@ function shouldZoomAroundTheMiddleWithTheButtons()
     click!(workbench, zoom_spot(workbench, ZOOM_IN))
 
     #then
-    @test shown_size(workbench.view) > 1.3 * size
+    @test shown_size(workbench.view) ≈ wheel_zoom(Point(0, 1)) * size
     @test distance(to_world(workbench.view, center), place) < 1e-6
 
     #when
@@ -637,6 +637,46 @@ function shouldZoomAroundTheMiddleWithTheButtons()
 
     #then
     @test shown_size(workbench.view) ≈ size
+    return nothing
+end
+
+function shouldGoOnZoomingWhileAZoomButtonIsDraggedUpOrRight()
+    #given
+    workbench = tower_workbench()
+    zoom!(workbench, 4, middle_of(board(workbench.view)))
+    spot = zoom_spot(workbench, ZOOM_IN)
+    click!(workbench, spot)
+    size = shown_size(workbench.view)
+
+    #when
+    Wonderwerk.explore!(workbench, spot + Point(0, -64))
+
+    #then
+    @test shown_size(workbench.view) > 1.5 * size
+
+    #when
+    Wonderwerk.explore!(workbench, spot + Point(-64, 0))
+
+    #then
+    @test shown_size(workbench.view) ≈ size / wheel_zoom(Point(0, 4)) rtol = 1e-6
+    Wonderwerk.drop!(workbench, spot)
+    @test workbench.tool == Wonderwerk.NO_TOOL
+    return nothing
+end
+
+function shouldZoomOutWhenTheMinusButtonIsDraggedDown()
+    #given
+    workbench = tower_workbench()
+    zoom!(workbench, 8, middle_of(board(workbench.view)))
+    spot = zoom_spot(workbench, ZOOM_OUT)
+    click!(workbench, spot)
+    size = shown_size(workbench.view)
+
+    #when
+    Wonderwerk.explore!(workbench, spot + Point(0, 32))
+
+    #then
+    @test shown_size(workbench.view) < size
     return nothing
 end
 
@@ -660,7 +700,8 @@ function shouldExplainTheZoomButtons()
 
     #then
     @test [tooltip(workbench, zoom_spot(workbench, action)) for action in zoom_actions()] == [
-        "Zoom out (Ctrl + wheel down)", "Show the whole level (Ctrl + 0)", "Zoom in (Ctrl + wheel up)"
+        "Zoom out, or hold and drag (Ctrl + wheel down)", "Show the whole level (Ctrl + 0)",
+        "Zoom in, or hold and drag (Ctrl + wheel up)",
     ]
     return nothing
 end
@@ -686,8 +727,10 @@ control_tests = [
     shouldNotUndoStartOverOnceSomethingChanged,
     shouldKeepZoomButtonsOnTheBoardJustBelowTheMinimap,
     shouldMoveZoomButtonsWithTheMinimap,
-    shouldKeepZoomButtonsInTheBottomRightOfTheBoardWithoutMinimap,
+    shouldKeepZoomButtonsInTheTopRightOfTheBoardWithoutMinimap,
     shouldZoomAroundTheMiddleWithTheButtons,
+    shouldGoOnZoomingWhileAZoomButtonIsDraggedUpOrRight,
+    shouldZoomOutWhenTheMinusButtonIsDraggedDown,
     shouldShowTheWholeLevelWithTheButton,
     shouldExplainTheZoomButtons,
     shouldZoomWithTheButtonsWhileRunning,

@@ -52,10 +52,24 @@ function draw_puzzle_card(card::Area, mouse::Point)
     return nothing
 end
 
-function draw_text_button(area::Area, words::String, mouse::Point, usual::Raylib.Color=CARD)
-    draw_button(area, mouse, usual)
+# A button that does nothing now does not light up, and its words are faint.
+function draw_text_button(area::Area, words::String, mouse::Point, usual::Raylib.Color=CARD; is_enabled::Bool=true)
+    draw_button(area, is_enabled ? mouse : Point(-1, -1), usual)
     x = middle_of(area).x - Raylib.text_width(words, 20) / 2
-    Raylib.text(words, x, middle_of(area).y - 9, 20, DARK)
+    Raylib.text(words, x, middle_of(area).y - 9, 20, is_enabled ? DARK : FAINT)
+    return nothing
+end
+
+# An arrow bending over to the left, or with `way` 1 to the right; faint when there is nothing to go to.
+function draw_undo_button(area::Area, mouse::Point, way::Int, is_enabled::Bool)
+    draw_button(area, is_enabled ? mouse : Point(-1, -1))
+    ink, at = is_enabled ? DARK : FAINT, middle_of(area) + Point(0, 3)
+    bend = [at + Point(-way * 7 * cos(t), -7 * sin(t)) for t in range(0, π; length=9)]
+    foreach(k -> Raylib.line(bend[k], bend[k+1], 3.0, ink), 1:length(bend)-1)
+    tip = last(bend)
+    a, b, c = tip + Point(0, 6), tip + Point(-5, -2), tip + Point(5, -2)
+    Raylib.triangle(a, b, c, ink)
+    Raylib.triangle(a, c, b, ink)
     return nothing
 end
 

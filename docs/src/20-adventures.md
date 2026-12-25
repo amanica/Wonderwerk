@@ -54,6 +54,7 @@ for balls, because a brick could simply be dropped onto it, and no part can be p
 | In the way | balancing: a seesaw starts tilted over the ball's lane, and either end that dips blocks the ball. Equal weight does not turn it and its hinge is stiff, so the player drops bricks from different heights: weight on the high side turns it, and weight landing on the other side as it comes level stops it there. A post over the hinge leaves no room for a brick in the middle. The bonus is a brick near the middle against one half twice as far out |
 | The gate | timing: a seesaw gate shuts the lane; a brick has to tip it as the ball arrives. One brick on the gate and the other dropped from far up, or both bricks balanced on the gate; both found by playing it. Little wiggle room (3 pixels). The crown hangs high up, for a dropped brick to touch, and is four times the usual size so that it shows with the whole tall level in sight. Decoys: a spare ramp too short to carry the ball over the gate, and hints that ask instead of tell |
 | One thing leads to another | chain reactions: moving a shelf drops a brick onto a seesaw gate, which lets a heavy marble go; it has to be helped onto a seesaw that throws the last marble, which has to be caught into the basket. The brick has to be caught too, or it lands on that seesaw first and flings the last marble away. The bonus sends the brick on down the shelf and a steel ramp to Oupa's crate; that way leaves the heavy marble a narrow path, so the puzzle asks for 4 pixels of wiggle room |
+| Over the top again | wedges, bricks cut from corner to corner: four planks bring the marble down from high on the left, then it has to climb a slope of bricks and wedges over a wall that one wedge cannot clear, into a basket right behind it. The bonus, Oupa's keys above the wall, needs an upright brick and the small wedge at the top |
 | later | see [Ideas](25-ideas.md) |
 
 ### The journey
@@ -70,7 +71,8 @@ again.
    building a tower with the gaps covered.
 3. **Looking closely** (The long way down): a world bigger than the screen, zooming, scrolling and
    time going faster, to find faults that hardly show from afar. It is fiddly, so it waits until the
-   player is committed. From here on every puzzle can be zoomed.
+   player is committed. Zooming and going faster are there from the first puzzle, as a level opens
+   zoomed in to cover the board.
 4. **Weight and air** (Up the chimney, Shut tight, In the way): balloons that rise, chains of
    cause and effect, and weight that has to be balanced. From here on parts have to be placed more
    precisely; these puzzles use everything learned so far.
@@ -120,7 +122,8 @@ Each puzzle is a file in `adventures/<adventure>/`, played in the order of the f
 while the game is compiled, so the packaged game needs no extra files. Played from a checkout, the game
 reads them again whenever it goes back to the list of puzzles or a puzzle is started over, so a change
 shows without restarting the game; a file it cannot read leaves the puzzles as they were and prints why. `oupas-workshop/01-oupas-lost-marbles.toml` is
-a complete example.
+a complete example. A wedge is a brick cut from corner to corner, `kind = "wedge"`, with an optional
+`length` like a brick; lying flat, its slope rises to the right.
 
 The files are TOML, but only the part of it they need: names, text in double quotes, numbers, `true` and
 `false`, lists, `{ inline = "tables" }`, `[table]` and `[[list of tables]]`, and comments.
@@ -147,7 +150,7 @@ name is looked for by the puzzle's hash, and moved.
 | `[[hint]]` | advice, shown until the player has `moved`, `turned`, `taken`, `started`, `reset`, `resized`, `selected` a part, `zoomed` in or `sped_up`; without `until` it stays until the puzzle is solved |
 | `[[fixed]]` | parts the player cannot change; planks get bolts |
 | `[[movable]]` | named parts on the board that the player may change, drawn with a green outline |
-| `[[inventory]]` | named parts the player may add |
+| `[[inventory]]` | named parts the player may add; copies that share a name are numbered, `ramp #1`, `ramp #2`, and a step may name one copy or, by the shared name, the next one |
 | `[[solution]]` | named steps: `move` and `take` with `to`, `turn` with `clockwise` or `anticlockwise`, `resize` with the new `length` (the left end stays in place) |
 
 Positions work as in a graph: `[0, 0]` is the bottom left of the world, and `y` points up. Angles are
@@ -189,7 +192,15 @@ title bar, which turns blue under the mouse, and fold it away with its button.
 - Click a part to select it. Round buttons above it turn it, make it smaller or larger, and take it out;
   Q/E, - and + and DEL or X do the same. Hold a size button and drag: up or right does more, left or down
   less. Hold a turn button and drag as if pulling a wheel round: up on the left one turns clockwise, up on
-  the right one anticlockwise. M, or the button under Reset, makes it movable or fixed again.
+  the right one anticlockwise. M, or the button under Play, makes it movable or fixed again.
+- Ctrl+click adds a part to the selection, or takes a selected one out of it. With Shift held, drag a box:
+  everything it touches is selected, but the floor. Parts selected together move together when one is
+  dragged, turn around their middle in the steps of a plank, all grow or shrink as much as the one with the
+  round buttons and spread out or close up as much, so that what fits together still does, and are taken
+  out together. Bricks among them keep their size, and take the angle a brick can have nearest to where
+  they would have turned.
+- The arrow buttons beside the help button, or Ctrl+Z and Ctrl+Shift+Z (or Ctrl+Y), undo and redo the
+  changes; a drag is one change. Resting the mouse near the edge of the board scrolls the level that way.
 - A prop also has a picture button, which opens every picture its adventure has, to scroll through with the
   wheel and pick one; a scroll bar shows when they do not all fit, and its X button or ESC closes them. Drag the card by its title, which turns blue, to see what it covers. A selected prop or basket has square handles: the one on its side
   changes the width, the one on top the height, the corner both. A prop keeps its middle, around which it
@@ -199,7 +210,7 @@ title bar, which turns blue under the mouse, and fold it away with its button.
   part out of a row to put one on the board as a movable part. A selected row has round buttons beside the
   window that turn or resize all its copies.
 - **Play** (TAB) plays the edits without saving them; **Edit** comes back to them. The panel says whether
-  they are saved. **Save** (Ctrl+S) writes the file; **Reset** forgets the edits and goes back to the file
+  they are saved. The disk button beside the help button, or Ctrl+S, saves the file; **Reset** forgets the edits and goes back to the file
   as last saved.
 
 Until they are saved, edits are kept in a copy of the puzzle's file in the system's temporary folder
