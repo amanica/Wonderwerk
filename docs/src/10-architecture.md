@@ -64,8 +64,10 @@ At a higher speed the game takes more of the same steps for each frame, so a mac
 
 `src/preview.jl` keeps a workbench of its own for the room beside the list of puzzles (`preview_area`),
 zoomed to cover it as a level is when it opens. It stands still for a moment, then runs the puzzle as it starts, without
-the player's changes, so it shows what the puzzle is like without how to solve it. Only open puzzles are shown, and the first locked one as a taste of what comes next. After
-`PREVIEW_SECONDS` the next of those follows; the puzzle under the mouse plays again instead. Drawing
+the player's changes, so it shows what the puzzle is like without how to solve it. It starts at a random puzzle (`random_preview`). Only open puzzles are shown, and the first locked one as a taste of what comes next. After
+`PREVIEW_SECONDS` the next of those follows; the puzzle under the mouse plays again instead. Before it
+does, the player's newest layouts of the puzzle as it is now (`preview_layouts`) play in turn, oldest first: each moved
+part glides into place (`glide!`, `GLIDE_SECONDS` a part) before the machine runs. Drawing
 the level takes the top left of the board (`draw_level`), and is clipped to the preview.
 
 ## Help
@@ -195,7 +197,9 @@ made of links stretch badly under heavy loads, so they are for light things and 
 ## Remembering what the player did
 
 Each puzzle the player has played has its own file, `~/.wonderwerk/<adventure>/<puzzle>.txt`, named
-after the titles in lower case with dashes. It has one `key value` per line, which a person can read:
+after the titles in lower case with dashes. That is for the computer's user; any other player has the same
+under `~/.wonderwerk/players/<name>/`, with a `name.txt`, and `~/.wonderwerk/player.txt` names who played
+last (`players.jl`). It has one `key value` per line, which a person can read:
 
 ```text
 title In the way

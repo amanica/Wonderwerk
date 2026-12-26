@@ -12,8 +12,9 @@ function toggle_help!(game::Game)
     return nothing
 end
 
-"    escape!(game)\n\nClose the help if it shows, or else go back to the puzzles."
+"    escape!(game)\n\nClose the list of players or the help if it shows, or else go back to the puzzles."
 function escape!(game::Game)
+    game.is_choosing_player && return escape_players!(game)
     game.is_choosing_save && return close_saves!(game)
     if !IS_TRIMMED && game.editor !== nothing && game.editor.is_picking
         game.editor.is_picking = false

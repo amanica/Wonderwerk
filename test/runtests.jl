@@ -39,6 +39,7 @@ include("editor_tests.jl")
 include("selecting_tests.jl")
 include("editor_undo_tests.jl")
 include("saves_tests.jl")
+include("players_tests.jl")
 
 const ALL_TESTS = [
     physics_tests
@@ -79,6 +80,7 @@ const ALL_TESTS = [
     selecting_tests
     editor_undo_tests
     saves_tests
+    players_tests
 ]
 
 @testset "Wonderwerk" begin

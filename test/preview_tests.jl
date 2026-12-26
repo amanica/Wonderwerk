@@ -5,6 +5,8 @@ function wide_game(; titles=("A", "B", "C"), solved=1)
     game = Game(Adventure("Test", [small_puzzle(; title, ball_x=99 + k) for (k, title) in enumerate(titles)]))
     foreach(record -> record.solved = true, game.records[1:solved])
     resize!(game, 1920, 1080)
+    # The preview starts at a random puzzle; these tests start at the first.
+    game.preview.index = 1
     return game
 end
 
@@ -26,6 +28,45 @@ function shouldPreviewTheFirstPuzzleAtFirst()
 
     #then
     @test previewed(game) == "A"
+    return nothing
+end
+
+function shouldStartThePreviewAtARandomPuzzleThatMayBeShown()
+    #given
+    adventure = Adventure("Test", [small_puzzle(; title, ball_x=99 + k) for (k, title) in enumerate(["A", "B", "C", "D", "E"])])
+
+    #when
+    starts = map(1:30) do _
+        game = Game(adventure)
+        foreach(record -> record.solved = true, game.records[1:2])
+        resize!(game, 1920, 1080)
+        wait!(game, 0.1)
+        return previewed(game)
+    end
+
+    #then
+    @test issubset(starts, ["A", "B", "C", "D"])
+    @test length(unique(starts)) > 1
+    return nothing
+end
+
+function shouldPlayTheSavedLayoutsOfAPuzzleOldestFirst()
+    #given
+    game = saving_game()
+    Wonderwerk.save_layout!(game)
+    place_ramp!(game, Point(500, 200))
+    Wonderwerk.save_layout!(game)
+    Wonderwerk.choose_puzzle!(game)
+    resize!(game, 1920, 1080)
+    wait!(game, 0.1)
+
+    #when
+    wait!(game, Wonderwerk.PREVIEW_SECONDS)
+
+    #then
+    @test game.preview.layout == 1
+    @test [length(saved.parts) for saved in game.preview.layouts] == [0, 1]
+    @test isempty(game.preview.workbench.placed)
     return nothing
 end
 
@@ -173,7 +214,81 @@ function shouldNotPreviewALaterLockedPuzzleUnderTheMouse()
     return nothing
 end
 
+# One layout saved with a ramp from the inventory, and back at the list of puzzles.
+function game_with_a_saved_layout()
+    game = saving_game()
+    place_ramp!(game, Point(500, 200))
+    Wonderwerk.save_layout!(game)
+    Wonderwerk.choose_puzzle!(game)
+    resize!(game, 1920, 1080)
+    wait!(game, 0.1)
+    return game
+end
+
+preview_ramp(game) = last(game.preview.workbench.placed).part
+
+function shouldPlayASavedLayoutInThePreviewAfterThePuzzleAsItIs()
+    #given
+    game = game_with_a_saved_layout()
+    untouched = length(game.preview.workbench.placed)
+
+    #when
+    wait!(game, Wonderwerk.PREVIEW_SECONDS)
+
+    #then
+    @test untouched == 0
+    @test game.preview.layout == 1
+    @test length(game.preview.workbench.placed) == 1
+    return nothing
+end
+
+function shouldGlideTheSavedPartsSlowlyIntoPlaceBeforeTheyPlay()
+    #given
+    game = game_with_a_saved_layout()
+    wait!(game, Wonderwerk.PREVIEW_SECONDS)
+
+    #when
+    wait!(game, Wonderwerk.GLIDE_SECONDS / 2)
+
+    #then
+    ramp = preview_ramp(game)
+    @test Wonderwerk.distance(Point(ramp.x, ramp.y), Point(500, 200)) > 1
+    @test !Wonderwerk.is_running(game.preview.workbench)
+
+    #when
+    wait!(game, Wonderwerk.GLIDE_SECONDS / 2 + 0.1)
+
+    #then
+    ramp = preview_ramp(game)
+    @test Wonderwerk.distance(Point(ramp.x, ramp.y), Point(500, 200)) < 0.01
+
+    #when
+    wait!(game, Wonderwerk.PREVIEW_START)
+
+    #then
+    @test Wonderwerk.is_running(game.preview.workbench)
+    return nothing
+end
+
+function shouldShowThePuzzleAsItIsAgainAfterItsSavedLayouts()
+    #given
+    game = game_with_a_saved_layout()
+
+    #when
+    wait!(game, 2 * Wonderwerk.PREVIEW_SECONDS + Wonderwerk.GLIDE_SECONDS + 0.2)
+
+    #then
+    @test game.preview.layout == 0
+    @test isempty(game.preview.workbench.placed)
+    return nothing
+end
+
 preview_tests = [
+    shouldStartThePreviewAtARandomPuzzleThatMayBeShown,
+    shouldPlayTheSavedLayoutsOfAPuzzleOldestFirst,
+    shouldPlayASavedLayoutInThePreviewAfterThePuzzleAsItIs,
+    shouldGlideTheSavedPartsSlowlyIntoPlaceBeforeTheyPlay,
+    shouldShowThePuzzleAsItIsAgainAfterItsSavedLayouts,
     shouldPreviewOnlyOpenPuzzlesAndTheFirstLockedOne,
     shouldNotPreviewALaterLockedPuzzleUnderTheMouse,
     shouldPreviewTheFirstPuzzleAtFirst,

@@ -1,3 +1,12 @@
+"A part of a saved layout on its way to where it was saved."
+struct Glide
+    part::Movable
+    from::Point
+    to::Point
+    from_angle::Float64
+    to_angle::Float64
+end
+
 "The level that plays by itself beside the list of puzzles: one after another, or the one under the mouse."
 mutable struct Preview
     index::Int
@@ -5,8 +14,13 @@ mutable struct Preview
     # Seconds since it began to show this puzzle.
     seconds::Float64
     pointed::Union{Nothing,Int}
+    # After the puzzle as it is, the player's own layouts of it play: `layout` counts them, 0 for none.
+    layouts::Vector{SavedLayout}
+    layout::Int
+    glides::Vector{Glide}
 end
-Preview() = Preview(1, nothing, 0.0, nothing)
+# 0 until a puzzle is picked at random to start from.
+Preview() = Preview(0, nothing, 0.0, nothing, SavedLayout[], 0, Glide[])
 
 "The whole game: choosing a puzzle, or playing one on a workbench."
 mutable struct Game
@@ -55,22 +69,33 @@ mutable struct Game
     # The tooltip under the mouse, and how long it has been there.
     tip::String
     tip_seconds::Float64
+    # Where everyone's progress is kept, and who is playing: their own progress is in `folder`.
+    root::String
+    player::String
+    is_choosing_player::Bool
+    players_dialog::Dialog
+    # The name of a new player while it is typed.
+    new_name::Union{Nothing,String}
+    # The player whose deleting waits to be confirmed.
+    player_to_delete::Union{Nothing,String}
 end
 
 """
     Game(adventure; folder, puzzle_folder, log_folder)
 
-Remembers what the player did in `folder`, or not at all if that is empty. Reads the puzzles again from
+Remembers what each player did under `folder`, or not at all if that is empty. Reads the puzzles again from
 `puzzle_folder` whenever the player goes back to them, so that changes to the files show at once. Logs
 what the player does in `log_folder`, unless that is empty.
 """
 function Game(adventure::Adventure=first(adventures()); folder::String="", puzzle_folder::String="", log_folder::String="")
-    records = PuzzleRecord[load_record(folder, adventure, puzzle) for puzzle in adventure.puzzles]
-    move_old_progress!(folder, adventure, records)
+    player = chosen_player(folder)
+    own = player_folder(folder, player)
+    records = PuzzleRecord[load_record(own, adventure, puzzle) for puzzle in adventure.puzzles]
+    move_old_progress!(own, adventure, records)
     return Game(
-        adventure, 0, nothing, records, nothing, Point(USUAL_WIDTH, USUAL_HEIGHT), folder, 0.0, 0.0, nothing, false,
+        adventure, 0, nothing, records, nothing, Point(USUAL_WIDTH, USUAL_HEIGHT), own, 0.0, 0.0, nothing, false,
         puzzle_folder, Preview(), log_folder, Named[], nothing, false, nothing, false, SavedLayout[], saves_dialog(),
-        nothing, "", 0.0, 0.0, Sound[], false, "", 0.0,
+        nothing, "", 0.0, 0.0, Sound[], false, "", 0.0, folder, player, false, players_dialog(), nothing, nothing,
     )
 end
 
@@ -323,10 +348,14 @@ end
 
 function click!(game::Game, at::Point)
     workbench = game.workbench
-    if game.is_choosing_save && workbench !== nothing
+    if game.is_choosing_player
+        press_players!(game, at)
+    elseif game.is_choosing_save && workbench !== nothing
         press_saves!(game, at)
     elseif game.is_helping || is_on_help(game, at)
         toggle_help!(game)
+    elseif workbench === nothing && contains(player_button(game), at)
+        open_players!(game)
     elseif workbench === nothing
         index = card_at(game, at)
         index !== nothing && is_unlocked(game, index) && open_puzzle!(game, index)
@@ -366,6 +395,7 @@ end
 
 function tooltip(game::Game, at::Point)
     game.is_helping && return ""
+    game.is_choosing_player && return players_tip(game, at)
     is_on_help(game, at) && return "How to play (H)"
     workbench = game.workbench
     !IS_TRIMMED && is_editing(game) && game.editor.is_picking && return picker_tip(game.editor, workbench.view, at)
@@ -374,6 +404,7 @@ function tooltip(game::Game, at::Point)
         isempty(words) || return words
     end
     if workbench === nothing
+        contains(player_button(game), at) && return "Change who is playing"
         index = card_at(game, at)
         is_open = index === nothing || is_unlocked(game, index)
         is_open || return "First solve the puzzles above"

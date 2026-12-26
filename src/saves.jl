@@ -1,8 +1,10 @@
 # The player's layouts: saved when asked and whenever a puzzle is solved, listed, and loaded again.
 
-function saves_folder(game::Game)
+saves_folder(game::Game) = saves_folder(game, game.current)
+
+function saves_folder(game::Game, index::Int)
     isempty(game.folder) && return ""
-    return saves_beside(record_file(game.folder, game.adventure, game.adventure.puzzles[game.current]))
+    return saves_beside(record_file(game.folder, game.adventure, game.adventure.puzzles[index]))
 end
 
 # Libc.strftime cannot be trimmed.
@@ -13,9 +15,9 @@ function time_words(separator::String, between::String, sep_time::String)
         two(tm.hour), sep_time, two(tm.min), sep_time, two(tm.sec))
 end
 
-"    saved_layouts(game)\n\nThe layouts saved for the puzzle on the workbench, newest first."
-function saved_layouts(game::Game)
-    folder = saves_folder(game)
+"    saved_layouts(game, index)\n\nThe layouts saved for a puzzle, by default the one on the workbench, newest first."
+function saved_layouts(game::Game, index::Int=game.current)
+    folder = saves_folder(game, index)
     (isempty(folder) || !isdir(folder)) && return SavedLayout[]
     found = SavedLayout[]
     for name in sort(filter(name -> endswith(name, ".txt"), readdir(folder)); rev=true)

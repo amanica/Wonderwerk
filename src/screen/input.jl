@@ -2,6 +2,7 @@ function is_clickable(game::Game, at::Point)
     index = card_at(game, at)
     is_packaged() && contains(update_area(game), at) && has_newer_version() && return true
     is_on_help(game, at) && return true
+    contains(player_button(game), at) && return true
     return index !== nothing && is_unlocked(game, index)
 end
 is_clickable(workbench::Workbench, at::Point) =
@@ -108,6 +109,21 @@ function handle_editing!(game::Game, workbench::Workbench, editor::Editor, at::P
     return nothing
 end
 
+function handle_players!(game::Game, at::Point)
+    while (code = Raylib.char_pressed()) > 0
+        type_name!(game, string(Char(code)))
+    end
+    Raylib.is_key_pressed(Raylib.BACKSPACE) && erase_letter!(game)
+    (Raylib.is_key_pressed(Raylib.ENTER) || Raylib.is_key_pressed(Raylib.KEYPAD_ENTER)) && finish_name!(game)
+    Raylib.is_key_pressed(Raylib.ESCAPE) && escape!(game)
+    d, shown = game.players_dialog, players_board(game)
+    scroll_dialog!(d, shown, player_rows(game), -round(Int, Raylib.wheel().y))
+    Raylib.is_down(Raylib.LEFT) ? drag_dialog!(d, shown, at) : release_dialog!(d)
+    is_on = player_at(game, at) !== nothing || contains(players_close(game), at) || is_on_dialog_title(d, shown, at)
+    Raylib.cursor(is_on ? Raylib.HAND : Raylib.ARROW)
+    return nothing
+end
+
 function handle_input!(game::Game)
     window = Raylib.window_size()
     window == game.window || resize!(game, window.x, window.y)
@@ -120,6 +136,8 @@ function handle_input!(game::Game)
         editor.is_boxing = either_down(Raylib.LEFT_SHIFT, Raylib.RIGHT_SHIFT)
     end
     Raylib.is_pressed(Raylib.LEFT) && click!(game, at)
+    # A name is being typed, so no letter does what it usually does.
+    game.is_choosing_player && return handle_players!(game, at)
     (Raylib.is_key_pressed(Int('H')) || Raylib.is_key_pressed(Raylib.F1)) && toggle_help!(game)
     Raylib.is_key_pressed(Raylib.ESCAPE) && (game.is_helping || game.workbench !== nothing) && escape!(game)
     # The help covers the screen, so nothing under it is played with.

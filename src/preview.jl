@@ -4,6 +4,9 @@
 # How long each puzzle is shown, and how long it stands still first.
 const PREVIEW_SECONDS = 7.0
 const PREVIEW_START = 1.0
+# How long each part of a saved layout takes to glide into place, and how many layouts are shown.
+const GLIDE_SECONDS = 1.2
+const PREVIEW_LAYOUTS = 3
 # Less room than this is not worth a preview.
 const LEAST_PREVIEW = Point(360, 300)
 const PREVIEW_MARGIN = 32.0
@@ -53,12 +56,63 @@ end
 "    previewed_puzzle(game)\n\nThe puzzle that the preview shows."
 previewed_puzzle(game::Game) = game.adventure.puzzles[game.preview.index]
 
-function show_in_preview!(game::Game, index::Int, picture::Area)
+"    preview_layouts(game, index)\n\nThe newest layouts the player saved for the puzzle as it is now, oldest first."
+function preview_layouts(game::Game, index::Int)
+    hash = puzzle_hash(game.adventure.puzzles[index])
+    return reverse(first(filter(saved -> saved.hash == hash, saved_layouts(game, index)), PREVIEW_LAYOUTS))
+end
+
+# The game starts its preview somewhere new, not always at the first puzzle.
+function random_preview(game::Game)
+    shown = filter(index -> can_preview(game, index), eachindex(game.adventure.puzzles))
+    return isempty(shown) ? 1 : rand(shown)
+end
+
+# The puzzle's own parts glide from where it has them, and the parts taken in from the shelf at the right.
+function glides_into_place(puzzle::Puzzle, workbench::Workbench)
+    glides = Glide[]
+    for (k, named) in enumerate(workbench.placed)
+        part = named.part
+        to = Point(part.x, part.y)
+        if k <= length(puzzle.movable)
+            own = puzzle.movable[k].part
+            from, from_angle = Point(own.x, own.y), own.angle
+        else
+            from, from_angle = Point(puzzle.world.x + 200, to.y), part.angle
+        end
+        (distance(from, to) < 0.5 && from_angle ≈ part.angle) && continue
+        push!(glides, Glide(part, from, to, from_angle, part.angle))
+    end
+    return glides
+end
+
+# One part after another, each easing in and out.
+function glide!(preview::Preview)
+    for (k, glide) in enumerate(preview.glides)
+        t = clamp(preview.seconds / GLIDE_SECONDS - (k - 1), 0.0, 1.0)
+        eased = t * t * (3 - 2t)
+        place!(glide.part, glide.from + eased * (glide.to - glide.from))
+        glide.part.angle = glide.from_angle + eased * (glide.to_angle - glide.from_angle)
+    end
+    return nothing
+end
+
+gliding_seconds(preview::Preview) = length(preview.glides) * GLIDE_SECONDS
+
+function show_in_preview!(game::Game, index::Int, picture::Area, layout::Int=0)
     preview = game.preview
-    workbench = Workbench(game.adventure.puzzles[index])
+    puzzle = game.adventure.puzzles[index]
+    workbench = Workbench(puzzle)
     resize!(workbench.view, picture.width + PANEL_WIDTH, picture.height + HINT_HEIGHT)
     fit!(workbench.view)
-    preview.index, preview.workbench, preview.seconds = index, workbench, 0.0
+    layout == 0 && (preview.layouts = preview_layouts(game, index))
+    preview.glides = Glide[]
+    if layout > 0
+        arrange!(workbench, preview.layouts[layout].parts)
+        preview.glides = glides_into_place(puzzle, workbench)
+    end
+    preview.index, preview.workbench, preview.seconds, preview.layout = index, workbench, 0.0, layout
+    glide!(preview)
     return nothing
 end
 
@@ -69,6 +123,7 @@ function advance_preview!(game::Game, seconds::Real)
         return nothing
     end
     count = length(game.adventure.puzzles)
+    preview.index == 0 && (preview.index = random_preview(game))
     shown = clamp(something(preview.pointed, preview.index), 1, count)
     workbench = preview.workbench
     is_stale = workbench === nothing || workbench.puzzle !== game.adventure.puzzles[shown]
@@ -78,9 +133,12 @@ function advance_preview!(game::Game, seconds::Real)
         resize!(view, picture.width + PANEL_WIDTH, picture.height + HINT_HEIGHT)
     end
     preview.seconds += seconds
-    preview.seconds >= PREVIEW_START && !is_running(workbench) && start!(workbench)
+    gliding = gliding_seconds(preview)
+    is_running(workbench) || glide!(preview)
+    preview.seconds >= gliding + PREVIEW_START && !is_running(workbench) && start!(workbench)
     advance!(workbench, seconds)
-    preview.seconds >= PREVIEW_SECONDS || return nothing
+    preview.seconds >= gliding + PREVIEW_SECONDS || return nothing
+    preview.layout < length(preview.layouts) && return show_in_preview!(game, shown, picture, preview.layout + 1)
     # The puzzle under the mouse plays again.
     next = preview.pointed === nothing ? next_to_preview(game, shown) : shown
     show_in_preview!(game, next, picture)

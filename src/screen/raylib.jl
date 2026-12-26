@@ -74,6 +74,8 @@ const RIGHT = 1
 const SPACE = 32
 const ESCAPE = 256
 const BACKSPACE = 259
+const ENTER = 257
+const KEYPAD_ENTER = 335
 const TAB = 258
 const DELETE = 261
 const F1 = 290
@@ -241,6 +243,8 @@ function wheel()
     return Point(turned.x, turned.y)
 end
 is_key_pressed(key) = @ccall libraylib.IsKeyPressed(key::Cint)::Bool
+# The next letter typed, as a code point, or 0 when there is none left.
+char_pressed() = Int(@ccall libraylib.GetCharPressed()::Cint)
 
 has_sound() = @ccall libraylib.IsAudioDeviceReady()::Bool
 play(sound::Sound) = @ccall libraylib.PlaySound(sound::Sound)::Cvoid

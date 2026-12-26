@@ -337,6 +337,12 @@ function draw_preview(game::Game, textures::Textures)
     mark = "PREVIEW"
     at = middle_of(picture) - 0.5 * Point(Raylib.text_width(mark, size), size)
     Raylib.text(mark, at.x, at.y, size, PREVIEW_MARK)
+    layout = game.preview.layout
+    if layout > 0
+        saved = game.preview.layouts[layout]
+        words = string(saved.is_solved ? "Your solution" : "Your layout", ", saved ", saved.when)
+        Raylib.text(words, picture.x + 12, picture.y + 12, 20, DARK)
+    end
     Raylib.end_clip()
     return nothing
 end
@@ -376,6 +382,7 @@ function draw_puzzle_list(game::Game, mouse::Point, textures::Textures)
     Raylib.text("Wonderwerk", 60, 30, 40, DARK)
     draw_adventure_title(game)
     draw_text_button(help_button(game), "Help", mouse)
+    draw_player_button(game, game.is_choosing_player ? Point(-1, -1) : mouse)
     draw_bottom_line(hint(game), game.window.x, game.window.y)
     is_newer = has_newer_version()
     version = is_newer ? update_text() : version_text()
@@ -390,6 +397,7 @@ function draw(game::Game, mouse::Point, textures::Textures, tip::String=tooltip(
     draw_confetti(game)
     size = crown_burst(game)
     size > 0 && draw_crown(0.5 * game.window, size, GLOW, false, clamp(size / 30, 4.0, 16.0))
+    workbench === nothing && game.is_choosing_player && draw_players(game, mouse)
     game.is_helping && draw_help(game)
     draw_tooltip(tip, mouse, game.window)
     return nothing

@@ -11,6 +11,8 @@ Puzzles open one after another: a puzzle opens once all before it are solved.
 
 Where the window has room, a level plays by itself beside the list of puzzles, one after another, as it
 is before anything is changed: the open puzzles and the next locked one. Pointing at one of those shows it.
+It starts at a random one. After a puzzle as it is, your three newest layouts of it play too, oldest
+first: the parts glide slowly into place one by one, then the machine runs.
 
 ## Parts
 
@@ -61,6 +63,16 @@ Rest the mouse on a button for half a second and a tip says what it does.
 
 What you did in each puzzle (solved, crowned, how long and how many tries) is remembered in
 `~/.wonderwerk`, one file per puzzle. Delete that folder to start afresh.
+
+### Players
+
+Several people can play on one computer, each with their own progress and saved layouts. At first you play
+as the computer's user; the **Player** button beside Help on the puzzle list says who is playing. Click it
+to pick someone else, or **+ New player** to type a name and press ENTER. The game starts as whoever played
+last. The computer's user keeps `~/.wonderwerk` itself; everyone else gets `~/.wonderwerk/players/<name>/`.
+The red cross on a player's row deletes them with all their progress, once you confirm with **Delete**;
+**Keep**, a click elsewhere or ESC leaves them be. The computer's user cannot be deleted, and deleting
+whoever is playing switches back to the computer's user.
 
 ## Saved layouts
 
